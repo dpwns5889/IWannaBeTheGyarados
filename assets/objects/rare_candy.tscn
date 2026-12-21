@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/rare_candy.gd" id="1_candy"]
+
+[sub_resource type="SphereShape3D" id="shape"]
+radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.6, 0.3, 0.9, 1)
+emission_enabled = true
+emission = Color(0.7, 0.4, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("mat")
+radius = 0.3
+height = 0.6
+
+[node name="RareCandy" type="Area3D" groups=["candy"]]
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_candy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Placeholder" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("mesh")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(0.75, 0.5, 1, 1)
+light_energy = 1.5
+omni_range = 3.0

@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 signal stats_changed(level: int, candies: int, candy_total: int, energy: float, max_energy: int, charge: int)
 signal jumped(energy_used: int)
+signal landed
 
 ## 사용자가 넣는 원작 모델 (기획서 원작 에셋 연결). 앞쪽이 -Z가 되게 만든다.
 const IP_MODEL_PATHS: Array[String] = ["res://assets/ip/player.blend", "res://assets/ip/player.glb"]
@@ -17,7 +18,7 @@ var max_energy: int = 0
 var energy: float = 0.0
 ## 지금 차지된 칸 수. 0이면 차지 중이 아님.
 var charge: int = 0
-## 마지막 점프에 쓴 에너지 (M2 에너지 발판에서 씀)
+## 마지막 점프에 쓴 에너지. 착지하면 0 (에너지 발판에서 씀)
 var last_jump_energy: int = 0
 var running: bool = false
 
@@ -28,6 +29,7 @@ var _regen_interval: float = 0.0
 var _jump_was_held: bool = false
 var _air_time: float = 0.0
 var _buffer_left: float = 0.0
+var _was_on_floor: bool = false
 
 @onready var _camera: CameraRig = $CameraRig
 @onready var _water_sensor: Area3D = $WaterSensor
@@ -87,8 +89,28 @@ func _physics_process(delta: float) -> void:
 		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.x, -dir.z), tuning.turn_speed * delta)
 
 	move_and_slide()
+	if is_on_floor() and not _was_on_floor:
+		_on_landed()
+	_was_on_floor = is_on_floor()
 	stats_changed.emit(level, level - tuning.start_level, tuning.target_level - tuning.start_level,
 		energy, max_energy, charge)
+
+
+## 이상한사탕: 레벨·최대 에너지 +1, 새 칸만 채움 (기획서 성장)
+func add_candy() -> void:
+	level += 1
+	max_energy += 1
+	energy = minf(max_energy, energy + 1.0)
+
+
+## 착지한 바닥이 에너지 발판이면 마지막 점프 에너지를 알린다. 착지하면 0으로 돌아간다 (기획서 퍼즐: 에너지 발판)
+func _on_landed() -> void:
+	for i: int in get_slide_collision_count():
+		var plate: EnergyPlate = get_slide_collision(i).get_collider() as EnergyPlate
+		if plate != null:
+			plate.receive_landing(last_jump_energy)
+	last_jump_energy = 0
+	landed.emit()
 
 
 func _update_energy(delta: float, in_water: bool) -> void:
