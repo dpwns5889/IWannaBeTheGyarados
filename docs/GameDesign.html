@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>갸라도스가 되고 싶어! (I Wanna Be The Gyarados) 기획서</title><style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;line-height:1.7;color:#1f2328;background:#f6f8fa}
+nav{position:fixed;top:0;left:0;bottom:0;width:260px;overflow-y:auto;padding:24px 16px;background:#fff;border-right:1px solid #d0d7de;font-size:14px}
+nav ul{list-style:none;padding-left:12px;margin:0}nav>div>ul{padding-left:0}
+nav a{color:#57606a;text-decoration:none;display:block;padding:2px 0}nav a:hover{color:#0969da}
+main{margin-left:260px;max-width:960px;padding:40px 48px;background:#fff;min-height:100vh}
+h1{border-bottom:2px solid #d0d7de;padding-bottom:8px}h2{margin-top:2.2em;border-bottom:1px solid #d0d7de;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:14px}
+th,td{border:1px solid #d0d7de;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}tr:nth-child(even) td{background:#fbfcfd}
+code{background:#eff1f3;padding:1px 5px;border-radius:4px;font-size:90%}
+pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto}pre code{background:none;padding:0}
+blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
+@media (max-width:800px){nav{position:static;width:auto;border-right:0;border-bottom:1px solid #d0d7de}main{margin-left:0;padding:24px}}
+</style></head>
+<body><nav><strong>목차</strong><div class="toc">
+<ul>
+<li><a href="#_1">다음 작업</a></li>
+<li><a href="#_2">개요</a></li>
+<li><a href="#_3">스토리</a></li>
+<li><a href="#_4">성장</a></li>
+<li><a href="#_5">이동과 에너지</a></li>
+<li><a href="#_6">퍼즐: 에너지 발판</a></li>
+<li><a href="#_7">섬 구성</a></li>
+<li><a href="#ui">UI</a></li>
+<li><a href="#_8">저장</a></li>
+<li><a href="#_9">소리</a></li>
+<li><a href="#_10">원작 에셋 연결</a></li>
+<li><a href="#_11">마일스톤</a></li>
+<li><a href="#_12">폴더 구조</a></li>
+<li><a href="#_13">오토로드</a></li>
+<li><a href="#_14">충돌 레이어</a></li>
+<li><a href="#_15">입력 액션</a></li>
+<li><a href="#_16">변경 이력</a></li>
+</ul>
+</div>
+</nav><main><h1 id="i-wanna-be-the-gyarados">갸라도스가 되고 싶어! (I Wanna Be The Gyarados) 기획서</h1>
+<ul>
+<li>최종 수정: 2026-12-21</li>
+<li>게임 버전: 없음(구현 전, 첫 구현 때 0.1.01)</li>
+<li>엔진: Godot 4.7.2 / Forward+ / Jolt Physics</li>
+<li>성격: 포켓몬 컨셉의 비상업 팬게임. 원작 에셋(캐릭터 모델·소리 등)은 사용자가 직접 만들어 <code>assets/ip/</code>에 넣는다.</li>
+</ul>
+<h2 id="_1">다음 작업</h2>
+<p>현재 마일스톤: <strong>M1 이동</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>작업</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>project.godot</code>에 "입력 액션"·"충돌 레이어" 등록</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>이동 수치 리소스 <code>assets/resources/player_tuning.tres</code></td>
+<td>"이동과 에너지" 수치 전부</td>
+</tr>
+<tr>
+<td>3</td>
+<td>플레이어(<code>assets/objects/player.tscn</code>): 퍼덕 이동, 차지 점프, 에너지, 물속 헤엄·재생, 달리기</td>
+<td>임시 모델(캡슐), <code>assets/ip/</code> 모델이 있으면 연결</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3인칭 카메라(마우스·패드 회전)</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>HUD: 레벨, 에너지 칸, 사탕 n/15</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>회색 박스 테스트 맵 <code>assets/scenes/levels/test_movement.tscn</code> (턱 높이별 계단, 물웅덩이, 넓은 틈)</td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>점검: <code>tests/player_check.gd</code>, <code>tests/player_flow.gd</code>, <code>tests/screenshot.gd</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">개요</h2>
+<ul>
+<li>장르: 3D 점프 산책 플랫포머 + 퍼즐. 플레이타임 약 30분.</li>
+<li>플레이어는 잉어킹(코드에서는 <code>player</code>)이다. 섬 곳곳의 이상한사탕을 모아 Lv20이 되는 것이 목표다.</li>
+<li>사망이 없다. 떨어지면 아래에 착지할 뿐이고, 바다에 빠지면 에너지가 찬다. 섬 바깥으로 나가는 것만 보이지 않는 벽으로 막는다.</li>
+</ul>
+<h2 id="_3">스토리</h2>
+<ul>
+<li>오프닝: 무리의 잉어킹들이 모두 진화해 떠나고 주인공 혼자 남는다. "섬 어딘가에 이상한사탕이 있을지도 몰라."</li>
+<li>중반: 2구역(숲) 입구의 연구원(직접 만드는 NPC)이 사탕 5개를 모아 오면 "테스트용 신속 기술머신"을 준다. 이것으로 달리기를 배운다.</li>
+<li>엔딩: Lv20이 되면 "무리가 있던 곳으로 돌아가 보자" 대사와 함께 시작 장소에 빛기둥이 생긴다. 시작 장소에서 <code>interact</code>를 누르면 진화 연출 → 진화 실패 → 연구원이 "검사해 보니 너 메타몽이야"라고 밝힌다.</li>
+<li>클리어 보상: 이로치 외형이 자동 적용되고, 같은 섬을 계속 자유 탐험한다(스토리와 무관한 보상 스킨).</li>
+<li>전달 방식: 화면 아래 대화창 텍스트 + 간단한 카메라 연출. 원작 대사는 쓰지 않고 새로 쓴다.</li>
+</ul>
+<h2 id="_4">성장</h2>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시작 레벨</td>
+<td>5</td>
+</tr>
+<tr>
+<td>이상한사탕</td>
+<td>섬 전체에 딱 15개 (1개 = 1레벨)</td>
+</tr>
+<tr>
+<td>최대 에너지</td>
+<td>시작 1, 사탕 1개당 +1 → 최대 16</td>
+</tr>
+<tr>
+<td>목표</td>
+<td>Lv20 후 시작 장소에서 엔딩</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">이동과 에너지</h2>
+<p>수치는 모두 <code>assets/resources/player_tuning.tres</code> 한 곳에 두고 플레이 테스트로 조정한다(아래는 시작값).</p>
+<table>
+<thead>
+<tr>
+<th>동작</th>
+<th>규칙</th>
+<th>시작값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>퍼덕 이동</td>
+<td>땅 위 이동, 에너지 소모 없음</td>
+<td>기본 속도</td>
+</tr>
+<tr>
+<td>차지 점프</td>
+<td><code>jump</code>를 누르고 있으면 에너지가 1칸씩 차오르고, 떼면 쌓인 칸 수만큼 높이 뜀. 남은 에너지까지만 쌓임</td>
+<td>1칸 0.15초, 1칸당 약 1.5m</td>
+</tr>
+<tr>
+<td>물속</td>
+<td>빠르게 헤엄침. 물속에 있는 동안 에너지 재생. 물 위로 점프해 나올 수 있음</td>
+<td>0.5초마다 +1</td>
+</tr>
+<tr>
+<td>달리기</td>
+<td>기술머신을 받은 뒤 사용. 땅에서만 <code>run</code>을 누르고 있는 동안 빨라지고 에너지가 계속 줄어듦. 0이 되면 풀림. 달리는 중에는 재생 없음. 달리다 뛰면 수평 속도가 이어짐</td>
+<td>이동 속도 ×2.5, 1초에 1 소모</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>달리기는 편의 기능이다. 필수 사탕을 얻는 데 꼭 필요하지 않게 레벨을 짠다(3구역부터는 물 사이가 멀어 달리면 편한 정도).</li>
+<li>이동·점프는 <code>CharacterBody3D</code> + <code>move_and_slide()</code>, <code>_physics_process</code>에서 처리한다.</li>
+</ul>
+<h2 id="_6">퍼즐: 에너지 발판</h2>
+<ul>
+<li>발판에 필요한 에너지 N이 표시된다. 에너지를 N개 이상 쓴 점프로 착지해야 눌린다.</li>
+<li>눌리면 시그널로 연결된 문이 열리거나 발판(<code>AnimatableBody3D</code>)이 솟아 사탕으로 가는 길이 생긴다. 한 번 눌리면 유지되고 저장된다.</li>
+<li>구역마다 1~2개.</li>
+</ul>
+<h2 id="_7">섬 구성</h2>
+<p>씬 하나 <code>assets/scenes/levels/level_01.tscn</code>에 구역 4개. 최대 에너지가 늘어야 다음 구역 턱에 닿는다.</p>
+<table>
+<thead>
+<tr>
+<th>구역</th>
+<th>사탕</th>
+<th>진입 조건</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 해변</td>
+<td>4</td>
+<td>없음</td>
+<td>시작 장소(무리가 있던 얕은 물가)</td>
+</tr>
+<tr>
+<td>2 숲</td>
+<td>4</td>
+<td>최대 에너지 3 이상 (턱 약 4.5m)</td>
+<td>입구에 연구원</td>
+</tr>
+<tr>
+<td>3 절벽</td>
+<td>4</td>
+<td>최대 에너지 6 이상</td>
+<td>물 사이가 멀어짐</td>
+</tr>
+<tr>
+<td>4 정상</td>
+<td>3</td>
+<td>최대 에너지 10 이상</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>구역 안에서도 사탕마다 필요한 높이를 조금씩 다르게 둔다.</li>
+<li>사탕 위치 안내는 없다. 사탕은 반짝여서 멀리서도 보이게 한다.</li>
+<li>지형·발판 등 일반 오브젝트는 Blender로 Claude가 모델링한다.</li>
+</ul>
+<h2 id="ui">UI</h2>
+<ul>
+<li>HUD: 레벨, 에너지 칸(현재/최대), 사탕 n/15.</li>
+<li>타이틀: 새 게임 / 이어하기(저장이 있을 때만) / 종료. 화면 제목 "갸라도스가 되고 싶어!", 영문 "I Wanna Be The Gyarados".</li>
+<li>일시정지(<code>pause</code>): 계속 / 타이틀로.</li>
+<li>설정 화면(감도·음량)은 범위 밖.</li>
+</ul>
+<h2 id="_8">저장</h2>
+<ul>
+<li>사탕을 먹을 때마다 자동 저장: 먹은 사탕, 눌린 발판, 기술머신 보유, 클리어 여부, 플레이어 위치.</li>
+<li>이어하기는 저장 상태로 시작한다. 클리어했으면 이로치 상태로 섬에서 시작한다. 새 게임은 처음부터.</li>
+</ul>
+<h2 id="_9">소리</h2>
+<ul>
+<li>BGM 1곡, 효과음(점프, 착지, 사탕, 발판, 물 들어가기) 자리만 코드에 연결한다. 파일은 사용자가 넣고, 없으면 소리 없이 실행된다.</li>
+</ul>
+<h2 id="_10">원작 에셋 연결</h2>
+<table>
+<thead>
+<tr>
+<th>역할</th>
+<th>기본(파일 없음)</th>
+<th>사용자 에셋</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>player</code> (잉어킹)</td>
+<td>캡슐</td>
+<td><code>assets/ip/</code> 모델</td>
+</tr>
+<tr>
+<td><code>player</code> 이로치 외형</td>
+<td>캡슐 색 변경</td>
+<td><code>assets/ip/</code> 모델·텍스처</td>
+</tr>
+<tr>
+<td>오프닝 무리 / 진화 후 모습</td>
+<td>기본 도형</td>
+<td><code>assets/ip/</code> 모델</td>
+</tr>
+<tr>
+<td>연구원</td>
+<td>캡슐 (Claude 제작 NPC)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_11">마일스톤</h2>
+<table>
+<thead>
+<tr>
+<th>M</th>
+<th>내용</th>
+<th>플레이 테스트에서 확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 이동</td>
+<td>퍼덕 이동·차지 점프·에너지·물속 재생·달리기·3인칭 카메라·HUD, 회색 박스 테스트 맵</td>
+<td>조작감</td>
+</tr>
+<tr>
+<td>M2 수집·퍼즐</td>
+<td>이상한사탕·레벨업, 에너지 발판·문·솟는 발판, 저장/이어하기</td>
+<td>기본 루프</td>
+</tr>
+<tr>
+<td>M3 섬</td>
+<td>구역 4개 섬 지형(Blender), 사탕 15개·발판 배치</td>
+<td>동선·난이도·약 30분 분량</td>
+</tr>
+<tr>
+<td>M4 스토리</td>
+<td>대화창, 오프닝, 연구원·기술머신, 시작 장소 엔딩, 이로치, 타이틀·일시정지</td>
+<td>처음부터 끝까지 한 번</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">폴더 구조</h2>
+<table>
+<thead>
+<tr>
+<th>폴더</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assets/scenes/</code></td>
+<td>메뉴·관리 씬</td>
+</tr>
+<tr>
+<td><code>assets/scenes/levels/</code></td>
+<td>스테이지 씬 (<code>level_01.tscn</code>, 테스트 맵)</td>
+</tr>
+<tr>
+<td><code>assets/scripts/</code></td>
+<td>스크립트</td>
+</tr>
+<tr>
+<td><code>assets/objects/</code></td>
+<td>재사용 오브젝트 씬 (플레이어, 사탕, 발판, 문, NPC)</td>
+</tr>
+<tr>
+<td><code>assets/resources/</code></td>
+<td>데이터 리소스 (<code>player_tuning.tres</code>)</td>
+</tr>
+<tr>
+<td><code>assets/models/</code></td>
+<td><code>.blend</code></td>
+</tr>
+<tr>
+<td><code>assets/materials/</code>, <code>assets/textures/</code>, <code>assets/shaders/</code></td>
+<td>재질·텍스처·셰이더</td>
+</tr>
+<tr>
+<td><code>assets/audio/bgm/</code>, <code>assets/audio/sfx/</code></td>
+<td>소리</td>
+</tr>
+<tr>
+<td><code>assets/fonts/</code>, <code>assets/ui/</code></td>
+<td>UI</td>
+</tr>
+<tr>
+<td><code>assets/ip/</code></td>
+<td>원작 에셋 (git 제외)</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>점검 스크립트</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>개발용 파일</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>기획서·로그 (Godot 임포트 제외)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_13">오토로드</h2>
+<table>
+<thead>
+<tr>
+<th>이름</th>
+<th>역할</th>
+<th>도입</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SaveData</code></td>
+<td>진행 상태 보관과 <code>user://</code> 저장/불러오기 (저장 장 참고)</td>
+<td>M2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_14">충돌 레이어</h2>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>이름</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>world</code></td>
+<td>지형, 발판, 문, 섬 경계 벽</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>player</code></td>
+<td>플레이어</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>water</code></td>
+<td>물 영역(Area3D, 에너지 재생·헤엄)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>pickup</code></td>
+<td>이상한사탕</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>interact</code></td>
+<td>상호작용 영역(연구원, 시작 장소)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_15">입력 액션</h2>
+<table>
+<thead>
+<tr>
+<th>액션</th>
+<th>키보드·마우스</th>
+<th>패드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>move_forward</code> / <code>move_back</code> / <code>move_left</code> / <code>move_right</code></td>
+<td>W / S / A / D</td>
+<td>왼쪽 스틱</td>
+</tr>
+<tr>
+<td><code>jump</code> (누르면 차지)</td>
+<td>Space</td>
+<td>A</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>Shift</td>
+<td>왼쪽 트리거</td>
+</tr>
+<tr>
+<td><code>interact</code></td>
+<td>E</td>
+<td>X</td>
+</tr>
+<tr>
+<td><code>pause</code></td>
+<td>Esc</td>
+<td>Start</td>
+</tr>
+<tr>
+<td><code>camera_left</code> / <code>camera_right</code> / <code>camera_up</code> / <code>camera_down</code></td>
+<td>마우스 이동</td>
+<td>오른쪽 스틱</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">변경 이력</h2>
+<table>
+<thead>
+<tr>
+<th>버전</th>
+<th>날짜</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>아직 구현 없음</td>
+</tr>
+</tbody>
+</table></main></body></html>
