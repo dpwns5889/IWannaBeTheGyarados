@@ -62,7 +62,7 @@
 
 ## 모델링 (Blender)
 - Blender 5.2를 쓰고, `.blend`를 `assets/models/`에 바로 두어 Godot가 직접 임포트한다. Godot 에디터 설정(파일 시스템 → 가져오기 → Blender 경로)에 Blender 실행 파일 경로가 있어야 한다.
-- Blender MCP는 아직 연결 전이다. 사용자가 연결했다고 알려 주면 이 줄을 연결 방법으로 바꾼다.
+- Blender MCP(MCP for Blender 애드온, localhost:9876)로 Blender를 조작한다. 쓰기 전에 사용자가 Blender를 켜고 3D Viewport 사이드바 → MCP for Blender → Connect to MCP server를 눌러 두어야 한다. 작업 전 `get_addon_status`로 연결을 확인하고, 애드온이 오래됐다고 나오면 `uvx mcp-for-blender install-addon` 후 애드온을 다시 켠다.
 - `.blend1` 같은 Blender 자동 백업은 git에 올리지 않는다.
 
 ## 코드 규칙
