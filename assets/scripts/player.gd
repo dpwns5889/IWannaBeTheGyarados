@@ -1,0 +1,134 @@
+class_name Player
+extends CharacterBody3D
+## 플레이어(잉어킹 역할): 퍼덕 이동, 차지 점프, 에너지, 물속 헤엄·재생, 달리기 (기획서 이동과 에너지)
+
+signal stats_changed(level: int, candies: int, candy_total: int, energy: float, max_energy: int, charge: int)
+signal jumped(energy_used: int)
+
+## 사용자가 넣는 원작 모델 (기획서 원작 에셋 연결). 앞쪽이 -Z가 되게 만든다.
+const IP_MODEL_PATHS: Array[String] = ["res://assets/ip/player.blend", "res://assets/ip/player.glb"]
+
+@export var tuning: PlayerTuning
+## 기술머신(달리기)을 받았는지 (기획서 스토리)
+@export var has_run_skill: bool = false
+
+var level: int = 0
+var max_energy: int = 0
+var energy: float = 0.0
+## 지금 차지된 칸 수. 0이면 차지 중이 아님.
+var charge: int = 0
+## 마지막 점프에 쓴 에너지 (M2 에너지 발판에서 씀)
+var last_jump_energy: int = 0
+var running: bool = false
+
+var _charging: bool = false
+var _charge_time: float = 0.0
+var _regen_time: float = 0.0
+var _jump_was_held: bool = false
+
+@onready var _camera: CameraRig = $CameraRig
+@onready var _water_sensor: Area3D = $WaterSensor
+@onready var _model: Node3D = $Model
+
+
+func _ready() -> void:
+	level = tuning.start_level
+	max_energy = tuning.start_max_energy
+	energy = max_energy
+	_load_ip_model()
+
+
+## 누른 시간과 남은 에너지로 차지 칸 수를 구한다. 누르자마자 1칸.
+static func charge_count(hold_time: float, step_time: float, available: int) -> int:
+	return mini(1 + int(hold_time / step_time), available)
+
+
+## 칸 수만큼의 높이에 닿는 처음 속도 (v = sqrt(2gh))
+static func jump_velocity(count: int, height_per_energy: float, gravity: float) -> float:
+	return sqrt(2.0 * gravity * height_per_energy * count)
+
+
+func is_in_water() -> bool:
+	return _water_sensor.has_overlapping_areas()
+
+
+func _physics_process(delta: float) -> void:
+	var in_water: bool = is_in_water()
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var dir: Vector3 = Basis(Vector3.UP, _camera.yaw) * Vector3(input.x, 0.0, input.y)
+
+	running = has_run_skill and is_on_floor() and not in_water and energy > 0.0 \
+		and dir.length() > 0.1 and Input.is_action_pressed("run")
+	_update_energy(delta, in_water)
+	_update_charge(delta, in_water)
+
+	if not is_on_floor():
+		velocity.y -= tuning.gravity * delta
+
+	var speed: float = tuning.swim_speed if in_water else tuning.move_speed
+	if running:
+		speed *= tuning.run_multiplier
+	if is_on_floor():
+		velocity.x = dir.x * speed
+		velocity.z = dir.z * speed
+	elif dir.length() > 0.1:
+		## 공중에서는 지금 속도를 유지한 채 방향만 튼다: 달리다 뛰면 멀리 간다 (기획서 이동과 에너지)
+		var h: Vector2 = Vector2(velocity.x, velocity.z)
+		var target: Vector2 = Vector2(dir.x, dir.z).normalized() * maxf(h.length(), speed)
+		h = h.move_toward(target, tuning.air_accel * delta)
+		velocity.x = h.x
+		velocity.z = h.y
+
+	if dir.length() > 0.1:
+		_model.rotation.y = lerp_angle(_model.rotation.y, atan2(-dir.x, -dir.z), tuning.turn_speed * delta)
+
+	move_and_slide()
+	stats_changed.emit(level, level - tuning.start_level, tuning.target_level - tuning.start_level,
+		energy, max_energy, charge)
+
+
+func _update_energy(delta: float, in_water: bool) -> void:
+	if running:
+		energy = maxf(0.0, energy - tuning.run_drain_per_sec * delta)
+		_regen_time = 0.0
+	elif in_water and energy < max_energy:
+		_regen_time += delta
+		while _regen_time >= tuning.water_regen_interval:
+			_regen_time -= tuning.water_regen_interval
+			energy = minf(max_energy, energy + 1.0)
+	else:
+		_regen_time = 0.0
+
+
+func _update_charge(delta: float, in_water: bool) -> void:
+	var held: bool = Input.is_action_pressed("jump")
+	var grounded: bool = is_on_floor() or in_water
+	if held and not _jump_was_held and grounded and int(energy) >= 1:
+		_charging = true
+		_charge_time = 0.0
+	_jump_was_held = held
+	if not _charging:
+		return
+	_charge_time += delta
+	charge = charge_count(_charge_time, tuning.charge_step_time, int(energy))
+	if held:
+		return
+	if grounded:
+		energy -= charge
+		velocity.y = jump_velocity(charge, tuning.height_per_energy, tuning.gravity)
+		last_jump_energy = charge
+		jumped.emit(charge)
+	_charging = false
+	charge = 0
+
+
+func _load_ip_model() -> void:
+	for path: String in IP_MODEL_PATHS:
+		if not ResourceLoader.exists(path):
+			continue
+		var scene: PackedScene = load(path) as PackedScene
+		if scene == null:
+			continue
+		$Model/Placeholder.queue_free()
+		_model.add_child(scene.instantiate())
+		return

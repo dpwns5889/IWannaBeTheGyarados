@@ -1,0 +1,94 @@
+extends SceneTree
+## 테스트 맵에서 플레이어 흐름 점검: 착지, 차지 점프 높이, 물속 재생, 달리기 (기획서 이동과 에너지)
+
+const SCENE: String = "res://assets/scenes/levels/test_movement.tscn"
+
+var _fails: int = 0
+var _player: Player
+
+
+func _check(ok: bool, msg: String) -> void:
+	if not ok:
+		_fails += 1
+		print("실패: ", msg)
+
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await physics_frame
+
+
+func _place(pos: Vector3, energy: float, max_energy: int) -> void:
+	_player.global_position = pos
+	_player.velocity = Vector3.ZERO
+	_player.max_energy = max_energy
+	_player.energy = energy
+	await _frames(30)
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var level: Node = (load(SCENE) as PackedScene).instantiate()
+	root.add_child(level)
+	_player = level.get_node("Player")
+	await _frames(60)
+	_check(_player.is_on_floor(), "시작 위치에서 바닥에 착지")
+
+	## 에너지 3으로 길게 차지하면 3칸을 다 써서 약 4.5m 뜬다
+	await _place(Vector3(-4, 0.1, -8), 3.0, 3)
+	var start_y: float = _player.global_position.y
+	Input.action_press("jump")
+	await _frames(30)
+	_check(_player.charge == 3, "0.5초 차지하면 3칸 (실제 %d)" % _player.charge)
+	Input.action_release("jump")
+	var top: float = start_y
+	for i: int in 90:
+		await physics_frame
+		top = maxf(top, _player.global_position.y)
+	_check(absf(top - start_y - 4.5) < 0.3, "에너지 3 점프 높이 약 4.5m (실제 %.2f)" % (top - start_y))
+	_check(_player.energy == 0.0 and _player.last_jump_energy == 3, "점프에 에너지 3 소모")
+
+	## 에너지가 0이면 뛰지 않는다
+	Input.action_press("jump")
+	await _frames(10)
+	Input.action_release("jump")
+	await _frames(10)
+	_check(_player.global_position.y - start_y < 0.1, "에너지 0이면 점프 안 함")
+
+	## 물속 1.1초: 0.5초마다 +1이라 2칸 재생
+	## 물 밖에서 재생 타이머를 비운 뒤 물로 옮긴다
+	await _place(Vector3(-2, 0.1, 0), 0.0, 5)
+	_player.global_position = Vector3(-8, 0.1, 0)
+	await _frames(66)
+	_check(_player.is_in_water(), "물웅덩이 안에서 물 감지")
+	_check(_player.energy == 2.0, "물속 1.1초에 에너지 2 재생 (실제 %.2f)" % _player.energy)
+
+	## 달리기 1초: ×2.5 속도, 에너지 1 소모
+	await _place(Vector3(0, 0.1, 0), 3.0, 3)
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	await _frames(60)
+	var speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
+	_check(_player.running, "달리기 상태")
+	_check(absf(speed - 7.5) < 0.1, "달리기 속도 7.5 (실제 %.2f)" % speed)
+	_check(absf(_player.energy - 2.0) < 0.05, "달리기 1초에 에너지 1 소모 (실제 %.2f)" % _player.energy)
+	Input.action_release("run")
+	await _frames(2)
+	speed = Vector2(_player.velocity.x, _player.velocity.z).length()
+	_check(absf(speed - 3.0) < 0.1, "달리기를 떼면 퍼덕 속도 3 (실제 %.2f)" % speed)
+	Input.action_release("move_forward")
+
+	## 달리기 기술이 없으면 달리지 않는다
+	_player.has_run_skill = false
+	Input.action_press("move_forward")
+	Input.action_press("run")
+	await _frames(5)
+	_check(not _player.running, "기술머신 없으면 달리기 안 됨")
+	Input.action_release("run")
+	Input.action_release("move_forward")
+
+	print("점검 실패 %d건" % _fails)
+	quit(_fails)

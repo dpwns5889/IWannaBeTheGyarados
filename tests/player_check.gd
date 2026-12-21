@@ -1,0 +1,34 @@
+extends SceneTree
+## 플레이어 로직 점검: 차지 칸 수, 점프 속도, 수치 리소스 (기획서 이동과 에너지)
+
+var _fails: int = 0
+
+
+func _check(ok: bool, msg: String) -> void:
+	if not ok:
+		_fails += 1
+		print("실패: ", msg)
+
+
+func _initialize() -> void:
+	## 차지: 누르자마자 1칸, 0.15초마다 +1, 남은 에너지까지만
+	_check(Player.charge_count(0.0, 0.15, 5) == 1, "누르자마자 1칸")
+	_check(Player.charge_count(0.16, 0.15, 5) == 2, "0.16초면 2칸")
+	_check(Player.charge_count(10.0, 0.15, 3) == 3, "남은 에너지 3을 넘지 않음")
+
+	## 점프: 정점 높이 = 칸 수 × 1.5m
+	var g: float = 25.0
+	for n: int in [1, 3, 16]:
+		var v: float = Player.jump_velocity(n, 1.5, g)
+		_check(absf(v * v / (2.0 * g) - 1.5 * n) < 0.001, "에너지 %d 정점 높이" % n)
+
+	## 리소스가 기획서 시작값과 같은지
+	var t: PlayerTuning = load("res://assets/resources/player_tuning.tres")
+	_check(t.start_level == 5 and t.target_level == 20, "시작 Lv5, 목표 Lv20")
+	_check(t.start_max_energy == 1, "시작 최대 에너지 1")
+	_check(t.charge_step_time == 0.15 and t.height_per_energy == 1.5, "차지 0.15초, 1칸 1.5m")
+	_check(t.water_regen_interval == 0.5, "물 0.5초마다 +1")
+	_check(t.run_multiplier == 2.5 and t.run_drain_per_sec == 1.0, "달리기 ×2.5, 초당 1")
+
+	print("점검 실패 %d건" % _fails)
+	quit(_fails)

@@ -1,0 +1,156 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/objects/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://assets/objects/water.tscn" id="2_water"]
+[ext_resource type="PackedScene" path="res://assets/scenes/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://assets/scripts/test_movement.gd" id="4_level"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+
+[sub_resource type="StandardMaterial3D" id="ground_mat"]
+albedo_color = Color(0.55, 0.6, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="step_mat"]
+albedo_color = Color(0.75, 0.72, 0.65, 1)
+
+[sub_resource type="StandardMaterial3D" id="wall_mat"]
+albedo_color = Color(0.4, 0.42, 0.45, 1)
+
+[node name="TestMovement" type="Node3D" node_paths=PackedStringArray("player")]
+script = ExtResource("4_level")
+player = NodePath("Player")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Ground" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(50, 1, 50)
+material = SubResource("ground_mat")
+
+[node name="Steps" type="Node3D" parent="."]
+
+[node name="Step1" type="CSGBox3D" parent="Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.6, -6)
+use_collision = true
+size = Vector3(3, 1.2, 3)
+material = SubResource("step_mat")
+
+[node name="Label" type="Label3D" parent="Steps/Step1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+billboard = 1
+font_size = 64
+text = "1.2m (에너지 1)"
+
+[node name="Step2" type="CSGBox3D" parent="Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.35, -2)
+use_collision = true
+size = Vector3(3, 2.7, 3)
+material = SubResource("step_mat")
+
+[node name="Label" type="Label3D" parent="Steps/Step2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+billboard = 1
+font_size = 64
+text = "2.7m (에너지 2)"
+
+[node name="Step3" type="CSGBox3D" parent="Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.1, 2)
+use_collision = true
+size = Vector3(3, 4.2, 3)
+material = SubResource("step_mat")
+
+[node name="Label" type="Label3D" parent="Steps/Step3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+billboard = 1
+font_size = 64
+text = "4.2m (에너지 3)"
+
+[node name="Step4" type="CSGBox3D" parent="Steps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.85, 6)
+use_collision = true
+size = Vector3(3, 5.7, 3)
+material = SubResource("step_mat")
+
+[node name="Label" type="Label3D" parent="Steps/Step4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 0)
+billboard = 1
+font_size = 64
+text = "5.7m (에너지 4)"
+
+[node name="Pool" parent="." instance=ExtResource("2_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, 0)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolLabel" type="Label3D" parent="Pool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+billboard = 1
+font_size = 64
+text = "물: 에너지 재생"
+
+[node name="Gap" type="Node3D" parent="."]
+
+[node name="RunWay" type="CSGBox3D" parent="Gap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 10)
+use_collision = true
+size = Vector3(4, 1.5, 8)
+material = SubResource("step_mat")
+
+[node name="Landing" type="CSGBox3D" parent="Gap"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 20)
+use_collision = true
+size = Vector3(4, 1.5, 4)
+material = SubResource("step_mat")
+
+[node name="Label" type="Label3D" parent="Gap/Landing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+billboard = 1
+font_size = 64
+text = "틈 4m: 달리기 점프"
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="North" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -25.5)
+use_collision = true
+size = Vector3(52, 10, 1)
+material = SubResource("wall_mat")
+
+[node name="South" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 25.5)
+use_collision = true
+size = Vector3(52, 10, 1)
+material = SubResource("wall_mat")
+
+[node name="East" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 52)
+material = SubResource("wall_mat")
+
+[node name="West" type="CSGBox3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, 5, 0)
+use_collision = true
+size = Vector3(1, 10, 52)
+material = SubResource("wall_mat")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+has_run_skill = true
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[connection signal="stats_changed" from="Player" to="HUD" method="show_stats"]

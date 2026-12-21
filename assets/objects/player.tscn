@@ -1,0 +1,67 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://assets/resources/player_tuning.tres" id="2_tuning"]
+[ext_resource type="Script" path="res://assets/scripts/camera_rig.gd" id="3_camera"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.4
+height = 1.2
+
+[sub_resource type="StandardMaterial3D" id="body_mat"]
+albedo_color = Color(0.95, 0.4, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="body_mesh"]
+material = SubResource("body_mat")
+radius = 0.4
+height = 1.2
+
+[sub_resource type="StandardMaterial3D" id="nose_mat"]
+albedo_color = Color(1, 0.9, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="nose_mesh"]
+material = SubResource("nose_mat")
+size = Vector3(0.2, 0.2, 0.3)
+
+[sub_resource type="SphereShape3D" id="sensor_shape"]
+radius = 0.3
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_player")
+tuning = ExtResource("2_tuning")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Placeholder" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("body_mesh")
+
+[node name="Nose" type="MeshInstance3D" parent="Model/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.4)
+mesh = SubResource("nose_mesh")
+
+[node name="WaterSensor" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WaterSensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("sensor_shape")
+
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("3_camera")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig"]
+collision_mask = 1
+spring_length = 6.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig/SpringArm3D"]
+current = true

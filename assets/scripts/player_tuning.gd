@@ -1,0 +1,24 @@
+class_name PlayerTuning
+extends Resource
+## 플레이어 조작감·성장 수치를 한 곳에 모은 데이터 (기획서 이동과 에너지, 성장)
+
+@export_group("성장")
+@export var start_level: int = 5
+@export var target_level: int = 20
+@export var start_max_energy: int = 1
+
+@export_group("이동")
+@export var move_speed: float = 3.0
+@export var swim_speed: float = 6.0
+@export var air_accel: float = 10.0
+@export var turn_speed: float = 12.0
+@export var gravity: float = 25.0
+
+@export_group("차지 점프")
+@export var charge_step_time: float = 0.15
+@export var height_per_energy: float = 1.5
+
+@export_group("물·달리기")
+@export var water_regen_interval: float = 0.5
+@export var run_multiplier: float = 2.5
+@export var run_drain_per_sec: float = 1.0
