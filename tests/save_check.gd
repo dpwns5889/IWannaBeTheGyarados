@@ -1,0 +1,47 @@
+extends SceneTree
+## SaveData 저장·불러오기 점검 (기획서 저장)
+
+const PATH: String = "user://test_save_check.json"
+
+var _fails: int = 0
+
+
+func _check(ok: bool, msg: String) -> void:
+	if not ok:
+		_fails += 1
+		print("실패: ", msg)
+
+
+func _initialize() -> void:
+	var save: Node = root.get_node("SaveData")
+	save.path = PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
+	_check(not save.load_save(), "파일이 없으면 false")
+	_check(save.collected.is_empty() and save.player_position == null, "파일이 없으면 새 게임 상태")
+
+	## 저장 → 비우기 → 불러오기
+	save.collected.assign(["Candies/A", "Candies/B"])
+	save.pressed.assign(["Plates/P"])
+	save.has_run_skill = true
+	save.cleared = true
+	save.player_position = Vector3(1.5, 2.0, -3.25)
+	save.save()
+	save.reset()
+	_check(save.collected.is_empty() and not save.has_run_skill, "reset으로 비움")
+	_check(save.load_save(), "저장 파일 불러오기")
+	_check(save.collected == ["Candies/A", "Candies/B"], "먹은 사탕 복원")
+	_check(save.pressed == ["Plates/P"], "눌린 발판 복원")
+	_check(save.has_run_skill and save.cleared, "기술머신·클리어 복원")
+	_check(save.player_position == Vector3(1.5, 2.0, -3.25), "플레이어 위치 복원")
+
+	## 깨진 파일은 새 게임으로
+	var f: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
+	f.store_string("{깨짐")
+	f.close()
+	_check(not save.load_save(), "깨진 파일이면 false")
+	_check(save.collected.is_empty() and not save.cleared, "깨진 파일이면 새 게임 상태")
+
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	print("점검 실패 %d건" % _fails)
+	quit(_fails)

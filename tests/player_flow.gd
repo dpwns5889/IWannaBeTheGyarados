@@ -4,6 +4,8 @@ extends SceneTree
 const SCENE: String = "res://assets/scenes/levels/test_movement.tscn"
 
 var _fails: int = 0
+## 오토로드 이름은 --script 컴파일 때 보이지 않아 노드로 가져온다
+var _save: Node
 var _player: Player
 
 
@@ -31,6 +33,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_save = root.get_node("SaveData")
+	## 실제 저장을 건드리지 않게 점검용 경로, 새 게임 상태로
+	_save.path = "user://test_player_flow.json"
+	_save.reset()
 	var level: Node = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(level)
 	_player = level.get_node("Player")
@@ -45,13 +51,15 @@ func _run() -> void:
 	_check(_player.charge == 1, "0.7초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
 	await _frames(60)
 	_check(_player.charge == 3, "1.7초 차지하면 3칸 (실제 %d)" % _player.charge)
+	var used: Array[int] = [0]
+	_player.jumped.connect(func(n: int) -> void: used[0] = n)
 	Input.action_release("jump")
 	var top: float = start_y
 	for i: int in 90:
 		await physics_frame
 		top = maxf(top, _player.global_position.y)
 	_check(absf(top - start_y - 4.5) < 0.3, "에너지 3 점프 높이 약 4.5m (실제 %.2f)" % (top - start_y))
-	_check(_player.energy == 0.0 and _player.last_jump_energy == 3, "점프에 에너지 3 소모")
+	_check(_player.energy == 0.0 and used[0] == 3, "점프에 에너지 3 소모")
 
 	## 에너지가 0이면 뛰지 않는다
 	Input.action_press("jump")
@@ -60,21 +68,21 @@ func _run() -> void:
 	await _frames(10)
 	_check(_player.global_position.y - start_y < 0.1, "에너지 0이면 점프 안 함")
 
-	## 코요테 타임: 턱(Step1, 높이 1.2m)에서 차지하다 옆 허공으로 옮긴 뒤 0.05초 안에 떼면 뛴다
-	await _place(Vector3(10, 1.3, -6), 2.0, 2)
+	## 코요테 타임: 턱(Step3, 높이 4.2m)에서 차지하다 옆 허공으로 옮긴 뒤 0.05초 안에 떼면 뛴다
+	await _place(Vector3(10, 4.3, 2), 2.0, 2)
 	Input.action_press("jump")
 	await _frames(5)
-	_player.global_position = Vector3(13, 1.2, -6)
+	_player.global_position = Vector3(13, 4.2, 2)
 	await _frames(3)
 	Input.action_release("jump")
 	await _frames(1)
 	_check(_player.velocity.y > 1.0, "땅을 떠난 지 0.05초면 코요테로 점프 (속도 %.2f)" % _player.velocity.y)
 
 	## 0.2초 지나서 떼면 뛰지 않는다
-	await _place(Vector3(10, 1.3, -6), 2.0, 2)
+	await _place(Vector3(10, 4.3, 2), 2.0, 2)
 	Input.action_press("jump")
 	await _frames(5)
-	_player.global_position = Vector3(13, 1.2, -6)
+	_player.global_position = Vector3(13, 4.2, 2)
 	await _frames(12)
 	Input.action_release("jump")
 	await _frames(1)
@@ -113,8 +121,8 @@ func _run() -> void:
 	await _frames(72)
 	_check(_player.energy == 5.0, "물속 3.1초에 에너지 5 (실제 %.2f)" % _player.energy)
 
-	## 달리기 1초: ×2.5 속도, 에너지 1 소모
-	await _place(Vector3(0, 0.1, 0), 3.0, 3)
+	## 달리기 1초: ×2.5 속도, 에너지 1 소모 (사탕 A가 없는 길로)
+	await _place(Vector3(4, 0.1, 4), 3.0, 3)
 	Input.action_press("move_forward")
 	Input.action_press("run")
 	await _frames(60)
@@ -137,5 +145,7 @@ func _run() -> void:
 	Input.action_release("run")
 	Input.action_release("move_forward")
 
+	_check(_save.collected.is_empty(), "흐름 점검 중 사탕을 먹지 않음")
+	_check(not _save.has_save(), "흐름 점검이 저장 파일을 만들지 않음")
 	print("점검 실패 %d건" % _fails)
 	quit(_fails)
