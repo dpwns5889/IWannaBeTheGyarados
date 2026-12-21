@@ -25,6 +25,8 @@ var _charging: bool = false
 var _charge_time: float = 0.0
 var _regen_time: float = 0.0
 var _jump_was_held: bool = false
+var _air_time: float = 0.0
+var _buffer_left: float = 0.0
 
 @onready var _camera: CameraRig = $CameraRig
 @onready var _water_sensor: Area3D = $WaterSensor
@@ -102,11 +104,17 @@ func _update_energy(delta: float, in_water: bool) -> void:
 
 func _update_charge(delta: float, in_water: bool) -> void:
 	var held: bool = Input.is_action_pressed("jump")
-	var grounded: bool = is_on_floor() or in_water
-	if held and not _jump_was_held and grounded and int(energy) >= 1:
+	var pressed: bool = held and not _jump_was_held
+	_jump_was_held = held
+	## 코요테 타임: 땅을 떠난 지 coyote_time 이내면 아직 땅으로 친다 (기획서 이동과 에너지)
+	_air_time = 0.0 if is_on_floor() or in_water else _air_time + delta
+	var grounded: bool = _air_time <= tuning.coyote_time
+	## 점프 버퍼: 착지 전 jump_buffer_time 안에 누른 입력을 착지 때 쓴다
+	_buffer_left = tuning.jump_buffer_time if pressed else maxf(0.0, _buffer_left - delta)
+	if _buffer_left > 0.0 and grounded and not _charging and int(energy) >= 1:
 		_charging = true
 		_charge_time = 0.0
-	_jump_was_held = held
+		_buffer_left = 0.0
 	if not _charging:
 		return
 	_charge_time += delta
@@ -117,6 +125,7 @@ func _update_charge(delta: float, in_water: bool) -> void:
 		energy -= charge
 		velocity.y = jump_velocity(charge, tuning.height_per_energy, tuning.gravity)
 		last_jump_energy = charge
+		_air_time = INF  ## 뛰어오른 뒤에는 코요테 타임으로 한 번 더 뛰지 못하게
 		jumped.emit(charge)
 	_charging = false
 	charge = 0

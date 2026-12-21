@@ -12,9 +12,10 @@ func _check(ok: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	## 차지: 누르자마자 1칸, 0.15초마다 +1, 남은 에너지까지만
-	_check(Player.charge_count(0.0, 0.15, 5) == 1, "누르자마자 1칸")
-	_check(Player.charge_count(0.16, 0.15, 5) == 2, "0.16초면 2칸")
-	_check(Player.charge_count(10.0, 0.15, 3) == 3, "남은 에너지 3을 넘지 않음")
+	_check(Player.charge_count(0.0, 1.0, 5) == 1, "누르자마자 1칸")
+	_check(Player.charge_count(0.99, 1.0, 5) == 1, "1초 전까지 1칸")
+	_check(Player.charge_count(1.0, 1.0, 5) == 2, "1초면 2칸")
+	_check(Player.charge_count(10.0, 1.0, 3) == 3, "남은 에너지 3을 넘지 않음")
 
 	## 점프: 정점 높이 = 칸 수 × 1.5m
 	var g: float = 25.0
@@ -26,7 +27,8 @@ func _initialize() -> void:
 	var t: PlayerTuning = load("res://assets/resources/player_tuning.tres")
 	_check(t.start_level == 5 and t.target_level == 20, "시작 Lv5, 목표 Lv20")
 	_check(t.start_max_energy == 1, "시작 최대 에너지 1")
-	_check(t.charge_step_time == 0.15 and t.height_per_energy == 1.5, "차지 0.15초, 1칸 1.5m")
+	_check(t.charge_step_time == 1.0 and t.height_per_energy == 1.5, "차지 1초, 1칸 1.5m")
+	_check(t.coyote_time == 0.1 and t.jump_buffer_time == 0.1, "코요테 타임·점프 버퍼 0.1초")
 	_check(t.water_regen_interval == 0.5, "물 0.5초마다 +1")
 	_check(t.run_multiplier == 2.5 and t.run_drain_per_sec == 1.0, "달리기 ×2.5, 초당 1")
 

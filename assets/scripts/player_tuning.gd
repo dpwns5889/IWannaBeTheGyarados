@@ -15,8 +15,10 @@ extends Resource
 @export var gravity: float = 25.0
 
 @export_group("차지 점프")
-@export var charge_step_time: float = 0.15
+@export var charge_step_time: float = 1.0
 @export var height_per_energy: float = 1.5
+@export var coyote_time: float = 0.1
+@export var jump_buffer_time: float = 0.1
 
 @export_group("물·달리기")
 @export var water_regen_interval: float = 0.5

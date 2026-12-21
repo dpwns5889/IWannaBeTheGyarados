@@ -41,8 +41,10 @@ func _run() -> void:
 	await _place(Vector3(-4, 0.1, -8), 3.0, 3)
 	var start_y: float = _player.global_position.y
 	Input.action_press("jump")
-	await _frames(30)
-	_check(_player.charge == 3, "0.5초 차지하면 3칸 (실제 %d)" % _player.charge)
+	await _frames(54)
+	_check(_player.charge == 1, "0.9초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
+	await _frames(72)
+	_check(_player.charge == 3, "2.1초 차지하면 3칸 (실제 %d)" % _player.charge)
 	Input.action_release("jump")
 	var top: float = start_y
 	for i: int in 90:
@@ -57,6 +59,49 @@ func _run() -> void:
 	Input.action_release("jump")
 	await _frames(10)
 	_check(_player.global_position.y - start_y < 0.1, "에너지 0이면 점프 안 함")
+
+	## 코요테 타임: 턱(Step1, 높이 1.2m)에서 차지하다 옆 허공으로 옮긴 뒤 0.05초 안에 떼면 뛴다
+	await _place(Vector3(10, 1.3, -6), 2.0, 2)
+	Input.action_press("jump")
+	await _frames(5)
+	_player.global_position = Vector3(13, 1.2, -6)
+	await _frames(3)
+	Input.action_release("jump")
+	await _frames(1)
+	_check(_player.velocity.y > 1.0, "땅을 떠난 지 0.05초면 코요테로 점프 (속도 %.2f)" % _player.velocity.y)
+
+	## 0.2초 지나서 떼면 뛰지 않는다
+	await _place(Vector3(10, 1.3, -6), 2.0, 2)
+	Input.action_press("jump")
+	await _frames(5)
+	_player.global_position = Vector3(13, 1.2, -6)
+	await _frames(12)
+	Input.action_release("jump")
+	await _frames(1)
+	_check(_player.velocity.y < 0.0 and _player.energy == 2.0, "0.2초 지나면 점프 안 함")
+
+	## 점프 버퍼: 착지 0.1초 전 안쪽에서 짧게 누르면 착지하자마자 뛴다 (0.3m 낙하는 약 0.15초)
+	await _place(Vector3(-4, 0.1, -8), 2.0, 2)
+	_player.global_position = Vector3(-4, 0.4, -8)
+	await _frames(4)
+	Input.action_press("jump")
+	await _frames(1)
+	Input.action_release("jump")
+	var buffered: bool = false
+	for i: int in 20:
+		await physics_frame
+		buffered = buffered or _player.velocity.y > 1.0
+	_check(buffered and _player.energy == 1.0, "착지 직전 입력이 버퍼로 점프")
+
+	## 착지 0.3초 전에 누른 입력은 버리고 뛰지 않는다 (2m 낙하는 약 0.4초)
+	await _place(Vector3(-4, 0.1, -8), 2.0, 2)
+	_player.global_position = Vector3(-4, 2.1, -8)
+	await _frames(8)  ## 코요테 타임(0.1초)이 지난 뒤 누른다
+	Input.action_press("jump")
+	await _frames(1)
+	Input.action_release("jump")
+	await _frames(60)
+	_check(_player.energy == 2.0, "오래전 입력은 버퍼로 쓰지 않음")
 
 	## 물속 1.1초: 0.5초마다 +1이라 2칸 재생
 	## 물 밖에서 재생 타이머를 비운 뒤 물로 옮긴다
