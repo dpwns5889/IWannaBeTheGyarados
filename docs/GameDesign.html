@@ -58,7 +58,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>1</td>
-<td>M1 플레이 테스트 2차 (사용자): 차지 1초/칸, 코요테 타임·점프 버퍼 확인</td>
+<td>M1 플레이 테스트 3차 (사용자): 차지 0.8초/칸, 물속 가속 재생, 코요테 타임·점프 버퍼 확인</td>
 <td><code>assets/scenes/levels/test_movement.tscn</code>(F5). 테스트 맵은 최대 에너지 4로 시작</td>
 </tr>
 </tbody>
@@ -123,7 +123,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>차지 점프</td>
 <td><code>jump</code>를 누르고 있으면 에너지가 1칸씩 차오르고, 떼면 쌓인 칸 수만큼 높이 뜀. 남은 에너지까지만 쌓임</td>
-<td>1칸 1초, 1칸당 약 1.5m</td>
+<td>1칸 0.8초, 1칸당 약 1.5m</td>
 </tr>
 <tr>
 <td>코요테 타임·점프 버퍼</td>
@@ -132,8 +132,8 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td>물속</td>
-<td>빠르게 헤엄침. 물속에 있는 동안 에너지 재생. 물 위로 점프해 나올 수 있음</td>
-<td>6m/s, 0.5초마다 +1</td>
+<td>빠르게 헤엄침. 물속에 있는 동안 에너지 재생, 1칸 찰 때마다 다음 칸이 빨라짐. 물에서 나오거나 가득 차면 처음 속도로 돌아감. 물 위로 점프해 나올 수 있음</td>
+<td>6m/s, 첫 칸 1초 → 칸마다 0.2초씩 빨라져 최소 0.2초</td>
 </tr>
 <tr>
 <td>달리기</td>
@@ -448,7 +448,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>0.1.01</td>
 <td>2026-12-21</td>
-<td>M1 이동: 플레이어(퍼덕 이동·차지 점프·에너지·물속 재생·달리기), 3인칭 카메라, HUD, 이동 테스트 맵, 입력 액션·충돌 레이어 등록. 플레이 테스트 반영: 차지 1칸 0.15초 → 1초, 코요테 타임·점프 버퍼 0.1초</td>
+<td>M1 이동: 플레이어(퍼덕 이동·차지 점프·에너지·물속 재생·달리기), 3인칭 카메라, HUD, 이동 테스트 맵, 입력 액션·충돌 레이어 등록. 플레이 테스트 반영: 차지 1칸 0.15초 → 0.8초, 코요테 타임·점프 버퍼 0.1초, 물속 재생 1초→0.2초로 가속</td>
 </tr>
 </tbody>
 </table></main></body></html>

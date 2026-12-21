@@ -24,6 +24,7 @@ var running: bool = false
 var _charging: bool = false
 var _charge_time: float = 0.0
 var _regen_time: float = 0.0
+var _regen_interval: float = 0.0
 var _jump_was_held: bool = false
 var _air_time: float = 0.0
 var _buffer_left: float = 0.0
@@ -37,6 +38,7 @@ func _ready() -> void:
 	level = tuning.start_level
 	max_energy = tuning.start_max_energy
 	energy = max_energy
+	_regen_interval = tuning.water_regen_start_interval
 	_load_ip_model()
 
 
@@ -94,12 +96,15 @@ func _update_energy(delta: float, in_water: bool) -> void:
 		energy = maxf(0.0, energy - tuning.run_drain_per_sec * delta)
 		_regen_time = 0.0
 	elif in_water and energy < max_energy:
+		## 물속 가속 재생: 1칸 찰 때마다 다음 칸 간격이 줄어든다 (기획서 이동과 에너지)
 		_regen_time += delta
-		while _regen_time >= tuning.water_regen_interval:
-			_regen_time -= tuning.water_regen_interval
+		while _regen_time >= _regen_interval:
+			_regen_time -= _regen_interval
 			energy = minf(max_energy, energy + 1.0)
+			_regen_interval = maxf(tuning.water_regen_min_interval, _regen_interval - tuning.water_regen_speedup)
 	else:
 		_regen_time = 0.0
+		_regen_interval = tuning.water_regen_start_interval
 
 
 func _update_charge(delta: float, in_water: bool) -> void:

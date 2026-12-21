@@ -41,10 +41,10 @@ func _run() -> void:
 	await _place(Vector3(-4, 0.1, -8), 3.0, 3)
 	var start_y: float = _player.global_position.y
 	Input.action_press("jump")
-	await _frames(54)
-	_check(_player.charge == 1, "0.9초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
-	await _frames(72)
-	_check(_player.charge == 3, "2.1초 차지하면 3칸 (실제 %d)" % _player.charge)
+	await _frames(42)
+	_check(_player.charge == 1, "0.7초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
+	await _frames(60)
+	_check(_player.charge == 3, "1.7초 차지하면 3칸 (실제 %d)" % _player.charge)
 	Input.action_release("jump")
 	var top: float = start_y
 	for i: int in 90:
@@ -103,13 +103,15 @@ func _run() -> void:
 	await _frames(60)
 	_check(_player.energy == 2.0, "오래전 입력은 버퍼로 쓰지 않음")
 
-	## 물속 1.1초: 0.5초마다 +1이라 2칸 재생
+	## 물속 가속 재생: 칸이 1.0, 1.8, 2.4, 2.8, 3.0초에 찬다
 	## 물 밖에서 재생 타이머를 비운 뒤 물로 옮긴다
-	await _place(Vector3(-2, 0.1, 0), 0.0, 5)
+	await _place(Vector3(-2, 0.1, 0), 0.0, 8)
 	_player.global_position = Vector3(-8, 0.1, 0)
-	await _frames(66)
+	await _frames(114)
 	_check(_player.is_in_water(), "물웅덩이 안에서 물 감지")
-	_check(_player.energy == 2.0, "물속 1.1초에 에너지 2 재생 (실제 %.2f)" % _player.energy)
+	_check(_player.energy == 2.0, "물속 1.9초에 에너지 2 (실제 %.2f)" % _player.energy)
+	await _frames(72)
+	_check(_player.energy == 5.0, "물속 3.1초에 에너지 5 (실제 %.2f)" % _player.energy)
 
 	## 달리기 1초: ×2.5 속도, 에너지 1 소모
 	await _place(Vector3(0, 0.1, 0), 3.0, 3)

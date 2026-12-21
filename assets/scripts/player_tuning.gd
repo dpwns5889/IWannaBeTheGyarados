@@ -15,12 +15,15 @@ extends Resource
 @export var gravity: float = 25.0
 
 @export_group("차지 점프")
-@export var charge_step_time: float = 1.0
+@export var charge_step_time: float = 0.8
 @export var height_per_energy: float = 1.5
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.1
 
 @export_group("물·달리기")
-@export var water_regen_interval: float = 0.5
+## 물속 재생: 첫 칸 간격에서 칸마다 speedup만큼 줄어 min까지
+@export var water_regen_start_interval: float = 1.0
+@export var water_regen_min_interval: float = 0.2
+@export var water_regen_speedup: float = 0.2
 @export var run_multiplier: float = 2.5
 @export var run_drain_per_sec: float = 1.0
