@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# 이 PC 전용 설정
+CLAUDE.local.md
+
+# 원작(포켓몬) 에셋 — 공개 저장소에 올리지 않음
+/assets/ip/
+
+# Blender 자동 백업
+*.blend1
+*.blend2
