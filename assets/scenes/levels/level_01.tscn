@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/objects/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/objects/water.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/scenes/hud.tscn" id="3"]
+[ext_resource type="Script" path="res://assets/scripts/level.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/objects/rare_candy.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://assets/objects/energy_plate.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://assets/objects/mover.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/island.blend" id="8"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+
+[sub_resource type="BoxShape3D" id="wall_x"]
+size = Vector3(1, 100, 162)
+
+[sub_resource type="BoxShape3D" id="wall_z"]
+size = Vector3(162, 100, 1)
+
+[node name="Level01" type="Node3D" node_paths=PackedStringArray("player")]
+script = ExtResource("4")
+player = NodePath("Player")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 40, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 150.0
+
+[node name="Island" parent="." instance=ExtResource("8")]
+
+[node name="Bounds" type="StaticBody3D" parent="."]
+
+[node name="East" type="CollisionShape3D" parent="Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.5, 40, 0)
+shape = SubResource("wall_x")
+
+[node name="West" type="CollisionShape3D" parent="Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.5, 40, 0)
+shape = SubResource("wall_x")
+
+[node name="North" type="CollisionShape3D" parent="Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, -80.5)
+shape = SubResource("wall_z")
+
+[node name="South" type="CollisionShape3D" parent="Bounds"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 80.5)
+shape = SubResource("wall_z")
+
+[node name="Waters" type="Node3D" parent="."]
+
+[node name="Sea" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.75, 0)
+size = Vector3(160, 2.5, 160)
+
+[node name="PoolStart" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.3, 45)
+size = Vector3(8, 0.6, 8)
+
+[node name="PoolBeachGate" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.3, 14)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolForestEntry" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 4.5, 4)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolPond" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4.5, -30)
+size = Vector3(10, 0.6, 10)
+
+[node name="PoolCliffGate" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.5, -30)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolCliffEntry" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 13.2, -20)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolCliffEast" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 13.2, -5)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolSummitGate" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 13.2, -40)
+size = Vector3(6, 0.6, 6)
+
+[node name="PoolSummit" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 27.9, -40)
+size = Vector3(6, 0.6, 6)
+
+[node name="Plates" type="Node3D" parent="."]
+
+[node name="PlateBeach" parent="Plates" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, -0.1, 25)
+required = 3
+
+[node name="PlateForest" parent="Plates" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 4.1, -45)
+required = 4
+
+[node name="PlateCliff" parent="Plates" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 12.8, -15)
+required = 6
+
+[node name="PlateSummit" parent="Plates" instance=ExtResource("6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 27.5, -32)
+required = 10
+
+[node name="Movers" type="Node3D" parent="."]
+
+[node name="DoorBeach" parent="Movers" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 1.1, 47.75)
+offset = Vector3(0, -2.3, 0)
+size = Vector3(2, 2.2, 0.5)
+
+[node name="DoorCliff" parent="Movers" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 14, 0.75)
+offset = Vector3(0, -2.3, 0)
+size = Vector3(2, 2.2, 0.5)
+
+[node name="LiftForest" parent="Movers" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 4.45, -45)
+offset = Vector3(0, 3.7, 0)
+size = Vector3(4, 0.5, 4)
+
+[node name="Water" parent="Movers/LiftForest" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+size = Vector3(4, 0.6, 4)
+
+[node name="LiftSummit" parent="Movers" instance=ExtResource("7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 27.85, -48)
+offset = Vector3(0, 7, 0)
+size = Vector3(4, 0.5, 4)
+
+[node name="Water" parent="Movers/LiftSummit" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+size = Vector3(4, 0.6, 4)
+
+[node name="Candies" type="Node3D" parent="."]
+
+[node name="Candy01" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.8, 40)
+
+[node name="Candy02" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 2, 38)
+
+[node name="Candy03" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.5, 30)
+
+[node name="Candy04" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0.8, 50)
+
+[node name="Candy05" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 9.2, -5)
+
+[node name="Candy06" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 10.7, -20)
+
+[node name="Candy07" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 17.9, -45)
+
+[node name="Candy08" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 12.2, -15)
+
+[node name="Candy09" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 20.9, -10)
+
+[node name="Candy10" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 22.4, -15)
+
+[node name="Candy11" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 13.7, 3)
+
+[node name="Candy12" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 23.9, -55)
+
+[node name="Candy13" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 40.1, -32)
+
+[node name="Candy14" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 41.6, -47)
+
+[node name="Candy15" parent="Candies" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 52.1, -48)
+
+[node name="Player" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.1, 45)
+
+[node name="HUD" parent="." instance=ExtResource("3")]
+
+[connection signal="stats_changed" from="Player" to="HUD" method="show_stats"]
+[connection signal="activated" from="Plates/PlateBeach" to="Movers/DoorBeach" method="activate"]
+[connection signal="activated" from="Plates/PlateForest" to="Movers/LiftForest" method="activate"]
+[connection signal="activated" from="Plates/PlateCliff" to="Movers/DoorCliff" method="activate"]
+[connection signal="activated" from="Plates/PlateSummit" to="Movers/LiftSummit" method="activate"]
