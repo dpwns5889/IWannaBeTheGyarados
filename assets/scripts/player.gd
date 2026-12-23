@@ -20,6 +20,8 @@ var charge: int = 0
 ## 마지막 점프에 쓴 에너지. 착지하면 0 (에너지 발판에서 씀)
 var last_jump_energy: int = 0
 var running: bool = false
+## 디버그 비행 중인지 (기획서 이동과 에너지)
+var flying: bool = false
 ## 장면(대화·연출) 중이면 false. set_control로 바꾼다
 var has_control: bool = true
 
@@ -59,23 +61,52 @@ func is_in_water() -> bool:
 	return _water_sensor.has_overlapping_areas()
 
 
+## 지금 닿아 있는 물 가운데 가장 높은 수면
+func _water_surface() -> float:
+	var top: float = -INF
+	for area: Area3D in _water_sensor.get_overlapping_areas():
+		top = maxf(top, (area as Water).surface_y())
+	return top
+
+
+## 동굴처럼 다른 곳으로 옮긴다. yaw는 옮긴 뒤 바라볼 방향
+func warp(pos: Vector3, yaw: float) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	_camera.yaw = yaw
+	_model.rotation.y = yaw
+
+
 func _physics_process(delta: float) -> void:
 	var in_water: bool = is_in_water()
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if has_control else Vector2.ZERO
 	var dir: Vector3 = Basis(Vector3.UP, _camera.yaw) * Vector3(input.x, 0.0, input.y)
+
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug_fly"):
+		_toggle_fly()
+	if flying:
+		_fly(dir)
+		return
 
 	running = has_run_skill and is_on_floor() and not in_water and energy > 0.0 \
 		and dir.length() > 0.1 and Input.is_action_pressed("run")
 	_update_energy(delta, in_water)
 	_update_charge(delta, in_water)
 
-	if not is_on_floor():
+	var sink: float = _water_surface() - tuning.float_depth - global_position.y if in_water else 0.0
+	var leaping: bool = last_jump_energy > 0 and velocity.y > 0.0
+	if in_water and not leaping and (sink > 0.0 or not is_on_floor()):
+		## 깊은 물: 수면에 뜬다. 물에 떨어지면 에너지 발판용 점프 기록도 지운다 (기획서 이동과 에너지)
+		last_jump_energy = 0
+		var rise: float = clampf(sink * 6.0, -tuning.float_max_speed, tuning.float_max_speed)
+		velocity.y = move_toward(velocity.y, rise, tuning.float_accel * delta)
+	elif not is_on_floor():
 		velocity.y -= tuning.gravity * delta
 
 	var speed: float = tuning.swim_speed if in_water else tuning.move_speed
 	if running:
 		speed *= tuning.run_multiplier
-	if is_on_floor():
+	if is_on_floor() or in_water:
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 	elif dir.length() > 0.1:
@@ -93,8 +124,31 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not _was_on_floor:
 		_on_landed()
 	_was_on_floor = is_on_floor()
+	_emit_stats()
+
+
+func _emit_stats() -> void:
 	stats_changed.emit(level, level - tuning.start_level, tuning.target_level - tuning.start_level,
 		energy, max_energy, charge)
+
+
+## 켜고 끌 때 차지와 점프 기록을 지운다: 날다가 내려도 에너지 발판이 눌리지 않게
+func _toggle_fly() -> void:
+	flying = not flying
+	running = false
+	last_jump_energy = 0
+	velocity = Vector3.ZERO
+	set_control(has_control)
+
+
+func _fly(dir: Vector3) -> void:
+	var up: float = Input.get_axis("run", "jump") if has_control else 0.0
+	velocity = (dir + Vector3.UP * up) * tuning.fly_speed
+	if dir.length() > 0.1:
+		_model.rotation.y = atan2(-dir.x, -dir.z)
+	move_and_slide()
+	_was_on_floor = false
+	_emit_stats()
 
 
 ## 이상한사탕: 레벨·최대 에너지 +1, 새 칸만 채움 (기획서 성장)

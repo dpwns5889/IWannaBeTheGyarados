@@ -87,7 +87,7 @@ mesh = SubResource("evolved")
 mesh = SubResource("glow")
 
 [node name="ResearcherSpot" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.4, -1)
 
 [node name="StartPlace" parent="." instance=ExtResource("3")]
 visible = false
