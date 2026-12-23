@@ -59,6 +59,22 @@ func is_in_water() -> bool:
 	return _water_sensor.has_overlapping_areas()
 
 
+## 지금 닿아 있는 물 가운데 가장 높은 수면
+func _water_surface() -> float:
+	var top: float = -INF
+	for area: Area3D in _water_sensor.get_overlapping_areas():
+		top = maxf(top, (area as Water).surface_y())
+	return top
+
+
+## 동굴처럼 다른 곳으로 옮긴다. yaw는 옮긴 뒤 바라볼 방향
+func warp(pos: Vector3, yaw: float) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	_camera.yaw = yaw
+	_model.rotation.y = yaw
+
+
 func _physics_process(delta: float) -> void:
 	var in_water: bool = is_in_water()
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if has_control else Vector2.ZERO
@@ -69,13 +85,20 @@ func _physics_process(delta: float) -> void:
 	_update_energy(delta, in_water)
 	_update_charge(delta, in_water)
 
-	if not is_on_floor():
+	var sink: float = _water_surface() - tuning.float_depth - global_position.y if in_water else 0.0
+	var leaping: bool = last_jump_energy > 0 and velocity.y > 0.0
+	if in_water and not leaping and (sink > 0.0 or not is_on_floor()):
+		## 깊은 물: 수면에 뜬다. 물에 떨어지면 에너지 발판용 점프 기록도 지운다 (기획서 이동과 에너지)
+		last_jump_energy = 0
+		var rise: float = clampf(sink * 6.0, -tuning.float_max_speed, tuning.float_max_speed)
+		velocity.y = move_toward(velocity.y, rise, tuning.float_accel * delta)
+	elif not is_on_floor():
 		velocity.y -= tuning.gravity * delta
 
 	var speed: float = tuning.swim_speed if in_water else tuning.move_speed
 	if running:
 		speed *= tuning.run_multiplier
-	if is_on_floor():
+	if is_on_floor() or in_water:
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
 	elif dir.length() > 0.1:

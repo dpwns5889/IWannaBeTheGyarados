@@ -25,5 +25,9 @@ extends Resource
 @export var water_regen_start_interval: float = 0.5
 @export var water_regen_min_interval: float = 0.1
 @export var water_regen_speedup: float = 0.1
+## 뜰 때 발이 수면에서 내려가 있는 깊이. 이보다 얕으면 바닥에 선다
+@export var float_depth: float = 0.7
+@export var float_max_speed: float = 4.0
+@export var float_accel: float = 40.0
 @export var run_multiplier: float = 2.5
 @export var run_drain_per_sec: float = 1.0

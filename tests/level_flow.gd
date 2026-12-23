@@ -6,32 +6,28 @@ const PATH: String = "user://test_level_flow.json"
 
 ## 구역 턱: 출발 위치(Godot), 다가갈 방향, 필요 에너지, 위 구역 바닥 높이
 const GATES: Array[Array] = [
-	[Vector3(-40, 0.1, 11.5), "move_forward", 3, 4.2],
-	[Vector3(8.5, 4.3, 0), "move_right", 6, 12.9],
-	[Vector3(23.5, 13.0, -30), "move_right", 10, 27.6],
+	[Vector3(32, 0.1, 71), "move_forward", 3, 4.2],
+	[Vector3(90, 4.3, -19), "move_forward", 6, 12.9],
+	[Vector3(90, 13.0, -67), "move_forward", 10, 27.6],
 ]
 ## 우회 면(바다 쪽·먼 구역 쪽): 이름, 출발 위치, 다가갈 방향, 정식 진입보다 하나 적은 에너지, 위 구역 바닥 높이
 const BYPASSES: Array[Array] = [
-	["바다 → 숲 서쪽", Vector3(-61, -2.9, -30), "move_right", 2, 4.2],
-	["바다 → 숲 북쪽", Vector3(-25, -2.9, -61), "move_back", 2, 4.2],
-	["해변 모서리 → 절벽 남쪽", Vector3(11.5, 0.1, 11), "move_forward", 5, 12.9],
-	["바다 → 절벽 동쪽", Vector3(61, -2.9, -30), "move_left", 5, 12.9],
-	["바다 → 절벽 북쪽", Vector3(35, -2.9, -61), "move_back", 5, 12.9],
-	["절벽 → 정상 남쪽", Vector3(40, 13.0, -23.5), "move_forward", 9, 27.6],
-	["절벽 → 정상 동쪽", Vector3(56.5, 13.0, -35), "move_left", 9, 27.6],
-	["절벽 → 정상 북쪽", Vector3(40, 13.0, -56.5), "move_back", 9, 27.6],
+	["바다 → 숲 서쪽", Vector3(-214, -1, -60), "move_right", 2, 4.2],
+	["바다 → 숲 북쪽", Vector3(-100, -1, -214), "move_back", 2, 4.2],
+	["바다 → 절벽 동쪽", Vector3(214, -1, -110), "move_left", 5, 12.9],
+	["바다 → 절벽 북쪽", Vector3(150, -1, -204), "move_back", 5, 12.9],
+	["큰 호수 → 폭포 위", Vector3(24, 3.2, -110), "move_right", 5, 12.9],
+	["절벽 → 정상 동쪽", Vector3(177, 13.0, -100), "move_left", 9, 27.6],
+	["절벽 → 정상 북쪽", Vector3(130, 13.0, -174), "move_back", 9, 27.6],
 ]
 ## 달려서 건너뛰기: 이름, 출발 위치(받침·지붕 윗면), 방향, 거기 오르고 남는 최대 에너지, 위 구역 바닥 높이
 const RUN_JUMPS: Array[Array] = [
-	["Candy09 받침 → 정상", Vector3(26, 20.2, -10), "move_forward", 4, 27.6],
-	["Candy10 받침 → 정상", Vector3(50, 21.7, -15), "move_forward", 3, 27.6],
-	["Candy12 받침 → 정상", Vector3(15, 23.2, -54), "move_right", 2, 27.6],
-	["절벽 돌집 지붕 → 정상", Vector3(46, 16.5, 3), "move_forward", 6, 27.6],
-	["솟은 숲 발판 → 절벽", Vector3(-43.5, 8.5, -43.2), "move_right", 5, 12.9],
+	["절벽 돌집 지붕 → 정상", Vector3(189, 16.9, -112), "move_left", 6, 27.6],
+	["절벽 동굴 바위 → 정상", Vector3(114, 18.6, -190), "move_back", 6, 27.6],
 ]
 ## 받침 위 사탕: 이름, 받침 바닥 높이, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
-	["Candy02", 0.0, 1], ["Candy03", 0.0, 2],
+	["Candy03", 0.0, 2],
 	["Candy05", 4.2, 3], ["Candy06", 4.2, 4], ["Candy08", 4.2, 5],
 	["Candy09", 12.9, 5], ["Candy10", 12.9, 6], ["Candy12", 12.9, 7],
 	["Candy13", 27.6, 8], ["Candy14", 27.6, 9],
@@ -93,7 +89,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
-	save.player_position = Vector3(-25, 0.1, 45)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
+	save.player_position = Vector3(-20, -0.4, 160)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -187,6 +183,10 @@ func _run() -> void:
 	for entry: Array in RUN_JUMPS:
 		var energy: int = entry[3]
 		await _place(entry[1], energy + 1)
+		for i: int in 60:
+			if _player.is_on_floor():
+				break
+			await physics_frame
 		_player.energy = energy + 0.9  ## 달리기 소모로 한 칸 줄지 않게 넉넉히
 		_check(_player.is_on_floor(), "%s: 출발 위치에 섬" % entry[0])
 		Input.action_press("jump")
