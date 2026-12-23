@@ -10,6 +10,17 @@ const GATES: Array[Array] = [
 	[Vector3(8.5, 4.3, 0), "move_right", 6, 12.9],
 	[Vector3(23.5, 13.0, -30), "move_right", 10, 27.6],
 ]
+## 우회 면(바다 쪽·먼 구역 쪽): 이름, 출발 위치, 다가갈 방향, 정식 진입보다 하나 적은 에너지, 위 구역 바닥 높이
+const BYPASSES: Array[Array] = [
+	["바다 → 숲 서쪽", Vector3(-61, -2.9, -30), "move_right", 2, 4.2],
+	["바다 → 숲 북쪽", Vector3(-25, -2.9, -61), "move_back", 2, 4.2],
+	["해변 모서리 → 절벽 남쪽", Vector3(11.5, 0.1, 11), "move_forward", 5, 12.9],
+	["바다 → 절벽 동쪽", Vector3(61, -2.9, -30), "move_left", 5, 12.9],
+	["바다 → 절벽 북쪽", Vector3(35, -2.9, -61), "move_back", 5, 12.9],
+	["절벽 → 정상 남쪽", Vector3(40, 13.0, -23.5), "move_forward", 9, 27.6],
+	["절벽 → 정상 동쪽", Vector3(56.5, 13.0, -35), "move_left", 9, 27.6],
+	["절벽 → 정상 북쪽", Vector3(40, 13.0, -56.5), "move_back", 9, 27.6],
+]
 ## 받침 위 사탕: 이름, 받침 바닥 높이, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
 	["Candy02", 0.0, 1], ["Candy03", 0.0, 2],
@@ -103,6 +114,17 @@ func _run() -> void:
 		await _jump(gate[1], need)
 		_check(_player.global_position.y > top - 0.2, "턱 %.1fm: 에너지 %d로 오름 (y %.2f)" % [top, need, _player.global_position.y])
 
+	## 우회: 다른 면에서도 진입 에너지가 모자라면 못 오른다 (뛰긴 뛰었는지도 본다)
+	for entry: Array in BYPASSES:
+		await _place(entry[1], entry[3])
+		var jumps: Array[int] = []
+		var on_jump: Callable = func(used: int) -> void: jumps.append(used)
+		_player.jumped.connect(on_jump)
+		await _jump(entry[2], entry[3])
+		_player.jumped.disconnect(on_jump)
+		_check(jumps == [entry[3]], "%s: 에너지 %d로 뜀 (실제 %s)" % [entry[0], entry[3], jumps])
+		_check(_player.global_position.y < entry[4] - 1.0, "%s: 에너지 %d로는 못 오름 (y %.2f)" % [entry[0], entry[3], _player.global_position.y])
+
 	## 받침 위 사탕
 	for entry: Array in PILLAR_CANDIES:
 		var path: String = "Candies/" + entry[0]
@@ -126,7 +148,7 @@ func _run() -> void:
 		await _place(ground, entry[3])
 		await _jump("move_forward", entry[3])
 		_check(_has(path), "%s: 땅에서 에너지 %d로는 못 닿음" % [entry[0], entry[3]])
-		lift.activate(false)  ## 실제처럼 1초 동안 솟게 한다
+		lift.activate(false)  ## activate(true) 직후의 global_position은 다음 물리 프레임까지 옛 값이라 쓰지 않는다
 		await _frames(90)
 		var on_lift: Vector3 = lift.global_position + Vector3(1.0, 0.3, 0)
 		await _place(on_lift, entry[2] - 1)
