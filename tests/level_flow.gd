@@ -93,6 +93,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
+	save.player_position = Vector3(-25, 0.1, 45)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")

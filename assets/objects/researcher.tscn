@@ -1,0 +1,51 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/objects/interactable.tscn" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="coat_mat"]
+albedo_color = Color(0.95, 0.95, 0.97, 1)
+
+[sub_resource type="CapsuleMesh" id="coat"]
+material = SubResource("coat_mat")
+radius = 0.35
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="skin_mat"]
+albedo_color = Color(0.93, 0.76, 0.62, 1)
+
+[sub_resource type="SphereMesh" id="head"]
+material = SubResource("skin_mat")
+radius = 0.25
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="glasses_mat"]
+albedo_color = Color(0.1, 0.1, 0.15, 1)
+
+[sub_resource type="BoxMesh" id="glasses"]
+material = SubResource("glasses_mat")
+size = Vector3(0.36, 0.1, 0.1)
+
+[node name="Researcher" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape")
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("coat")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("head")
+
+[node name="Glasses" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.2)
+mesh = SubResource("glasses")
+
+[node name="Interactable" parent="." instance=ExtResource("1")]
