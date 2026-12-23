@@ -25,28 +25,31 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li><a href="#_4">성장</a></li>
 <li><a href="#_5">이동과 에너지</a></li>
 <li><a href="#_6">퍼즐: 에너지 발판</a></li>
-<li><a href="#_7">섬 구성</a></li>
+<li><a href="#_7">섬 구성</a><ul>
+<li><a href="#_8">배치</a></li>
+</ul>
+</li>
 <li><a href="#ui">UI</a></li>
-<li><a href="#_8">저장</a></li>
-<li><a href="#_9">소리</a></li>
-<li><a href="#_10">원작 에셋 연결</a></li>
-<li><a href="#_11">마일스톤</a></li>
-<li><a href="#_12">폴더 구조</a></li>
-<li><a href="#_13">오토로드</a></li>
-<li><a href="#_14">충돌 레이어</a></li>
-<li><a href="#_15">입력 액션</a></li>
-<li><a href="#_16">변경 이력</a></li>
+<li><a href="#_9">저장</a></li>
+<li><a href="#_10">소리</a></li>
+<li><a href="#_11">원작 에셋 연결</a></li>
+<li><a href="#_12">마일스톤</a></li>
+<li><a href="#_13">폴더 구조</a></li>
+<li><a href="#_14">오토로드</a></li>
+<li><a href="#_15">충돌 레이어</a></li>
+<li><a href="#_16">입력 액션</a></li>
+<li><a href="#_17">변경 이력</a></li>
 </ul>
 </div>
 </nav><main><h1 id="i-wanna-be-the-gyarados">갸라도스가 되고 싶어! (I Wanna Be The Gyarados) 기획서</h1>
 <ul>
-<li>최종 수정: 2026-12-22</li>
-<li>게임 버전: 0.1.02</li>
+<li>최종 수정: 2026-12-23</li>
+<li>게임 버전: 0.1.03</li>
 <li>엔진: Godot 4.7.2 / Forward+ / Jolt Physics</li>
 <li>성격: 포켓몬 컨셉의 비상업 팬게임. 원작 에셋(캐릭터 모델·소리 등)은 사용자가 직접 만들어 <code>assets/ip/</code>에 넣는다.</li>
 </ul>
 <h2 id="_1">다음 작업</h2>
-<p>현재 마일스톤: <strong>M2 수집·퍼즐</strong></p>
+<p>현재 마일스톤: <strong>M3 섬</strong></p>
 <table>
 <thead>
 <tr>
@@ -58,8 +61,13 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>1</td>
-<td>M2 플레이 테스트 (사용자)</td>
-<td><code>test_movement.tscn</code>(F5). 최대 에너지 1부터 사탕 5개(A~E), 발판 2개. 진행은 <code>user://save.json</code>에 저장되어 다시 켜면 이어진다</td>
+<td>M3 플레이 테스트 (사용자)</td>
+<td>동선·난이도·분량. 구현과 점검은 끝남</td>
+</tr>
+<tr>
+<td>2</td>
+<td>확인할 점: 발판 숫자가 바닥에 누워 멀리서 읽기 어려움 (캡처에서 8m쯤 떨어지면 거의 안 읽힘)</td>
+<td>플레이 테스트에서 불편하면 세운 표지판으로</td>
 </tr>
 </tbody>
 </table>
@@ -147,6 +155,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tbody>
 </table>
 <ul>
+<li>차지는 16칸이어도 칸마다 0.8초 그대로 둔다(가득 채우면 약 12초, 후반 점프는 느리게 모으는 맛). M3 시작 때 결정.</li>
 <li>달리기는 편의 기능이다. 필수 사탕을 얻는 데 꼭 필요하지 않게 레벨을 짠다(3구역부터는 물 사이가 멀어 달리면 편한 정도).</li>
 <li>이동·점프는 <code>CharacterBody3D</code> + <code>move_and_slide()</code>, <code>_physics_process</code>에서 처리한다.</li>
 </ul>
@@ -198,7 +207,244 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li>턱 높이는 "에너지 N × 1.5m − 0.3m"로 둔다(정점과 같으면 모서리에 겨우 걸친다).</li>
 <li>구역 안에서도 사탕마다 필요한 높이를 조금씩 다르게 둔다.</li>
 <li>사탕 위치 안내는 없다. 사탕은 반짝여서 멀리서도 보이게 한다.</li>
-<li>지형·발판 등 일반 오브젝트는 Blender로 Claude가 모델링한다.</li>
+<li>지형·발판 등 일반 오브젝트는 Blender로 Claude가 모델링한다. 지형은 <code>tools/build_island.py</code>를 Blender에서 실행해 만든다(높이를 표와 정확히 맞추기 위해 손으로 고치지 않고 스크립트를 고친다).</li>
+</ul>
+<h3 id="_8">배치</h3>
+<p>좌표는 위에서 본 평면 (x 동쪽, y 북쪽, 미터)이고, Godot에서는 (x, 높이, −y)다. 섬은 x·y −60~60.</p>
+<table>
+<thead>
+<tr>
+<th>구역</th>
+<th>범위</th>
+<th>바닥 높이</th>
+<th>들어가는 턱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>바다</td>
+<td>섬 밖 −80~80</td>
+<td>바닥 −3, 수면 −0.5</td>
+<td>— (물엔 부력이 없어 바닥에 가라앉는다. 해변 쪽은 비탈이라 걸어 나온다)</td>
+</tr>
+<tr>
+<td>1 해변</td>
+<td>x −60~10, y −60~−10</td>
+<td>0</td>
+<td>바다 쪽은 비탈</td>
+</tr>
+<tr>
+<td>2 숲</td>
+<td>x −60~10, y −10~60</td>
+<td>4.2</td>
+<td>해변에서 남쪽 면 4.2m (에너지 3)</td>
+</tr>
+<tr>
+<td>3 절벽</td>
+<td>x 10~60, y −10~60</td>
+<td>12.9</td>
+<td>숲에서 서쪽 면 8.7m (에너지 6)</td>
+</tr>
+<tr>
+<td>4 정상</td>
+<td>x 25~55, y 25~55</td>
+<td>27.6</td>
+<td>절벽에서 14.7m (에너지 10)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>인접하지 않은 구역·바다 쪽 면으로도 진입 에너지가 모자라면 오를 수 없다(<code>level_flow.gd</code>에서 8개 면 점검). 섬 남동쪽(x 10~60, y −60~−10)은 바다다.</li>
+<li>바다 밖 ±80에 보이지 않는 벽.</li>
+<li>시작 장소: 해변 얕은 물가 (−25, −45).</li>
+</ul>
+<p>물웅덩이 (깊이 0.6, 바닥 위에 놓임. 바다 외 에너지를 채우는 곳)</p>
+<table>
+<thead>
+<tr>
+<th>구역</th>
+<th>위치 (크기)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>해변</td>
+<td>시작 물가 (−25, −45) 8×8, 숲 턱 아래 (−25, −14) 6×6</td>
+</tr>
+<tr>
+<td>숲</td>
+<td>입구 (−25, −4) 6×6, 연못 (−30, 30) 10×10, 절벽 턱 아래 (5, 30) 6×6</td>
+</tr>
+<tr>
+<td>절벽</td>
+<td>입구 (17, 20) 6×6, 동쪽 (45, 5) 6×6, 정상 턱 아래 (19, 40) 6×6</td>
+</tr>
+<tr>
+<td>정상</td>
+<td>(40, 40) 6×6</td>
+</tr>
+</tbody>
+</table>
+<p>사탕 (<code>Candy01</code>~<code>Candy15</code>, 저장 이름이라 바꾸지 않는다). 높이는 그 구역 바닥에서 잰 받침 윗면, 받침은 3×3 바위·그루터기이고 남쪽에서 다가간다.</p>
+<table>
+<thead>
+<tr>
+<th>사탕</th>
+<th>구역</th>
+<th>위치</th>
+<th>받침 높이</th>
+<th>필요 에너지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candy01</td>
+<td>해변</td>
+<td>(−15, −40)</td>
+<td>땅</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Candy02</td>
+<td>해변</td>
+<td>(−35, −38)</td>
+<td>1.2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Candy03</td>
+<td>해변</td>
+<td>(−5, −30)</td>
+<td>2.7</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Candy04</td>
+<td>해변</td>
+<td>돌집 안 (−50, −50)</td>
+<td>땅</td>
+<td>발판 3 → 문</td>
+</tr>
+<tr>
+<td>Candy05</td>
+<td>숲</td>
+<td>(−35, 5)</td>
+<td>4.2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Candy06</td>
+<td>숲</td>
+<td>(−45, 20)</td>
+<td>5.7</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Candy07</td>
+<td>숲</td>
+<td>(−40, 45) 기둥</td>
+<td>솟는 발판 위에서 8.7 (땅에서 12.9)</td>
+<td>발판 4 → 솟는 발판, 그 위 물에서 6</td>
+</tr>
+<tr>
+<td>Candy08</td>
+<td>숲</td>
+<td>(−10, 15)</td>
+<td>7.2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Candy09</td>
+<td>절벽</td>
+<td>(25, 10)</td>
+<td>7.2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Candy10</td>
+<td>절벽</td>
+<td>(50, 15)</td>
+<td>8.7</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Candy11</td>
+<td>절벽</td>
+<td>돌집 안 (48, −3)</td>
+<td>땅</td>
+<td>발판 6 → 문</td>
+</tr>
+<tr>
+<td>Candy12</td>
+<td>절벽</td>
+<td>(15, 55)</td>
+<td>10.2</td>
+<td>7 (물에서 멂)</td>
+</tr>
+<tr>
+<td>Candy13</td>
+<td>정상</td>
+<td>(32, 32)</td>
+<td>11.7</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Candy14</td>
+<td>정상</td>
+<td>(32, 47)</td>
+<td>13.2</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Candy15</td>
+<td>정상</td>
+<td>(53, 48) 봉우리</td>
+<td>솟는 발판 위에서 16.2 (땅에서 23.7)</td>
+<td>발판 10 → 솟는 발판, 그 위 물에서 11</td>
+</tr>
+</tbody>
+</table>
+<p>발판·문·솟는 발판</p>
+<table>
+<thead>
+<tr>
+<th>발판</th>
+<th>위치</th>
+<th>필요</th>
+<th>연결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PlateBeach</td>
+<td>(−45, −25)</td>
+<td>3</td>
+<td>해변 돌집 문 (북쪽 문, 아래로 2.3m)</td>
+</tr>
+<tr>
+<td>PlateForest</td>
+<td>(−25, 45)</td>
+<td>4</td>
+<td>숲 솟는 발판 (−43.5, 45) 4×4, 위로 3.7m, 위에 물</td>
+</tr>
+<tr>
+<td>PlateCliff</td>
+<td>(40, 15)</td>
+<td>6</td>
+<td>절벽 돌집 문</td>
+</tr>
+<tr>
+<td>PlateSummit</td>
+<td>(45, 32)</td>
+<td>10</td>
+<td>정상 솟는 발판 (49.5, 48) 4×4, 위로 7m, 위에 물</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>솟는 발판은 기둥 서쪽 면에 붙여 둔다(발판 위에서 기둥에 기대 차지한다). 기둥은 땅에서 바로 뛰면 그 시점 최대 에너지로 닿지 않는 높이다(숲 12.9m는 에너지 9, 봉우리 23.7m는 에너지 16 필요).</li>
+<li>높은 점프는 실제 정점이 표의 높이보다 조금 높다(에너지 15에서 약 0.3m). 그래서 "못 닿아야 하는" 높이는 0.5m 넘게 여유를 둔다.</li>
+<li>연구원(M4)은 숲 입구 근처에 둔다.</li>
 </ul>
 <h2 id="ui">UI</h2>
 <ul>
@@ -207,17 +453,17 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li>일시정지(<code>pause</code>): 계속 / 타이틀로.</li>
 <li>설정 화면(감도·음량)은 범위 밖.</li>
 </ul>
-<h2 id="_8">저장</h2>
+<h2 id="_9">저장</h2>
 <ul>
 <li>사탕을 먹거나 발판이 눌릴 때마다 자동 저장(<code>user://save.json</code>): 먹은 사탕, 눌린 발판, 기술머신 보유, 클리어 여부, 플레이어 위치. 사탕·발판은 레벨 씬 안의 노드 경로로 구분한다.</li>
 <li>레벨·최대 에너지는 따로 저장하지 않고 먹은 사탕 수로 계산한다.</li>
 <li>게임을 켜면 저장이 있으면 불러 둔다(M4 타이틀 전까지는 곧바로 이어하기). 이어하기는 저장 상태로 시작한다. 클리어했으면 이로치 상태로 섬에서 시작한다. 새 게임은 처음부터.</li>
 </ul>
-<h2 id="_9">소리</h2>
+<h2 id="_10">소리</h2>
 <ul>
 <li>BGM 1곡, 효과음(점프, 착지, 사탕, 발판, 물 들어가기) 자리만 코드에 연결한다. 파일은 사용자가 넣고, 없으면 소리 없이 실행된다.</li>
 </ul>
-<h2 id="_10">원작 에셋 연결</h2>
+<h2 id="_11">원작 에셋 연결</h2>
 <table>
 <thead>
 <tr>
@@ -254,7 +500,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_11">마일스톤</h2>
+<h2 id="_12">마일스톤</h2>
 <table>
 <thead>
 <tr>
@@ -270,12 +516,12 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>조작감</td>
 </tr>
 <tr>
-<td>M2 수집·퍼즐 (구현 완료, 플레이 테스트 대기)</td>
+<td>M2 수집·퍼즐 ✅</td>
 <td>이상한사탕·레벨업, 에너지 발판·문·솟는 발판, 저장/이어하기</td>
 <td>기본 루프</td>
 </tr>
 <tr>
-<td>M3 섬</td>
+<td>M3 섬 (진행 중)</td>
 <td>구역 4개 섬 지형(Blender), 사탕 15개·발판 배치</td>
 <td>동선·난이도·약 30분 분량</td>
 </tr>
@@ -286,7 +532,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_12">폴더 구조</h2>
+<h2 id="_13">폴더 구조</h2>
 <table>
 <thead>
 <tr>
@@ -317,7 +563,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td><code>assets/models/</code></td>
-<td><code>.blend</code></td>
+<td><code>.blend</code> (<code>island.blend</code> 섬 지형)</td>
 </tr>
 <tr>
 <td><code>assets/materials/</code>, <code>assets/textures/</code>, <code>assets/shaders/</code></td>
@@ -341,7 +587,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td><code>tools/</code></td>
-<td>개발용 파일</td>
+<td>개발용 파일 (<code>build_island.py</code>: Blender에서 섬 지형 생성)</td>
 </tr>
 <tr>
 <td><code>docs/</code></td>
@@ -349,7 +595,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_13">오토로드</h2>
+<h2 id="_14">오토로드</h2>
 <table>
 <thead>
 <tr>
@@ -366,7 +612,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_14">충돌 레이어</h2>
+<h2 id="_15">충돌 레이어</h2>
 <table>
 <thead>
 <tr>
@@ -403,7 +649,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_15">입력 액션</h2>
+<h2 id="_16">입력 액션</h2>
 <table>
 <thead>
 <tr>
@@ -445,7 +691,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_16">변경 이력</h2>
+<h2 id="_17">변경 이력</h2>
 <table>
 <thead>
 <tr>
@@ -459,6 +705,11 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>0.1.01</td>
 <td>2026-12-21</td>
 <td>M1 이동: 플레이어(퍼덕 이동·차지 점프·에너지·물속 재생·달리기), 3인칭 카메라, HUD, 이동 테스트 맵, 입력 액션·충돌 레이어 등록. 플레이 테스트 반영: 차지 1칸 0.15초 → 0.8초, 코요테 타임·점프 버퍼 0.1초, 물속 재생 1초→0.2초로 가속</td>
+</tr>
+<tr>
+<td>0.1.03</td>
+<td>2026-12-22</td>
+<td>M3 섬: <code>tools/build_island.py</code>로 섬 지형(<code>island.blend</code>, 구역 4개·받침·돌집·나무), <code>level_01.tscn</code>(바다·물웅덩이 9곳·사탕 15개·발판 4개·문 2개·솟는 발판 2개·경계 벽), F5 시작 씬을 <code>level_01</code>로, 점검 <code>level_flow.gd</code></td>
 </tr>
 <tr>
 <td>0.1.02</td>
