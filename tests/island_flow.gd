@@ -5,7 +5,7 @@ const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_island_flow.json"
 ## 숏컷: 번호, 문 앞 위치, 위 구역 바닥 높이
 const SHORTCUTS: Array[Array] = [
-	["1", Vector3(40, 0.1, 73), 4.2], ["2", Vector3(100, 4.3, -17), 12.9], ["3", Vector3(100, 13.0, -65), 27.6],
+	["1", Vector3(45, 0.1, 160), 4.2], ["2", Vector3(20, 4.3, 91), 12.9], ["3", Vector3(-14, 13.0, 51), 27.6],
 ]
 
 var _fails: int = 0
@@ -55,7 +55,7 @@ func _run() -> void:
 	_save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	_save.reset()
-	_save.player_position = Vector3(-20, -0.4, 160)
+	_save.player_position = Vector3(-5, -0.4, 182)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -63,7 +63,7 @@ func _run() -> void:
 	await _frames(30)
 
 	## 큰 호수(수면 3.9): 높은 데서 떨어져도 수면에 뜨고, 수면에서 뛰고, 헤엄쳐 나온다
-	await _place(Vector3(-11, 14, -110), 2)
+	await _place(Vector3(-117, 14, -10), 2)
 	await _frames(200)
 	_check(absf(_player.global_position.y - 3.2) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
 	_check(not _player.is_on_floor(), "호수 바닥에 서 있지 않음")
@@ -76,7 +76,7 @@ func _run() -> void:
 	await _frames(120)
 	_check(absf(_player.global_position.y - 3.2) < 0.1, "뛴 뒤 다시 뜸 (y %.2f)" % _player.global_position.y)
 	_rig.yaw = PI / 2.0
-	await _walk(300)
+	await _walk(230)
 	_check(_player.is_on_floor() and _player.global_position.y > 4.1, "호수에서 헤엄쳐 땅으로 나옴 (y %.2f)" % _player.global_position.y)
 
 	## 동굴: 양쪽 모두 들어가면 짝 앞으로 나오고 바로 움직일 수 있다
@@ -93,6 +93,11 @@ func _run() -> void:
 		var out: Vector3 = (cave.exit.get_node("ExitPoint") as Node3D).global_position
 		_check(_player.global_position.distance_to(out) < 1.0, "%s → %s 앞으로 나옴" % [cave.name, cave.exit.name])
 		_check(_player.has_control and _player.is_on_floor(), "%s에서 나온 뒤 움직일 수 있음" % cave.name)
+		## 바위 옆(+X)에서 부딪치면 막혀야 한다 (면이 뒤집히면 뚫린다)
+		await _place(cave.to_global(Vector3(9, 0.2, -4)), 1, cave.global_rotation.y + PI / 2.0)
+		await _walk(90)
+		var side: float = cave.to_local(_player.global_position).x
+		_check(side > 3.0 and side < 8.0, "%s 바위는 옆에서 막힘 (x %.1f)" % [cave.name, side])
 		_check(cave.exit.exit == cave, "%s는 서로 이어짐" % cave.name)
 
 	## 숏컷: 닫혀 있으면 막히고, 필요 에너지 점프로만 열리고, 열리면 걸어 올라간다
@@ -119,7 +124,7 @@ func _run() -> void:
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	await _place(Vector3(-100, 0.1, 74), 1)
+	await _place(Vector3(-45, 0.1, 161), 1)
 	_check(_level.has_node("Candies/Candy02"), "폭포 앞에서는 아직 안 먹음")
 	await _walk(120)
 	_check(not _level.has_node("Candies/Candy02"), "폭포 뒤 사탕을 먹음 (z %.1f)" % _player.global_position.z)

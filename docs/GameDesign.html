@@ -219,11 +219,12 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </ul>
 <h3 id="_8">배치</h3>
 <p>좌표는 위에서 본 평면 (x 동쪽, y 북쪽, 미터)이고, Godot에서는 (x, 높이, −y)다. 맵은 바다를 포함해 512×512(−256~256), 땅은 약 410×410이다. 정확한 값은 <code>tools/build_island.py</code> 위쪽 표에 있다.</p>
+<p>섬은 가운데로 갈수록 높아진다. 해변 → 숲 → 절벽 → 정상이 고리처럼 감싸고, 어느 방향에서 들어가도 순서가 같다.</p>
 <table>
 <thead>
 <tr>
 <th>구역</th>
-<th>범위</th>
+<th>범위 (가운데에서 잰 거리)</th>
 <th>바닥 높이</th>
 <th>들어가는 턱</th>
 </tr>
@@ -231,31 +232,31 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>바다</td>
-<td>땅 밖</td>
+<td>약 205 밖</td>
 <td>바닥 −5, 수면 −0.5</td>
 <td>— (해안은 비탈이라 걸어 나온다)</td>
 </tr>
 <tr>
 <td>1 해변</td>
-<td>남쪽 띠 (y −70 아래)</td>
+<td>약 165~205</td>
 <td>0</td>
 <td>—</td>
 </tr>
 <tr>
 <td>2 숲</td>
-<td>가운데와 서쪽 (y −70 위)</td>
+<td>약 95~165</td>
 <td>4.2</td>
 <td>해변에서 4.2m (에너지 3)</td>
 </tr>
 <tr>
 <td>3 절벽</td>
-<td>북동쪽 (x 30 위, y 20 위)</td>
+<td>약 52~95</td>
 <td>12.9</td>
 <td>숲에서 8.7m (에너지 6)</td>
 </tr>
 <tr>
 <td>4 정상</td>
-<td>절벽 안 (x 72~172, y 68~168)</td>
+<td>약 52 안쪽</td>
 <td>27.6</td>
 <td>절벽에서 14.7m (에너지 10)</td>
 </tr>
@@ -263,10 +264,9 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </table>
 <ul>
 <li>구역 경계는 구불구불하지만 수직이고 턱 높이는 어디서나 같다. 언덕은 구역 안쪽에만 있다(경계 30m, 받침 22m 안은 평평). 나무·바위도 턱과 받침에서 떨어뜨려 발판으로 쓰지 못하게 한다.</li>
-<li>해변과 절벽은 맞닿지 않는다. 바다 쪽에서 절벽은 12.9m(에너지 9)라 지름길이 되지 않는다.</li>
 <li>맵 끝 ±256에 보이지 않는 벽.</li>
-<li>시작 장소: 해변 얕은 물가 (−20, −160).</li>
-<li>연구원은 숲 입구 (8, −58)에 서 있고, 클리어한 뒤에는 시작 장소 옆에 있다.</li>
+<li>시작 장소: 남쪽 해변 얕은 물가 (−5, −182).</li>
+<li>연구원은 숲 입구 (8, −145)에 서 있고, 클리어한 뒤에는 시작 장소 옆에 있다.</li>
 </ul>
 <p>호수 9개 (가운데가 깊어 수면에 뜬다)</p>
 <table>
@@ -279,19 +279,19 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>해변</td>
-<td>(−100, −82) 24 작은 폭포 아래, (110, −150) 40</td>
+<td>(−45, −169) 24 작은 폭포 아래, (150, −160) 34</td>
 </tr>
 <tr>
 <td>숲</td>
-<td>(−11, 110) 80 큰 폭포 아래, (−120, 20) 44, (−100, −55) 15 작은 폭포 위, (150, −35) 30</td>
+<td>(−117, 10) 62 큰 폭포 아래, (30, 125) 36, (130, −20) 26, (−45, −142) 15 작은 폭포 위</td>
 </tr>
 <tr>
 <td>절벽</td>
-<td>(48, 110) 20 큰 폭포 위, (160, 42) 20</td>
+<td>(−70, 10) 18 큰 폭포 위, (72, −25) 16</td>
 </tr>
 <tr>
 <td>정상</td>
-<td>(140, 100) 18</td>
+<td>(30, −22) 16</td>
 </tr>
 </tbody>
 </table>
@@ -311,18 +311,18 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>해변</td>
-<td>(−165, −125)</td>
-<td>(165, −120)</td>
+<td>(110, −184) 남쪽</td>
+<td>(−60, 186) 북쪽</td>
 </tr>
 <tr>
 <td>숲</td>
-<td>(−175, −40)</td>
-<td>(−60, 180)</td>
+<td>(100, −120) 남동쪽</td>
+<td>(−125, 118) 북서쪽</td>
 </tr>
 <tr>
 <td>절벽</td>
-<td>(110, 190)</td>
-<td>(192, 80)</td>
+<td>(−80, −30) 서쪽</td>
+<td>(80, 50) 동쪽</td>
 </tr>
 </tbody>
 </table>
@@ -341,105 +341,105 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>Candy01</td>
 <td>해변</td>
-<td>(0, −150)</td>
+<td>(18, −176)</td>
 <td>땅</td>
 <td>0</td>
 </tr>
 <tr>
 <td>Candy02</td>
 <td>해변</td>
-<td>(−100, −67) 작은 폭포 뒤</td>
+<td>(−45, −154) 작은 폭포 뒤</td>
 <td>땅</td>
 <td>0 (숨김)</td>
 </tr>
 <tr>
 <td>Candy03</td>
 <td>해변</td>
-<td>(60, −130)</td>
+<td>(−110, −180)</td>
 <td>2.7</td>
 <td>2</td>
 </tr>
 <tr>
 <td>Candy04</td>
 <td>해변</td>
-<td>돌집 안 (−130, −150)</td>
+<td>돌집 안 (0, 184)</td>
 <td>땅</td>
 <td>발판 3 → 문</td>
 </tr>
 <tr>
 <td>Candy05</td>
 <td>숲</td>
-<td>(−60, −35)</td>
+<td>(−85, −115)</td>
 <td>4.2</td>
 <td>3</td>
 </tr>
 <tr>
 <td>Candy06</td>
 <td>숲</td>
-<td>(−150, −30)</td>
+<td>(−130, 80)</td>
 <td>5.7</td>
 <td>4</td>
 </tr>
 <tr>
 <td>Candy07</td>
 <td>숲</td>
-<td>(−150, 130) 기둥</td>
+<td>(−60, 130) 기둥</td>
 <td>솟는 발판 위에서 8.7 (땅에서 12.9)</td>
 <td>발판 4 → 솟는 발판, 그 위 물에서 6</td>
 </tr>
 <tr>
 <td>Candy08</td>
 <td>숲</td>
-<td>(110, −30)</td>
+<td>(125, 40)</td>
 <td>7.2</td>
 <td>5</td>
 </tr>
 <tr>
 <td>Candy09</td>
 <td>절벽</td>
-<td>(55, 50)</td>
+<td>(−50, −68)</td>
 <td>7.2</td>
 <td>5</td>
 </tr>
 <tr>
 <td>Candy10</td>
 <td>절벽</td>
-<td>(185, 45)</td>
+<td>(78, 20)</td>
 <td>8.7</td>
 <td>6</td>
 </tr>
 <tr>
 <td>Candy11</td>
 <td>절벽</td>
-<td>돌집 안 (190, 112)</td>
+<td>돌집 안 (45, 76)</td>
 <td>땅</td>
 <td>발판 6 → 문</td>
 </tr>
 <tr>
 <td>Candy12</td>
 <td>절벽</td>
-<td>(55, 182)</td>
+<td>(−60, 62)</td>
 <td>10.2</td>
 <td>7</td>
 </tr>
 <tr>
 <td>Candy13</td>
 <td>정상</td>
-<td>(125, 148)</td>
+<td>(−34, −8)</td>
 <td>11.7</td>
 <td>8</td>
 </tr>
 <tr>
 <td>Candy14</td>
 <td>정상</td>
-<td>(88, 140)</td>
+<td>(−22, 30)</td>
 <td>13.2</td>
 <td>9</td>
 </tr>
 <tr>
 <td>Candy15</td>
 <td>정상</td>
-<td>(152, 140) 봉우리</td>
+<td>(28, 30) 봉우리</td>
 <td>솟는 발판 위에서 16.2 (땅에서 23.7)</td>
 <td>발판 10 → 솟는 발판, 그 위 물에서 11</td>
 </tr>
@@ -458,45 +458,45 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>PlateBeach</td>
-<td>(−112, −135)</td>
+<td>(25, 184)</td>
 <td>3</td>
 <td>해변 돌집 문 (북쪽 문, 아래로 2.3m)</td>
 </tr>
 <tr>
 <td>PlateForest</td>
-<td>(−130, 130)</td>
+<td>(−38, 130)</td>
 <td>4</td>
-<td>숲 솟는 발판 (−153.5, 130) 4×4, 위로 3.7m, 위에 물</td>
+<td>숲 솟는 발판 (−63.5, 130) 4×4, 위로 3.7m, 위에 물</td>
 </tr>
 <tr>
 <td>PlateCliff</td>
-<td>(190, 135)</td>
+<td>(20, 74)</td>
 <td>6</td>
 <td>절벽 돌집 문</td>
 </tr>
 <tr>
 <td>PlateSummit</td>
-<td>(125, 122)</td>
+<td>(8, 6)</td>
 <td>10</td>
-<td>정상 솟는 발판 (148.5, 140) 4×4, 위로 7m, 위에 물</td>
+<td>정상 솟는 발판 (24.5, 30) 4×4, 위로 7m, 위에 물</td>
 </tr>
 <tr>
 <td>PlateShortcut1</td>
-<td>(52, −45)</td>
+<td>(60, −132)</td>
 <td>3</td>
-<td>해변 ↔ 숲 비탈길 문 (40, −70)</td>
+<td>해변 ↔ 숲 비탈길 문 (45, −157)</td>
 </tr>
 <tr>
 <td>PlateShortcut2</td>
-<td>(112, 48)</td>
+<td>(38, −68)</td>
 <td>6</td>
-<td>숲 ↔ 절벽 비탈길 문 (100, 20)</td>
+<td>숲 ↔ 절벽 비탈길 문 (20, −88)</td>
 </tr>
 <tr>
 <td>PlateShortcut3</td>
-<td>(110, 108)</td>
+<td>(0, −26)</td>
 <td>10</td>
-<td>절벽 ↔ 정상 비탈길 문 (100, 68)</td>
+<td>절벽 ↔ 정상 비탈길 문 (−14, −48)</td>
 </tr>
 </tbody>
 </table>
@@ -778,7 +778,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>0.1.06</td>
 <td>2026-12-24</td>
-<td>큰 섬: 맵 120×120 → 512×512(바다 포함), 구불구불한 해안·언덕·호수 9개·폭포 2개, 같은 구역을 잇는 동굴 3쌍, 발판으로 여는 숏컷 비탈길 3개, 깊은 물에서 수면에 뜸. 사탕 15개·발판 다시 배치. 디버그 비행(` 키)</td>
+<td>큰 섬: 맵 120×120 → 512×512(바다 포함), 구불구불한 해안·언덕·호수 9개·폭포 2개, 같은 구역을 잇는 동굴 3쌍, 발판으로 여는 숏컷 비탈길 3개, 깊은 물에서 수면에 뜸. 사탕 15개·발판 다시 배치. 디버그 비행(` 키). 섬을 가운데로 갈수록 높아지는 고리 모양으로 다시 배치</td>
 </tr>
 <tr>
 <td>0.1.05</td>

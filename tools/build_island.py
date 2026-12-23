@@ -18,33 +18,32 @@ SEA_FLOOR = -5.0
 SEA_LEVEL = -0.5
 MAP_HALF = 256.0
 LAND_HALF = 205.0
-## 숲 남쪽 경계 y, 절벽 서쪽 경계 x와 남쪽 경계 y, 정상 (x0, x1, y0, y1)
-FOREST_Y = -70.0
-CLIFF_X = 30.0
-CLIFF_Y = 20.0
-SUMMIT_RECT = (72.0, 172.0, 68.0, 168.0)
+## 구역은 바깥에서 안으로 해변 → 숲 → 절벽 → 정상. 경계는 둥근 고리이고, 곧은 면이 필요한 쪽만 잘라 낸다
+FOREST_R, FOREST_Y = 165.0, -157.0
+CLIFF_R, CLIFF_Y, CLIFF_X = 95.0, -88.0, -88.0
+SUMMIT_R, SUMMIT_Y = 52.0, -48.0
 
-START = (-20, -160)
-RESEARCHER = (8, -58)
+START = (-5, -182)
+RESEARCHER = (8, -145)
 
 ## 사탕 받침: 이름, x, y, 구역 바닥, 받침 높이, 모양("rock" | "stump"). 사탕은 윗면 + 0.8
 PILLARS = [
-    ("Candy03", 60, -130, BEACH, 2.7, "rock"),
-    ("Candy05", -60, -35, FOREST, 4.2, "stump"),
-    ("Candy06", -150, -30, FOREST, 5.7, "stump"),
-    ("Candy07", -150, 130, FOREST, 12.9, "stump"),
-    ("Candy08", 110, -30, FOREST, 7.2, "stump"),
-    ("Candy09", 55, 50, CLIFF, 7.2, "rock"),
-    ("Candy10", 185, 45, CLIFF, 8.7, "rock"),
-    ("Candy12", 55, 182, CLIFF, 10.2, "rock"),
-    ("Candy13", 125, 148, SUMMIT, 11.7, "rock"),
-    ("Candy14", 88, 140, SUMMIT, 13.2, "rock"),
-    ("Candy15", 152, 140, SUMMIT, 23.7, "rock"),
+    ("Candy03", -110, -180, BEACH, 2.7, "rock"),
+    ("Candy05", -85, -115, FOREST, 4.2, "stump"),
+    ("Candy06", -130, 80, FOREST, 5.7, "stump"),
+    ("Candy07", -60, 130, FOREST, 12.9, "stump"),
+    ("Candy08", 125, 40, FOREST, 7.2, "stump"),
+    ("Candy09", -50, -68, CLIFF, 7.2, "rock"),
+    ("Candy10", 78, 20, CLIFF, 8.7, "rock"),
+    ("Candy12", -60, 62, CLIFF, 10.2, "rock"),
+    ("Candy13", -34, -8, SUMMIT, 11.7, "rock"),
+    ("Candy14", -22, 30, SUMMIT, 13.2, "rock"),
+    ("Candy15", 28, 30, SUMMIT, 23.7, "rock"),
 ]
 PILLAR_HALF = 1.5
 
 ## 돌집 (문은 Godot의 mover): 이름, x, y, 바닥. 문은 북쪽
-HUTS = [("HutBeach", -130, -150, BEACH), ("HutCliff", 190, 112, CLIFF)]
+HUTS = [("HutBeach", 0, 184, BEACH), ("HutCliff", 45, 76, CLIFF)]
 HUT_HALF = 2.5
 HUT_HEIGHT = 3.5
 HUT_WALL = 0.5
@@ -53,38 +52,39 @@ DOOR_HEIGHT = 2.2
 
 ## 받침 없는 사탕: 이름 → x, y, 바닥
 GROUND_CANDIES = {
-    "Candy01": (0, -150, BEACH), "Candy02": (-100, -67, BEACH),
+    "Candy01": (18, -176, BEACH), "Candy02": (-45, -154, BEACH),
     "Candy04": HUTS[0][1:], "Candy11": HUTS[1][1:],
 }
 
 ## 호수: 이름, x, y, 반지름, 바닥
 LAKES = [
-    ("LakeSmallFall", -100, -82, 12, BEACH), ("LakeBeach", 110, -150, 20, BEACH),
-    ("LakeBig", -11, 110, 40, FOREST), ("LakeWest", -120, 20, 22, FOREST),
-    ("LakeStream", -100, -55, 7.5, FOREST), ("LakeEast", 150, -35, 15, FOREST),
-    ("LakeCliff", 48, 110, 10, CLIFF), ("LakeCliffEast", 160, 42, 10, CLIFF),
-    ("LakeSummit", 140, 100, 9, SUMMIT),
+    ("LakeSmallFall", -45, -169, 12, BEACH), ("LakeBeach", 150, -160, 17, BEACH),
+    ("LakeBig", -117, 10, 31, FOREST), ("LakeNorth", 30, 125, 18, FOREST),
+    ("LakeStream", -45, -142, 7.5, FOREST), ("LakeEast", 130, -20, 13, FOREST),
+    ("LakeCliff", -70, 10, 9, CLIFF), ("LakeCliffEast", 72, -25, 8, CLIFF),
+    ("LakeSummit", 30, -22, 8, SUMMIT),
 ]
 LAKE_WATER = -0.3  ## 바닥에서 잰 수면. 해변 호수는 바다 수면을 그대로 쓴다
 ## 얕은 웅덩이: 이름, x, y, 반지름, 바닥
 POOLS = [
-    ("PoolStart", START[0], START[1], 5, BEACH), ("PoolCandy03", 50, -138, 3.5, BEACH),
-    ("PoolPlateBeach", -104, -128, 3.5, BEACH), ("PoolForestGate", 0, -78, 3.5, BEACH),
-    ("PoolShortcut1", 62, -45, 3.5, FOREST), ("PoolCandy05", -50, -42, 3.5, FOREST),
-    ("PoolCandy06", -138, -38, 3.5, FOREST), ("PoolPlateForest", -122, 138, 3.5, FOREST),
-    ("PoolCandy08", 100, -38, 3.5, FOREST), ("PoolCliffGate", 65, 11, 3.5, FOREST),
-    ("PoolShortcut2", 122, 46, 3.5, CLIFF), ("PoolCandy09", 65, 42, 3.5, CLIFF),
-    ("PoolPlateCliff", 181, 140, 3.5, CLIFF), ("PoolCandy12", 65, 174, 3.5, CLIFF),
-    ("PoolShortcut3", 119, 103, 3.5, SUMMIT), ("PoolCandy14", 98, 132, 3.5, SUMMIT),
-    ("PoolPlateSummit", 134, 128, 3.5, SUMMIT),
+    ("PoolStart", START[0], START[1], 5, BEACH), ("PoolCandy03", -100, -186, 3.5, BEACH),
+    ("PoolPlateBeach", 36, 184, 3.5, BEACH), ("PoolForestGate", 8, -165, 3.5, BEACH),
+    ("PoolShortcut1", 70, -132, 3.5, FOREST), ("PoolCandy05", -75, -122, 3.5, FOREST),
+    ("PoolCandy06", -120, 72, 3.5, FOREST), ("PoolPlateForest", -30, 138, 3.5, FOREST),
+    ("PoolCandy08", 115, 32, 3.5, FOREST), ("PoolCliffGate", -10, -96, 3.5, FOREST),
+    ("PoolShortcut2", 48, -66, 3.5, CLIFF), ("PoolCandy09", -40, -74, 3.5, CLIFF),
+    ("PoolCandy10", 70, 10, 3.5, CLIFF), ("PoolPlateCliff", 10, 76, 3.5, CLIFF),
+    ("PoolCandy12", -50, 70, 3.5, CLIFF), ("PoolShortcut3", 8, -32, 3.5, SUMMIT),
+    ("PoolCandy13", -34, -20, 3.5, SUMMIT), ("PoolCandy14", -12, 22, 3.5, SUMMIT),
+    ("PoolPlateSummit", 18, 2, 3.5, SUMMIT),
 ]
 POOL_DEPTH = 0.45  ## 해변 웅덩이 바닥이 바다 수면(-0.5)보다 위에 있어야 물이 겹쳐 보이지 않는다
 POOL_WATER = -0.1
 
 ## 폭포로 이어지는 물길: 구역 바닥, 절벽 끝 점, 호수 점, 반폭. 절벽 끝이 CHANNEL_DEPTH만큼 낮아진다
 CHANNELS = [
-    (FOREST, (-100, FOREST_Y), (-100, -55), 2.5),
-    (CLIFF, (CLIFF_X, 110), (48, 110), 6.0),
+    (FOREST, (-45, FOREST_Y), (-45, -142), 2.5),
+    (CLIFF, (CLIFF_X, 10), (-70, 10), 6.0),
 ]
 CHANNEL_DEPTH = 0.5
 ## 작은 폭포 뒤 굴 (숲 경계를 파낸 자리)
@@ -93,26 +93,26 @@ ALCOVE_CEILING = 2.6
 
 ## 숏컷 비탈길: 이름, x, 아래쪽 끝 y, 길이, 아래 바닥, 위 바닥. 북쪽으로 올라간다
 SHORTCUTS = [
-    ("1", 40, FOREST_Y, 16, BEACH, FOREST),
-    ("2", 100, CLIFF_Y, 28, FOREST, CLIFF),
-    ("3", 100, SUMMIT_RECT[2], 32, CLIFF, SUMMIT),
+    ("1", 45, FOREST_Y, 16, BEACH, FOREST),
+    ("2", 20, CLIFF_Y, 28, FOREST, CLIFF),
+    ("3", -14, SUMMIT_Y, 32, CLIFF, SUMMIT),
 ]
 SHORTCUT_HALF = 3.0
 SHORTCUT_DOOR = 3.2  ## 문 위 상인방까지의 높이
 
 ## 발판: 이름, x, y, 바닥, 필요 에너지
 PLATES = [
-    ("PlateBeach", -112, -135, BEACH, 3), ("PlateForest", -130, 130, FOREST, 4),
-    ("PlateCliff", 190, 135, CLIFF, 6), ("PlateSummit", 125, 122, SUMMIT, 10),
-    ("PlateShortcut1", 52, -45, FOREST, 3), ("PlateShortcut2", 112, 48, CLIFF, 6),
-    ("PlateShortcut3", 110, 108, SUMMIT, 10),
+    ("PlateBeach", 25, 184, BEACH, 3), ("PlateForest", -38, 130, FOREST, 4),
+    ("PlateCliff", 20, 74, CLIFF, 6), ("PlateSummit", 8, 6, SUMMIT, 10),
+    ("PlateShortcut1", 60, -132, FOREST, 3), ("PlateShortcut2", 38, -68, CLIFF, 6),
+    ("PlateShortcut3", 0, -26, SUMMIT, 10),
 ]
 
 ## 동굴: 이름, x, y, 바닥, 입구가 향하는 쪽 (dx, dy). A와 B가 서로 이어진다
 CAVES = [
-    ("BeachA", -165, -125, BEACH, (1, 0)), ("BeachB", 165, -120, BEACH, (-1, 0)),
-    ("ForestA", -175, -40, FOREST, (1, 0)), ("ForestB", -60, 180, FOREST, (0, -1)),
-    ("CliffA", 110, 190, CLIFF, (-1, 0)), ("CliffB", 192, 80, CLIFF, (0, -1)),
+    ("BeachA", 110, -184, BEACH, (-1, 0)), ("BeachB", -60, 186, BEACH, (1, 0)),
+    ("ForestA", 100, -120, FOREST, (-1, 0)), ("ForestB", -125, 118, FOREST, (1, 0)),
+    ("CliffA", -80, -30, CLIFF, (0, -1)), ("CliffB", 80, 50, CLIFF, (0, -1)),
 ]
 
 TREE_COUNT = 90
@@ -183,9 +183,10 @@ def build():
         path = [(x - sx * half, y), (x - sx * half, y + depth), (x + sx * half, y + depth), (x + sx * half, y)]
         return np.array(list(poly[:first]) + path + list(poly[last + 1:]))
 
-    angles = np.linspace(0, 2 * math.pi, 400, endpoint=False)
-    r = LAND_HALF / (np.abs(np.cos(angles)) ** 4 + np.abs(np.sin(angles)) ** 4) ** 0.25
-    land = np.stack([np.cos(angles) * r, np.sin(angles) * r], 1)
+    def ring(radius, power):
+        angles = np.linspace(0, 2 * math.pi, 400, endpoint=False)
+        r = radius / (np.abs(np.cos(angles)) ** power + np.abs(np.sin(angles)) ** power) ** (1.0 / power)
+        return np.stack([np.cos(angles) * r, np.sin(angles) * r], 1)
 
     def clip(poly, axis, limit):
         """poly에서 좌표[axis] > limit인 쪽만 남긴다"""
@@ -197,15 +198,12 @@ def build():
                 out.append(a + (b - a) * (limit - a[axis]) / (b[axis] - a[axis]))
         return np.array(out)
 
-    coast = wavy(land, [])
-    forest_raw = clip(land, 1, FOREST_Y)
-    forest = wavy(forest_raw, [(-100, FOREST_Y), (40, FOREST_Y), (0, FOREST_Y)])
-    cliff = wavy(clip(clip(land, 0, CLIFF_X), 1, CLIFF_Y), [(CLIFF_X, 110), (100, CLIFF_Y), (65, CLIFF_Y)])
-    x0, x1, y0, y1 = SUMMIT_RECT
-    c = 14.0
-    summit = wavy(np.array([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]),
-                  [(100, y0), (x0, 100)], 4.0)
-    forest = notch(forest, -100, FOREST_Y, CHANNELS[0][3], ALCOVE_DEPTH)
+    fall_x = CHANNELS[0][1][0]
+    coast = wavy(ring(LAND_HALF, 4), [])
+    forest = wavy(clip(ring(FOREST_R, 3), 1, FOREST_Y), [(fall_x, FOREST_Y), (45, FOREST_Y), (8, FOREST_Y)])
+    cliff = wavy(clip(clip(ring(CLIFF_R, 3), 1, CLIFF_Y), 0, CLIFF_X), [CHANNELS[1][1], (20, CLIFF_Y), (-10, CLIFF_Y)], 5.0)
+    summit = wavy(clip(ring(SUMMIT_R, 3), 1, SUMMIT_Y), [(-14, SUMMIT_Y)], 3.0)
+    forest = notch(forest, fall_x, FOREST_Y, CHANNELS[0][3], ALCOVE_DEPTH)
     outlines = {FOREST: forest, CLIFF: cliff, SUMMIT: summit}
     for _, x, y, length, _, top in SHORTCUTS:
         outlines[top] = notch(outlines[top], x, y, SHORTCUT_HALF, length)
@@ -403,7 +401,7 @@ def build():
     ## 작은 폭포 뒤 굴의 지붕 (물길 바닥이기도 하다)
     me = Mesh()
     half = CHANNELS[0][3]
-    me.box(-100 - half, -100 + half, FOREST_Y, FOREST_Y + ALCOVE_DEPTH, ALCOVE_CEILING, FOREST - CHANNEL_DEPTH, "rock", "seabed")
+    me.box(fall_x - half, fall_x + half, FOREST_Y, FOREST_Y + ALCOVE_DEPTH, ALCOVE_CEILING, FOREST - CHANNEL_DEPTH, "rock", "seabed")
     me.build("AlcoveRoof")
 
     ## 숏컷: 비탈과 문 위 상인방
@@ -430,8 +428,8 @@ def build():
         m = n + 1
         faces, fm = [], []
         for i in range(n):
-            faces += [(i, m + i, m + i + 1, i + 1), (2 * m + i, i, i + 1, 2 * m + i + 1),
-                      (3 * m + i, 2 * m + i, 2 * m + i + 1, 3 * m + i + 1), (4 * m + i, 3 * m + i, 3 * m + i + 1, 4 * m + i + 1)]
+            ## 충돌은 앞면에서만 걸린다: 겉은 바깥, 굴 안은 안쪽을 보게 감는다
+            faces += [(a + i + 1, b + i + 1, b + i, a + i) for a, b in ((0, m), (2 * m, 0), (3 * m, 2 * m), (4 * m, 3 * m))]
             fm += ["dark", "rock", "rock", "rock"]
         faces += [tuple(range(m, 2 * m)), tuple(range(4 * m, 5 * m))[::-1]]
         fm += ["dark", "rock"]
@@ -441,7 +439,9 @@ def build():
     ## ---- 장식: 턱·받침·물에서 떨어진 곳에만 둔다 (지름길이 되지 않게)
     def scatter(base, outline, count, gap):
         out = []
-        while len(out) < count:
+        for _ in range(count * 200):
+            if len(out) == count:
+                break
             p = np.array([[rng.uniform(-200, 200), rng.uniform(-200, 200)]])
             if not inside(p, outline)[0] or edge_dist(p, outline)[0] < 8:
                 continue

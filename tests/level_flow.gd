@@ -6,24 +6,26 @@ const PATH: String = "user://test_level_flow.json"
 
 ## 구역 턱: 출발 위치(Godot), 다가갈 방향, 필요 에너지, 위 구역 바닥 높이
 const GATES: Array[Array] = [
-	[Vector3(32, 0.1, 71), "move_forward", 3, 4.2],
-	[Vector3(90, 4.3, -19), "move_forward", 6, 12.9],
-	[Vector3(90, 13.0, -67), "move_forward", 10, 27.6],
+	[Vector3(34, 0.1, 158), "move_forward", 3, 4.2],
+	[Vector3(6, 4.3, 89.5), "move_forward", 6, 12.9],
+	[Vector3(-4, 13.0, 49), "move_forward", 10, 27.6],
 ]
 ## 우회 면(바다 쪽·먼 구역 쪽): 이름, 출발 위치, 다가갈 방향, 정식 진입보다 하나 적은 에너지, 위 구역 바닥 높이
 const BYPASSES: Array[Array] = [
-	["바다 → 숲 서쪽", Vector3(-214, -1, -60), "move_right", 2, 4.2],
-	["바다 → 숲 북쪽", Vector3(-100, -1, -214), "move_back", 2, 4.2],
-	["바다 → 절벽 동쪽", Vector3(214, -1, -110), "move_left", 5, 12.9],
-	["바다 → 절벽 북쪽", Vector3(150, -1, -204), "move_back", 5, 12.9],
-	["큰 호수 → 폭포 위", Vector3(24, 3.2, -110), "move_right", 5, 12.9],
-	["절벽 → 정상 동쪽", Vector3(177, 13.0, -100), "move_left", 9, 27.6],
-	["절벽 → 정상 북쪽", Vector3(130, 13.0, -174), "move_back", 9, 27.6],
+	["해변 → 숲 동쪽", Vector3(176, 0.1, 0), "move_left", 2, 4.2],
+	["해변 → 숲 북쪽", Vector3(-20, 0.1, -176), "move_back", 2, 4.2],
+	["해변 → 숲 서쪽", Vector3(-176, 0.1, 30), "move_right", 2, 4.2],
+	["숲 → 절벽 동쪽", Vector3(104, 4.3, 45), "move_left", 5, 12.9],
+	["숲 → 절벽 북쪽", Vector3(0, 4.3, -104), "move_back", 5, 12.9],
+	["큰 호수 → 폭포 위", Vector3(-95, 3.2, -10), "move_right", 5, 12.9],
+	["절벽 → 정상 동쪽", Vector3(59, 13.0, 0), "move_left", 9, 27.6],
+	["절벽 → 정상 북쪽", Vector3(0, 13.0, -59), "move_back", 9, 27.6],
+	["절벽 → 정상 서쪽", Vector3(-59, 13.0, 5), "move_right", 9, 27.6],
 ]
 ## 달려서 건너뛰기: 이름, 출발 위치(받침·지붕 윗면), 방향, 거기 오르고 남는 최대 에너지, 위 구역 바닥 높이
 const RUN_JUMPS: Array[Array] = [
-	["절벽 돌집 지붕 → 정상", Vector3(189, 16.9, -112), "move_left", 6, 27.6],
-	["절벽 동굴 바위 → 정상", Vector3(114, 18.6, -190), "move_back", 6, 27.6],
+	["절벽 돌집 지붕 → 정상", Vector3(45, 16.9, -76), "move_back", 6, 27.6],
+	["절벽 동굴 바위 → 정상", Vector3(-80, 18.6, 26), "move_right", 6, 27.6],
 ]
 ## 받침 위 사탕: 이름, 받침 바닥 높이, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
@@ -80,6 +82,19 @@ func _has(path: String) -> bool:
 	return node != null and not node.is_queued_for_deletion()
 
 
+## pos 둘레 2m에서 가장 높은 바닥 바로 위 (울퉁불퉁한 바위 꼭대기에 세우기)
+func _highest_near(pos: Vector3) -> Vector3:
+	var best: Vector3 = Vector3(pos.x, -INF, pos.z)
+	for ix: int in range(-8, 9):
+		for iz: int in range(-8, 9):
+			var from: Vector3 = pos + Vector3(ix * 0.25, 3.0, iz * 0.25)
+			var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 8.0, 1))
+			if not hit.is_empty() and (hit["position"] as Vector3).y > best.y + 0.001:
+				best = hit["position"]
+	return best + Vector3(0, 0.05, 0)
+
+
 func _initialize() -> void:
 	_run()
 
@@ -89,7 +104,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
-	save.player_position = Vector3(-20, -0.4, 160)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
+	save.player_position = Vector3(-5, -0.4, 182)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -128,6 +143,7 @@ func _run() -> void:
 		await _jump(entry[2], entry[3])
 		_player.jumped.disconnect(on_jump)
 		_check(jumps == [entry[3]], "%s: 에너지 %d로 뜀 (실제 %s)" % [entry[0], entry[3], jumps])
+		_check(_player.global_position.y > (entry[1] as Vector3).y - 2.0, "%s: 벽을 뚫고 떨어지지 않음 (y %.2f)" % [entry[0], _player.global_position.y])
 		_check(_player.global_position.y < entry[4] - 1.0, "%s: 에너지 %d로는 못 오름 (y %.2f)" % [entry[0], entry[3], _player.global_position.y])
 
 	## 받침 위 사탕
@@ -182,13 +198,15 @@ func _run() -> void:
 	_player.has_run_skill = true
 	for entry: Array in RUN_JUMPS:
 		var energy: int = entry[3]
-		await _place(entry[1], energy + 1)
+		var top: Vector3 = _highest_near(entry[1])
+		await _place(top, energy + 1)
 		for i: int in 60:
 			if _player.is_on_floor():
 				break
 			await physics_frame
 		_player.energy = energy + 0.9  ## 달리기 소모로 한 칸 줄지 않게 넉넉히
 		_check(_player.is_on_floor(), "%s: 출발 위치에 섬" % entry[0])
+		_check(absf(_player.global_position.y - top.y) < 0.5, "%s: 바닥을 뚫지 않음 (y %.2f, 바닥 %.2f)" % [entry[0], _player.global_position.y, top.y])
 		Input.action_press("jump")
 		await _frames(int(_player.tuning.charge_step_time * 60.0) * energy - 6)
 		var charged: int = _player.charge
