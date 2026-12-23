@@ -13,8 +13,10 @@ var cleared: bool = false
 var player_position: Variant = null
 
 
+## 에디터·디버그 실행은 항상 새 게임으로 시작한다 (기획서 저장)
 func _ready() -> void:
-	load_save()
+	if not OS.is_debug_build():
+		load_save()
 
 
 func has_save() -> bool:

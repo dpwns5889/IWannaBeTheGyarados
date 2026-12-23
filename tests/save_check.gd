@@ -29,6 +29,8 @@ func _initialize() -> void:
 	save.save()
 	save.reset()
 	_check(save.collected.is_empty() and not save.has_run_skill, "reset으로 비움")
+	save._ready()
+	_check(save.collected.is_empty() and save.has_save(), "디버그 실행은 저장이 있어도 새 게임, 파일은 남김")
 	_check(save.load_save(), "저장 파일 불러오기")
 	_check(save.collected == ["Candies/A", "Candies/B"], "먹은 사탕 복원")
 	_check(save.pressed == ["Plates/P"], "눌린 발판 복원")
