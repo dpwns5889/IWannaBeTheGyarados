@@ -31,3 +31,6 @@ extends Resource
 @export var float_accel: float = 40.0
 @export var run_multiplier: float = 2.5
 @export var run_drain_per_sec: float = 1.0
+
+@export_group("디버그")
+@export var fly_speed: float = 40.0

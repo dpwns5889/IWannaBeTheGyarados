@@ -20,6 +20,8 @@ var charge: int = 0
 ## 마지막 점프에 쓴 에너지. 착지하면 0 (에너지 발판에서 씀)
 var last_jump_energy: int = 0
 var running: bool = false
+## 디버그 비행 중인지 (기획서 이동과 에너지)
+var flying: bool = false
 ## 장면(대화·연출) 중이면 false. set_control로 바꾼다
 var has_control: bool = true
 
@@ -80,6 +82,12 @@ func _physics_process(delta: float) -> void:
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if has_control else Vector2.ZERO
 	var dir: Vector3 = Basis(Vector3.UP, _camera.yaw) * Vector3(input.x, 0.0, input.y)
 
+	if OS.is_debug_build() and Input.is_action_just_pressed("debug_fly"):
+		_toggle_fly()
+	if flying:
+		_fly(dir)
+		return
+
 	running = has_run_skill and is_on_floor() and not in_water and energy > 0.0 \
 		and dir.length() > 0.1 and Input.is_action_pressed("run")
 	_update_energy(delta, in_water)
@@ -116,8 +124,31 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not _was_on_floor:
 		_on_landed()
 	_was_on_floor = is_on_floor()
+	_emit_stats()
+
+
+func _emit_stats() -> void:
 	stats_changed.emit(level, level - tuning.start_level, tuning.target_level - tuning.start_level,
 		energy, max_energy, charge)
+
+
+## 켜고 끌 때 차지와 점프 기록을 지운다: 날다가 내려도 에너지 발판이 눌리지 않게
+func _toggle_fly() -> void:
+	flying = not flying
+	running = false
+	last_jump_energy = 0
+	velocity = Vector3.ZERO
+	set_control(has_control)
+
+
+func _fly(dir: Vector3) -> void:
+	var up: float = Input.get_axis("run", "jump") if has_control else 0.0
+	velocity = (dir + Vector3.UP * up) * tuning.fly_speed
+	if dir.length() > 0.1:
+		_model.rotation.y = atan2(-dir.x, -dir.z)
+	move_and_slide()
+	_was_on_floor = false
+	_emit_stats()
 
 
 ## 이상한사탕: 레벨·최대 에너지 +1, 새 칸만 채움 (기획서 성장)

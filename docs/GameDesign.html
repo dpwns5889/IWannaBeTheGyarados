@@ -155,6 +155,11 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>기술머신을 받은 뒤 사용. 땅에서만 <code>run</code>을 누르고 있는 동안 빨라지고 에너지가 계속 줄어듦. 0이 되면 풀림. 달리는 중에는 재생 없음. 달리다 뛰면 수평 속도가 이어짐</td>
 <td>이동 속도 ×2.5(15m/s), 1초에 1 소모</td>
 </tr>
+<tr>
+<td>디버그 비행</td>
+<td><code>debug_fly</code>로 켜고 끔. 보는 방향 기준으로 날고 <code>jump</code>로 상승, <code>run</code>으로 하강. 에너지를 쓰지 않고 차지도 안 됨. 지형에는 부딪힘. 끄면 그 자리에서 떨어짐. 에디터·디버그 실행에서만 동작</td>
+<td>40m/s</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -744,6 +749,11 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>Start</td>
 </tr>
 <tr>
+<td><code>debug_fly</code> (디버그 비행 켜고 끄기, 배포 빌드에서는 동작 안 함)</td>
+<td>` (Tab 위)</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>camera_left</code> / <code>camera_right</code> / <code>camera_up</code> / <code>camera_down</code></td>
 <td>마우스 이동</td>
 <td>오른쪽 스틱</td>
@@ -768,7 +778,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>0.1.06</td>
 <td>2026-12-24</td>
-<td>큰 섬: 맵 120×120 → 512×512(바다 포함), 구불구불한 해안·언덕·호수 9개·폭포 2개, 같은 구역을 잇는 동굴 3쌍, 발판으로 여는 숏컷 비탈길 3개, 깊은 물에서 수면에 뜸. 사탕 15개·발판 다시 배치</td>
+<td>큰 섬: 맵 120×120 → 512×512(바다 포함), 구불구불한 해안·언덕·호수 9개·폭포 2개, 같은 구역을 잇는 동굴 3쌍, 발판으로 여는 숏컷 비탈길 3개, 깊은 물에서 수면에 뜸. 사탕 15개·발판 다시 배치. 디버그 비행(` 키)</td>
 </tr>
 <tr>
 <td>0.1.05</td>
