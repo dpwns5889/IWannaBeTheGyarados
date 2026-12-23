@@ -1,22 +1,9 @@
-[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/water.gdshader" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/shore_map.png" id="2"]
-
-[sub_resource type="FastNoiseLite" id="noise"]
-noise_type = 2
-frequency = 0.03
-cellular_return_type = 4
-
-[sub_resource type="NoiseTexture2D" id="cells"]
-width = 256
-height = 256
-seamless = true
-generate_mipmaps = true
-noise = SubResource("noise")
 
 [resource]
 render_priority = 0
 shader = ExtResource("1")
 shader_parameter/shore_map = ExtResource("2")
-shader_parameter/cells = SubResource("cells")

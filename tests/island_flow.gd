@@ -5,10 +5,10 @@ const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_island_flow.json"
 ## 숏컷: 번호, 문 앞 위치, 비탈 끝 높이
 const SHORTCUTS: Array[Array] = [
-	["1", Vector3(45, 9.1, 160), 13.2], ["2", Vector3(20, 35.3, 91), 47.9], ["3", Vector3(-14, 55.0, 51), 69.6],
+	["1", Vector3(90, 20.1, 317), 24.2], ["2", Vector3(40, 70.3, 179), 82.9], ["3", Vector3(-28, 103.0, 99), 117.6],
 ]
 ## 큰 호수에 떠 있을 때 발 높이 (수면 − 0.7)
-const FLOAT_Y: float = 16.914
+const FLOAT_Y: float = 30.446
 
 var _fails: int = 0
 var _save: Node
@@ -57,7 +57,7 @@ func _run() -> void:
 	_save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	_save.reset()
-	_save.player_position = Vector3(-5, 3.8, 182)
+	_save.player_position = Vector3(-10, 8.3, 364)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -65,7 +65,7 @@ func _run() -> void:
 	await _frames(30)
 
 	## 큰 호수: 높은 데서 떨어져도 수면에 뜨고, 수면에서 뛰고, 헤엄쳐 나온다
-	await _place(Vector3(-117, FLOAT_Y + 11.0, -10), 2)
+	await _place(Vector3(-234, FLOAT_Y + 11.0, -20), 2)
 	await _frames(200)
 	_check(absf(_player.global_position.y - FLOAT_Y) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
 	_check(not _player.is_on_floor(), "호수 바닥에 서 있지 않음")
@@ -78,7 +78,7 @@ func _run() -> void:
 	await _frames(120)
 	_check(absf(_player.global_position.y - FLOAT_Y) < 0.1, "뛴 뒤 다시 뜸 (y %.2f)" % _player.global_position.y)
 	_rig.yaw = PI  ## 남쪽 물가로
-	await _walk(240)
+	await _walk(480)
 	_check(_player.is_on_floor() and not _player.is_in_water(), "호수에서 헤엄쳐 땅으로 나옴 (y %.2f)" % _player.global_position.y)
 
 	## 동굴: 양쪽 모두 들어가면 짝 앞으로 나오고 바로 움직일 수 있다
@@ -126,7 +126,7 @@ func _run() -> void:
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	await _place(Vector3(-45, 9.1, 161), 1)
+	await _place(Vector3(-90, 20.1, 318), 1)
 	_check(_level.has_node("Candies/Candy02"), "폭포 앞에서는 아직 안 먹음")
 	await _walk(120)
 	_check(not _level.has_node("Candies/Candy02"), "폭포 뒤 사탕을 먹음 (z %.1f)" % _player.global_position.z)

@@ -1,25 +1,33 @@
 shader_type spatial;
-render_mode cull_back;
-// 물 그래픽 (기획서 물 그래픽). 1 거리로 색 → 2 물속 빛 무늬 → 3 밀려오는 거품 → 4 흐름대로 밀기
+render_mode cull_back, unshaded, shadows_disabled;
+// 만화 물 (기획서 물 그래픽). 1 거리로 4단 색 → 2 물속 빛 무늬 → 3 밀려오는 거품 → 4 흐름대로 밀기 → 5 투명도
+// 모양의 경계는 모두 crisp()로 화면 한 픽셀 폭으로 끊어 벡터 그림처럼 또렷하게 만든다
 
-// 섬 생성 때 구운 지도: R = 물가까지 거리, G·B = 흐르는 방향 (tools/build_island.py)
+// 섬 생성 때 구운 지도: R = √((물가까지 거리 + 4) / 64), G·B = 흐르는 방향 (tools/build_island.py)
 uniform sampler2D shore_map : filter_linear, repeat_disable;
-uniform sampler2D cells : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float map_size = 512.0;
+uniform float map_size = 1024.0;
 // 4단 색: 물가부터 먼 바다까지. 단이 바뀌는 거리(m)
-uniform vec3 color_1 : source_color = vec3(0.56, 0.93, 0.87);
-uniform vec3 color_2 : source_color = vec3(0.27, 0.77, 0.84);
-uniform vec3 color_3 : source_color = vec3(0.13, 0.52, 0.80);
-uniform vec3 color_4 : source_color = vec3(0.06, 0.28, 0.62);
-uniform vec3 steps = vec3(1.6, 5.0, 11.0);
-uniform vec3 light_color : source_color = vec3(0.85, 1.0, 0.97);
-uniform float cell_scale = 0.045;
-uniform float foam_gap = 3.2;
-uniform float foam_speed = 0.22;
-uniform float foam_reach = 6.5;
-uniform float flow_distance = 5.0;
-uniform float flow_rate = 0.22;
-// 지도에 없는 물(솟는 발판 위, 테스트 맵)은 상자 반쪽 크기로 거리를 구한다. 0이면 지도를 쓴다
+uniform vec3 color_1 : source_color = vec3(0.45, 0.88, 0.82);
+uniform vec3 color_2 : source_color = vec3(0.22, 0.68, 0.78);
+uniform vec3 color_3 : source_color = vec3(0.12, 0.45, 0.70);
+uniform vec3 color_4 : source_color = vec3(0.06, 0.24, 0.50);
+uniform vec3 foam_color : source_color = vec3(0.95, 0.98, 1.0);
+uniform vec3 steps = vec3(2.5, 8.0, 20.0);
+// 셀 무늬 두 장: 1m에 셀 몇 개
+uniform float cell_scale_a = 0.22;
+uniform float cell_scale_b = 0.27;
+uniform float light_shallow = 0.55;
+uniform float light_deep = 0.16;
+uniform float foam_gap = 3.5;
+uniform float foam_speed = 0.3;
+uniform float foam_reach = 13.0;
+uniform float flow_distance = 2.4;
+uniform float flow_period = 3.0;
+// 투명도: 물가 → alpha_reach(m) 밖
+uniform float alpha_shore = 0.5;
+uniform float alpha_reach = 10.0;
+uniform float alpha_deep = 1.0;
+// 지도에 없는 물(웅덩이, 솟는 발판 위, 테스트 맵)의 반쪽 크기. y가 0이면 반지름 x인 원, 둘 다 0이면 지도를 쓴다
 instance uniform vec2 box_half = vec2(0.0);
 
 varying vec3 world_pos;
@@ -32,11 +40,43 @@ void vertex() {
 	top_face = NORMAL.y;
 }
 
-// 2. 셀 무늬 2장을 다른 방향으로 흘려 둘 다 밝은 곳만 남긴다
-float cell_light(vec2 uv) {
-	float a = texture(cells, uv + TIME * vec2(0.013, 0.006)).r;
-	float b = texture(cells, uv * 1.31 + vec2(0.37, 0.11) - TIME * vec2(0.007, 0.014)).r;
-	return smoothstep(0.42, 0.12, a) * smoothstep(0.42, 0.12, b);
+// value가 edge를 넘으면 1. 경계는 화면 한 픽셀(width) 폭
+float crisp(float edge, float value, float width) {
+	return clamp((value - edge) / max(width, 1e-5) + 0.5, 0.0, 1.0);
+}
+
+vec2 hash2(vec2 p) {
+	p = mod(p, 289.0); // 먼 좌표에서도 무작위 값이 뭉개지지 않게
+	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+	return fract(sin(p) * 43758.5453);
+}
+
+// 가장 가까운 점과 두 번째 점까지의 거리 차: 셀 경계에서 0
+float cell_edge(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float f1 = 8.0;
+	float f2 = 8.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			float d = length(g + hash2(i + g) - f);
+			if (d < f1) {
+				f2 = f1;
+				f1 = d;
+			} else if (d < f2) {
+				f2 = d;
+			}
+		}
+	}
+	return f2 - f1;
+}
+
+// 2. 셀 경계선 2장을 다른 방향으로 흘려 곱한다. 끊는 것은 흐름까지 섞은 뒤에 한다
+float cell_light(vec2 p) {
+	float a = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_a + vec2(0.16, 0.05) * TIME));
+	float b = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_b + vec2(-0.09, 0.14) * TIME));
+	return a * b;
 }
 
 void fragment() {
@@ -44,43 +84,47 @@ void fragment() {
 	vec2 flow = vec2(0.0);
 	if (box_half.x > 0.0) {
 		vec2 edge = box_half - abs(local_pos.xz);
-		dist = min(edge.x, edge.y);
+		dist = box_half.y > 0.0 ? min(edge.x, edge.y) : box_half.x - length(local_pos.xz);
 	} else {
 		vec3 baked = texture(shore_map, world_pos.xz / map_size + 0.5).rgb;
-		dist = baked.r * 25.5 - 4.0;
+		dist = baked.r * baked.r * 64.0 - 4.0;
 		flow = baked.gb * 2.0 - 1.0;
 	}
+	float pixel = fwidth(dist);
 
-	// 4. 흐름 방향대로 민다: 반 박자 어긋난 두 번을 번갈아 섞어 무늬가 늘어지지 않는다
-	vec2 uv = world_pos.xz * cell_scale;
-	vec2 push = flow * flow_distance * cell_scale;
-	float phase_a = fract(TIME * flow_rate);
-	float phase_b = fract(TIME * flow_rate + 0.5);
-	vec2 uv_a = uv - push * (phase_a - 0.5);
-	vec2 uv_b = uv - push * (phase_b - 0.5) + 0.5;
+	// 1. 물가까지의 거리로 4단 색
+	vec3 color = mix(color_1, color_2, crisp(steps.x, dist, pixel));
+	color = mix(color, color_3, crisp(steps.y, dist, pixel));
+	color = mix(color, color_4, crisp(steps.z, dist, pixel));
+	float depth = smoothstep(0.0, steps.z, dist);
+
+	// 4. 흐름 방향대로 민다: 반 주기 어긋난 두 번을 섞어 되돌아가는 순간을 숨긴다
+	float phase_a = fract(TIME / flow_period);
+	float phase_b = fract(TIME / flow_period + 0.5);
 	float swap = abs(phase_a * 2.0 - 1.0);
-	float light = mix(cell_light(uv_a), cell_light(uv_b), swap);
-	float grain = mix(texture(cells, uv_a * 2.3).r, texture(cells, uv_b * 2.3).r, swap);
-
-	// 1. 물가까지의 거리로 4단 색. 경계는 무늬로 살짝 흔든다
-	float d = dist + (grain - 0.5) * 0.9;
-	vec3 color = d < steps.x ? color_1 : d < steps.y ? color_2 : d < steps.z ? color_3 : color_4;
-	float alpha = d < steps.x ? 0.62 : d < steps.y ? 0.74 : d < steps.z ? 0.85 : 0.93;
+	vec2 push = flow * flow_distance;
+	float light = mix(cell_light(world_pos.xz - push * phase_a), cell_light(world_pos.xz - push * phase_b + vec2(17.0, 9.0)), swap);
+	light /= sqrt(swap * swap + (1.0 - swap) * (1.0 - swap)); // 섞는 동안 무늬가 가늘어지지 않게
+	float ground_pixel = max(length(dFdx(world_pos.xz)), length(dFdy(world_pos.xz)));
+	float lit = crisp(0.42, light, fwidth(light));
+	lit *= 1.0 - smoothstep(0.35, 1.2, ground_pixel); // 멀어서 무늬가 픽셀보다 작아지면 지운다
+	lit *= mix(light_shallow, light_deep, depth);
 
 	// 3. 거리 등고선을 시간으로 밀어 물가로 다가오는 거품 띠. 물가에 가까울수록 굵다
-	float near = 1.0 - clamp(dist / foam_reach, 0.0, 1.0);
 	float wave = fract(dist / foam_gap + TIME * foam_speed);
-	float foam = step(wave, 0.26 * near) * step(0.24, grain);
-	foam = max(foam, step(dist + (grain - 0.5) * 0.5, 0.28));
+	float wave_pixel = pixel / foam_gap;
+	float width = 0.3 * (1.0 - clamp(dist / foam_reach, 0.0, 1.0));
+	float foam = crisp(1.0 - width, wave, wave_pixel) * step(0.001, width);
+	foam = max(foam, 1.0 - crisp(0.45, dist, pixel)); // 물가에 붙은 거품 줄
 
+	// 5. 투명도만 부드럽게 바뀐다
+	float alpha = mix(alpha_shore, alpha_deep, smoothstep(0.0, alpha_reach, dist));
 	if (top_face < 0.5) { // 옆면은 무늬 없이 가장 짙은 색
 		color = color_4;
-		alpha = 0.9;
-		light = 0.0;
+		alpha = alpha_deep;
+		lit = 0.0;
 		foam = 0.0;
 	}
-	ALBEDO = mix(mix(color, light_color, light * 0.6), vec3(1.0), foam);
-	ALPHA = max(alpha, foam * 0.95);
-	ROUGHNESS = 0.35;
-	SPECULAR = 0.25;
+	ALBEDO = mix(mix(color, foam_color, lit), foam_color, foam);
+	ALPHA = max(alpha, max(lit, foam * 0.95));
 }

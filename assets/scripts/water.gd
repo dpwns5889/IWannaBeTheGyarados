@@ -14,7 +14,7 @@ extends Area3D
 		is_round = value
 		if is_node_ready():
 			_apply_size()
-## 섬 지도(shore_map)에 구워진 물인지. 아니면 상자 테두리까지의 거리로 색을 칠한다 (기획서 물 그래픽)
+## 섬 지도(shore_map)에 구워진 물인지. 아니면 자기 테두리까지의 거리로 색을 칠한다 (기획서 물 그래픽)
 @export var on_map: bool = false:
 	set(value):
 		on_map = value
@@ -47,7 +47,7 @@ func _apply_size() -> void:
 		mesh = box_mesh
 	var view: MeshInstance3D = $Mesh
 	view.mesh = mesh
-	view.set_instance_shader_parameter("box_half", Vector2.ZERO if on_map else Vector2(size.x, size.z) * 0.5)
+	view.set_instance_shader_parameter("box_half", Vector2.ZERO if on_map else Vector2(size.x, 0.0 if is_round else size.z) * 0.5)
 
 
 func surface_y() -> float:
