@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/title.gd" id="1"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.1, 0.3, 0.5, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 14
+
+[node name="Heading" type="Label" parent="Center/Rows"]
+theme_override_font_sizes/font_size = 60
+text = "갸라도스가 되고 싶어!"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Center/Rows"]
+theme_override_font_sizes/font_size = 26
+text = "I Wanna Be The Gyarados"
+horizontal_alignment = 1
+
+[node name="NewGame" type="Button" parent="Center/Rows"]
+custom_minimum_size = Vector2(260, 52)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "새 게임"
+
+[node name="Continue" type="Button" parent="Center/Rows"]
+custom_minimum_size = Vector2(260, 52)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "이어하기"
+
+[node name="Quit" type="Button" parent="Center/Rows"]
+custom_minimum_size = Vector2(260, 52)
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "종료"
+
+[node name="Confirm" type="ConfirmationDialog" parent="."]
+title = "새 게임"
+ok_button_text = "새로 시작"
+cancel_button_text = "취소"
+dialog_text = "저장된 진행이 있습니다. 새로 시작하면 덮어씁니다."

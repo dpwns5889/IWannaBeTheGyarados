@@ -4,9 +4,6 @@ extends Area3D
 
 signal collected(candy: RareCandy)
 
-## 사용자가 넣는 원작 모델 (기획서 원작 에셋 연결)
-const IP_MODEL_PATHS: Array[String] = ["res://assets/ip/rare_candy.blend", "res://assets/ip/rare_candy.glb"]
-
 @export var spin_speed: float = 1.5
 @export var bob_height: float = 0.15
 
@@ -17,11 +14,10 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	for path: String in IP_MODEL_PATHS:
-		if ResourceLoader.exists(path) and load(path) is PackedScene:
-			$Model/Placeholder.queue_free()
-			_model.add_child((load(path) as PackedScene).instantiate())
-			break
+	var ip_model: Node3D = IpAssets.instantiate("rare_candy")
+	if ip_model != null:
+		$Model/Placeholder.queue_free()
+		_model.add_child(ip_model)
 
 
 func _process(delta: float) -> void:

@@ -11,16 +11,16 @@ var has_run_skill: bool = false
 var cleared: bool = false
 ## 저장된 플레이어 위치, 없으면 null
 var player_position: Variant = null
-
-
-## 에디터·디버그 실행은 항상 새 게임으로 시작한다 (기획서 저장)
-func _ready() -> void:
-	if not OS.is_debug_build():
-		load_save()
+var _saved_this_run: bool = false
 
 
 func has_save() -> bool:
 	return FileAccess.file_exists(path)
+
+
+## 타이틀에 이어하기를 보일지. 에디터·디버그 실행은 이번 실행에서 저장한 것만 (기획서 저장)
+func can_continue() -> bool:
+	return has_save() and (_saved_this_run or not OS.is_debug_build())
 
 
 ## 새 게임: 메모리만 비운다. 파일은 다음 저장 때 덮어쓴다.
@@ -46,6 +46,7 @@ func save() -> void:
 		push_error("저장 실패: %s (%s)" % [path, error_string(FileAccess.get_open_error())])
 		return
 	file.store_string(JSON.stringify(data))
+	_saved_this_run = true
 
 
 ## 파일이 없거나 깨졌으면 새 게임 상태로 두고 false

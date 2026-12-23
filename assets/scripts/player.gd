@@ -6,12 +6,11 @@ signal stats_changed(level: int, candies: int, candy_total: int, energy: float, 
 signal jumped(energy_used: int)
 signal landed
 
-## 사용자가 넣는 원작 모델 (기획서 원작 에셋 연결). 앞쪽이 -Z가 되게 만든다.
-const IP_MODEL_PATHS: Array[String] = ["res://assets/ip/player.blend", "res://assets/ip/player.glb"]
-
 @export var tuning: PlayerTuning
 ## 기술머신(달리기)을 받았는지 (기획서 스토리)
 @export var has_run_skill: bool = false
+## 이로치 모델이 없을 때 캡슐 색
+@export var shiny_color: Color = Color(1.0, 0.8, 0.15)
 
 var level: int = 0
 var max_energy: int = 0
@@ -21,6 +20,8 @@ var charge: int = 0
 ## 마지막 점프에 쓴 에너지. 착지하면 0 (에너지 발판에서 씀)
 var last_jump_energy: int = 0
 var running: bool = false
+## 장면(대화·연출) 중이면 false. set_control로 바꾼다
+var has_control: bool = true
 
 var _charging: bool = false
 var _charge_time: float = 0.0
@@ -41,7 +42,7 @@ func _ready() -> void:
 	max_energy = tuning.start_max_energy
 	energy = max_energy
 	_regen_interval = tuning.water_regen_start_interval
-	_load_ip_model()
+	_use_ip_model("player")
 
 
 ## 누른 시간과 남은 에너지로 차지 칸 수를 구한다. 누르자마자 1칸.
@@ -60,7 +61,7 @@ func is_in_water() -> bool:
 
 func _physics_process(delta: float) -> void:
 	var in_water: bool = is_in_water()
-	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if has_control else Vector2.ZERO
 	var dir: Vector3 = Basis(Vector3.UP, _camera.yaw) * Vector3(input.x, 0.0, input.y)
 
 	running = has_run_skill and is_on_floor() and not in_water and energy > 0.0 \
@@ -131,7 +132,7 @@ func _update_energy(delta: float, in_water: bool) -> void:
 
 func _update_charge(delta: float, in_water: bool) -> void:
 	var held: bool = Input.is_action_pressed("jump")
-	var pressed: bool = held and not _jump_was_held
+	var pressed: bool = held and not _jump_was_held and has_control
 	_jump_was_held = held
 	## 코요테 타임: 땅을 떠난 지 coyote_time 이내면 아직 땅으로 친다 (기획서 이동과 에너지)
 	_air_time = 0.0 if is_on_floor() or in_water else _air_time + delta
@@ -158,13 +159,28 @@ func _update_charge(delta: float, in_water: bool) -> void:
 	charge = 0
 
 
-func _load_ip_model() -> void:
-	for path: String in IP_MODEL_PATHS:
-		if not ResourceLoader.exists(path):
-			continue
-		var scene: PackedScene = load(path) as PackedScene
-		if scene == null:
-			continue
-		$Model/Placeholder.queue_free()
-		_model.add_child(scene.instantiate())
-		return
+## 장면(대화·연출) 중에는 조작을 막는다. 모으던 차지는 버린다 (기획서 스토리)
+func set_control(on: bool) -> void:
+	has_control = on
+	_charging = false
+	charge = 0
+	_buffer_left = 0.0
+	_jump_was_held = true  ## 대화를 넘긴 jump 입력으로 바로 차지하지 않게
+
+
+## 클리어 보상 외형 (기획서 스토리)
+func set_shiny() -> void:
+	if not _use_ip_model("player_shiny") and has_node("Model/Placeholder"):
+		var mat: StandardMaterial3D = StandardMaterial3D.new()
+		mat.albedo_color = shiny_color
+		($Model/Placeholder as MeshInstance3D).material_override = mat
+
+
+func _use_ip_model(model_name: String) -> bool:
+	var ip_model: Node3D = IpAssets.instantiate(model_name)
+	if ip_model == null:
+		return false
+	for child: Node in _model.get_children():
+		child.queue_free()
+	_model.add_child(ip_model)
+	return true

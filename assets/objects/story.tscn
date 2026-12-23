@@ -1,0 +1,101 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/story.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/scenes/dialog_box.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://assets/objects/interactable.tscn" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="fish_mat"]
+albedo_color = Color(0.95, 0.4, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="fish"]
+material = SubResource("fish_mat")
+radius = 0.4
+height = 1.2
+
+[sub_resource type="StandardMaterial3D" id="white_mat"]
+albedo_color = Color(1, 1, 1, 1)
+emission_enabled = true
+emission = Color(1, 1, 1, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="CapsuleMesh" id="evolved"]
+material = SubResource("white_mat")
+radius = 1.2
+height = 5.0
+
+[sub_resource type="SphereMesh" id="glow"]
+material = SubResource("white_mat")
+radius = 0.7
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="beam_mat"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.95, 0.6, 0.35)
+
+[sub_resource type="CylinderMesh" id="beam"]
+material = SubResource("beam_mat")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 80.0
+
+[node name="Story" type="Node3D"]
+script = ExtResource("1")
+
+[node name="DialogBox" parent="." instance=ExtResource("2")]
+
+[node name="Camera" type="Camera3D" parent="."]
+
+[node name="Pack" type="Node3D" parent="."]
+
+[node name="Fish1" type="Node3D" parent="Pack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pack/Fish1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("fish")
+
+[node name="Fish2" type="Node3D" parent="Pack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 1.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pack/Fish2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("fish")
+
+[node name="Fish3" type="Node3D" parent="Pack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pack/Fish3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("fish")
+
+[node name="Fish4" type="Node3D" parent="Pack"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 3.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="Pack/Fish4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("fish")
+
+[node name="Evolved" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Evolved"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("evolved")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+mesh = SubResource("glow")
+
+[node name="ResearcherSpot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -1)
+
+[node name="StartPlace" parent="." instance=ExtResource("3")]
+visible = false
+prompt = "[E] 진화하기"
+enabled = false
+
+[node name="Beam" type="MeshInstance3D" parent="StartPlace"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+mesh = SubResource("beam")
+
+[connection signal="interacted" from="StartPlace" to="." method="play_ending"]

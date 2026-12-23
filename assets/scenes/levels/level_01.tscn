@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://assets/objects/energy_plate.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://assets/objects/mover.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://assets/models/island.blend" id="8"]
+[ext_resource type="PackedScene" path="res://assets/objects/story.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://assets/objects/researcher.tscn" id="10"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 
@@ -198,6 +200,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 52.1, -48)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.1, 45)
 
 [node name="HUD" parent="." instance=ExtResource("3")]
+
+[node name="Researcher" parent="." instance=ExtResource("10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4.2, 5)
+
+[node name="Story" parent="." node_paths=PackedStringArray("player", "researcher") instance=ExtResource("9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 45)
+player = NodePath("../Player")
+researcher = NodePath("../Researcher")
+
+[connection signal="loaded" from="." to="Story" method="start"]
+[connection signal="candy_added" from="." to="Story" method="on_candy_added"]
+[connection signal="progress_changed" from="Story" to="." method="save_progress"]
+[connection signal="interacted" from="Researcher/Interactable" to="Story" method="talk_to_researcher"]
 
 [connection signal="stats_changed" from="Player" to="HUD" method="show_stats"]
 [connection signal="activated" from="Plates/PlateBeach" to="Movers/DoorBeach" method="activate"]

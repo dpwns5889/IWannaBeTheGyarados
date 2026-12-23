@@ -24,9 +24,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: InputEventMouseMotion = event
 		yaw -= motion.relative.x * mouse_sensitivity
 		pitch -= motion.relative.y * mouse_sensitivity
-	elif event.is_action_pressed("pause"):
-		## shortcut: 일시정지 메뉴가 없어 마우스 잠금만 푼다, M4 일시정지 메뉴에서 바꾼다
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
