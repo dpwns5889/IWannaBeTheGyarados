@@ -38,7 +38,7 @@ albedo_color = Color(1, 0.95, 0.6, 0.35)
 material = SubResource("beam_mat")
 top_radius = 1.5
 bottom_radius = 1.5
-height = 80.0
+height = 200.0
 
 [node name="Story" type="Node3D"]
 script = ExtResource("1")
@@ -95,7 +95,7 @@ prompt = "[E] 진화하기"
 enabled = false
 
 [node name="Beam" type="MeshInstance3D" parent="StartPlace"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 40, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, 0)
 mesh = SubResource("beam")
 
 [connection signal="interacted" from="StartPlace" to="." method="play_ending"]

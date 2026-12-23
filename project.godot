@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="IWannaBeTheGyarados"
-config/version="0.1.05"
+config/version="0.1.07"
 run/main_scene="res://assets/scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
