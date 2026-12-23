@@ -25,6 +25,8 @@ TRUNK_HEIGHT = 7.0
 def build():
     island = L.Island()
     levels = island.levels
+    problems = island.check()
+    assert not problems, "배치가 겹침:\n" + "\n".join(problems)
     rng = random.Random(7)
 
     ## ---- Blender 쪽 도우미. 파일을 새로 열지 않고 비운다
@@ -96,7 +98,7 @@ def build():
             for n in used:
                 me.materials.append(mats[n])
             me.polygons.foreach_set("material_index", [used.index(n) for n in self.mats])
-            me.polygons.foreach_set("use_smooth", [smooth_faces] * len(self.faces))
+            me.polygons.foreach_set("use_smooth", [smooth_faces] * len(self.faces) if isinstance(smooth_faces, bool) else smooth_faces)
             ## 내보낼 때 v가 뒤집힌다(1 - v)
             layer = me.uv_layers.new(name="wall")
             layer.data.foreach_set("uv", [c for f in self.uvs for top, k in f for c in (top / STEP, 1.0 - k / STEP)])
@@ -125,16 +127,38 @@ def build():
             grid = np.vstack([grid[~far], coarse[off]])
         if i < L.PEAK:  ## 위 고원 속에 깊이 묻힐 점은 뺀다
             grid = grid[~L.inside(grid, island.outline[i + 1]) | (L.edge_dist(grid, island.outline[i + 1]) < 10.0)]
-        extra = []
+        ## 길과 비탈은 촘촘하게. 길 가장자리는 점을 줄지어 놓아 또렷하게 꺾는다
+        edges = []
+        for _, main, width, line, _, _, low in island.ramps:
+            if low == i:
+                way = np.gradient(line[:, :2], axis=0)
+                left = np.stack([-way[:, 1], way[:, 0]], 1) / np.hypot(*way.T)[:, None] * width / 2
+                edges += [L.resample(line[:, :2] + left, 1.5), L.resample(line[:, :2] - left, 1.5)]
+                for end, step in ((line[0], -1), (line[-1], 1)):
+                    edges.append(np.linspace(end[:2] - left[0 if step < 0 else -1], end[:2] + left[0 if step < 0 else -1], 6))
+        for g, (_, p, d, t, _) in zip(L.GATES, island.pads):
+            if g[1] - 1 == i:
+                edges.append(L.resample([p + d - t * L.GATE_HALF, p - d * L.GATE_DEPTH - t * L.GATE_HALF, p - d * L.GATE_DEPTH + t * L.GATE_HALF, p + d + t * L.GATE_HALF], 2.0))
+        edges += [np.array(circle(x, y, r, int(r * 3))) for _, x, y, r, g, _, _ in L.KNOLLS if g == i]
+        if edges:
+            fine = np.stack(np.meshgrid(np.arange(lo[0], hi[0], 2.25), np.arange(lo[1], hi[1], 2.25)), 2).reshape(-1, 2)
+            heap = lambda p: island.bank(p, i)[0] > L.BASE[i] + island._natural(p, i)[0] - 3.0
+            fine, grid = fine[heap(fine)], grid[~heap(grid)]
+            grid = np.vstack([grid, fine])
+            if i < L.PEAK:
+                grid = grid[~L.inside(grid, island.outline[i + 1]) | (L.edge_dist(grid, island.outline[i + 1]) < 10.0)]
+            edges = np.vstack(edges)
+            grid = grid[np.concatenate([np.hypot(*(q[:, None] - edges[None]).transpose(2, 0, 1)).min(1) > 1.25 for q in np.array_split(grid, len(grid) // 2000 + 1)])]
+        extra = list(edges)
         keep = np.ones(len(grid), bool)
         for k, (_, x, y, rad, g) in enumerate(L.LAKES + L.POOLS):
             if g != i:
                 continue
             is_lake = k < len(L.LAKES)
-            keep &= island.basin(grid, x, y, rad, is_lake) < -3.0 if rad < 16 else np.abs(island.basin(grid, x, y, rad, True) - 2.6) > 6.5
-            for inset in ([-2.6, 0, 1.5, 3, 5, 8] if is_lake else [-2.0, 0, 0.7, 1.5]):
-                for th in np.linspace(0, 2 * math.pi, max(10, int(2 * math.pi * rad / (2.0 if is_lake else 1.0))), endpoint=False):
-                    rr = (island.lake_radius(x, y, rad, th) if is_lake else rad) - inset
+            keep &= island.basin(grid, x, y, rad, True) < -3.0 if rad < 16 else np.abs(island.basin(grid, x, y, rad, True) - 2.6) > 6.5
+            for inset in ([-2.6, 0, 1.5, 3, 5, 8] if is_lake else [-2.0, 0, 0.7, 1.4, 2.1, 5]):
+                for th in np.linspace(0, 2 * math.pi, max(10, int(2 * math.pi * (rad - max(inset, 0)) / 2.0)), endpoint=False):
+                    rr = island.lake_radius(x, y, rad, th) - inset
                     if rr > 0.6:
                         extra.append((x + rr * math.cos(th), y + rr * math.sin(th)))
             if rad < 16:
@@ -170,9 +194,22 @@ def build():
         for n, x, y, rad, g in L.LAKES:
             if g == i:
                 mat[(np.hypot(center[:, 0] - x, center[:, 1] - y) < rad * 1.11) & (zc < levels[n] - 0.4)] = "seabed"
+        road = island.bank(center, i)[1]
+        mat[road == 1], mat[road == 2] = "trail", "trail_side"
+        on_bank = island.bank(flat, i)[0] > L.BASE[i] + island._natural(flat, i)[0] - 1.0
+        rough = (road > 0) | on_bank[tri].any(1)
+        corner = flat[tri]
+        side_a, side_b = np.column_stack([corner[:, 1] - corner[:, 0], z[tri[:, 1]] - z[tri[:, 0]]]), np.column_stack([corner[:, 2] - corner[:, 0], z[tri[:, 2]] - z[tri[:, 0]]])
+        up = np.cross(side_a, side_b)
+        slope = np.degrees(np.arccos(np.clip(up[:, 2] / np.maximum(np.linalg.norm(up, axis=1), 1e-9), -1, 1)))
+        steep = (slope > 45) & ~rough & (np.abs(up[:, 2]) > 0.2)
+        if i < L.PEAK:  ## 위 고원 아래(숏컷 바닥 밑)는 보이지 않는다
+            steep &= ~L.inside(center, island.plain[i + 1])
+        if steep.any():
+            too_steep.append("%s: 비탈이 아닌데 45도를 넘는 땅 %d곳 %s" % (L.NAMES[i], steep.sum(), center[steep][:6].round().tolist()))
         me = Mesh()
         me.add(np.column_stack([flat, z]), tri, list(mat))
-        me.build(L.NAMES[i], smooth_faces=True)
+        me.build(L.NAMES[i], smooth_faces=[bool(v) for v in road == 0])  ## 길만 각지게 두어 가장자리가 또렷하다
         if i == L.BEACH:
             return
         top = island.height(outline, i)
@@ -182,7 +219,7 @@ def build():
 
         def before(p):  ## 벽 바로 앞(바깥 0.4m)에서 발을 딛는 높이
             q = p + out * 0.4
-            return np.maximum(np.maximum(island.height(q, i - 1), island.built(q)), shortcut_floor(q))
+            return np.maximum(island.height(q, i - 1), shortcut_floor(q))
         front_a, front_b = before(outline + (nxt - outline) * 0.02), before(outline + (nxt - outline) * 0.98)
         wall = Mesh()
         for k in range(len(outline)):
@@ -199,57 +236,28 @@ def build():
             z[on] = level + (L.BASE[g[1]] - level) * a[on] / g[6]
         return z
 
+    too_steep = []
     for i in range(7):
         surface(i)
+    assert not too_steep, "\n".join(too_steep)
 
-    ## ---- 경사로와 언덕
+    ## ---- 메인 경사로의 낭떠러지 쪽 가장자리에 낮은 돌
     edge_stones = Mesh()
-    for name, main, width, line, _, _, _ in island.ramps:
-        me = Mesh()
+    for name, main, width, line, _, _, low in island.ramps:
         way = np.gradient(line[:, :2], axis=0)
-        way /= np.hypot(way[:, 0], way[:, 1])[:, None]
-        left = np.stack([-way[:, 1], way[:, 0]], 1) * width / 2
-        sides = [np.column_stack([line[:, :2] + s * left, line[:, 2]]) for s in (1, -1)]
-        grounds = [island.ground(p[:, :2] + s * left * 0.05) for p, s in zip(sides, (1, -1))]
-        for _, p, d, t, level in island.pads:  ## 턱 앞 공터 위에서는 공터가 땅이다
-            for q, g in zip(sides, grounds):
-                rel = q[:, :2] - p
-                g[(np.abs(rel @ t) < L.GATE_HALF) & (rel @ d < 0) & (rel @ d > -L.GATE_DEPTH)] = level
-        n = len(line)
-        ## 유턴이 좁으면 안쪽만 가팔라지거나 면이 접힌다
-        turn = np.abs(np.diff(np.unwrap(np.arctan2(way[:, 1], way[:, 0]))))
-        radius = (np.hypot(*np.diff(line[:, :2], axis=0).T) / np.maximum(turn, 1e-9)).min()
-        assert radius > width / 2 + (3.0 if main else 1.0), "경사로가 너무 급하게 꺾임: %s 반지름 %.1f" % (name, radius)
-        me.add(np.vstack(sides), [(n + k, n + k + 1, k + 1, k) for k in range(n - 1)], "trail" if main else "trail_side")
-        for k in range(n - 1):
-            for q, g, (u, v) in ((sides[1], grounds[1], (k, k + 1)), (sides[0], grounds[0], (k + 1, k))):
-                low = max(q[u][2] - g[u], q[v][2] - g[v]) < 0.3  ## 땅과 거의 같은 높이면 옆면도 흙색으로 (검은 실선이 보이지 않게)
-                me.wall(q[u], q[v], g[u], g[v], ("trail" if main else "trail_side") if low else "rock")
-        me.wall(sides[1][-1], sides[0][-1], line[-1, 2], line[-1, 2], "trail" if main else "trail_side")
-        me.build("Ramp" + name)
-        if main:  ## 떨어지는 가장자리에만 낮은 돌
-            for p, s, g in zip(sides, (1, -1), grounds):
-                for k in range(4, n - 4, 5):
-                    if p[k][2] - g[k] > 2.5 and rng.random() < 0.7:
-                        r = rng.uniform(0.3, 0.5)
-                        q = p[k][:2] - s * left[k] / (width / 2) * 0.7
-                        edge_stones.prism(circle(*q, r, 6, 0.15), p[k][2] + r * 0.9, p[k][2], "rock", bottom=0.4, r_top=circle(*q, r * 0.6, 6, 0.1))
+        left = np.stack([-way[:, 1], way[:, 0]], 1) / np.hypot(*way.T)[:, None]
+        for s in (1, -1):
+            drop = line[:, 2] - island.ground(line[:, :2] + s * left * (width / 2 + 2.0))
+            for k in range(4, len(line) - 4, 5):
+                if main and drop[k] > 2.0 and rng.random() < 0.7:
+                    r = rng.uniform(0.3, 0.5)
+                    q = line[k, :2] + s * left[k] * (width / 2 - 0.7)
+                    edge_stones.prism(circle(*q, r, 6, 0.15), line[k, 2] + r * 0.9, line[k, 2], "rock", bottom=0.4, r_top=circle(*q, r * 0.6, 6, 0.1))
     edge_stones.uvs = [((0.0, 0.0),) * len(f) for f in edge_stones.faces]
     edge_stones.build("EdgeStones", col=False)
-    for name, x, y, r, g, h, _ in L.KNOLLS:
-        me = Mesh()
-        ring = circle(x, y, r, 28)
-        me.prism(ring, levels[name], island.ground(np.array(ring) + (np.array(ring) - (x, y)) * 0.03), top="sand" if g == L.BEACH else "grass")
-        me.build("Knoll" + name)
 
-    ## ---- 턱 앞 공터와 숏컷
+    ## ---- 숏컷
     for g, (name, p, d, t, level) in zip(L.GATES, island.pads):
-        me = Mesh()
-        ring = L.resample([p - t * L.GATE_HALF, p + t * L.GATE_HALF, p + t * L.GATE_HALF - d * L.GATE_DEPTH, p - t * L.GATE_HALF - d * L.GATE_DEPTH], 3.0, True)
-        if np.cross(np.append(ring[1] - ring[0], 0), np.append(ring[-1] - ring[0], 0))[2] < 0:
-            ring = ring[::-1]
-        me.prism([tuple(q) for q in ring], level, island.ground(ring + (ring - ring.mean(0)) * 0.02 - d * 0.3), top="trail")
-        me.build("Pad" + name)
         at = lambda a, b, z: (*(p + d * a + t * (g[5] + b)), z)
         s, top = L.SHORTCUT_HALF, L.BASE[g[1]]
         me = Mesh()
@@ -335,7 +343,7 @@ def build():
     me.build("Spires")
 
     ## ---- 장식: 벽·길·물체에서 떨어진 곳에만 둔다 (지름길이 되지 않게)
-    trails = [(L.curve(p, 4.0), L.MAIN_HALF if main else L.SIDE_HALF) for main, p in L.TRAILS] + [(r[3][:, :2], r[2] / 2) for r in island.ramps]
+    trails = [(p, L.MAIN_HALF if main else L.SIDE_HALF) for main, p in island.trails] + [(r[3][:, :2], r[2] / 2) for r in island.ramps]
 
     def scatter(i, count, gap):
         p = np.array([(rng.uniform(-460, 460), rng.uniform(-460, 460)) for _ in range(count * 40)])
@@ -343,6 +351,7 @@ def build():
         p = p[(L.edge_dist(p, island.plain[i]) >= 6.0) & (L.edge_dist(p, island.plain[i + 1]) >= 12.0)]
         for line, half in trails:
             p = p[L.line_dist(p, line)[0] >= half + 4.0]
+        p = p[island.bank(p, i)[0] < L.BASE[i] - 1.0]
         for _, q, d, t, _ in island.pads:
             p = p[np.hypot(*(p - q).T) >= 30.0]
         for x, y, r, _ in L.SPIRES:

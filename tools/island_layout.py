@@ -21,23 +21,24 @@ HILL = [2.0, 3.5, 3.0, 2.5, 2.0, 1.5, 0.0]
 
 ## 고원 윤곽: 중심, {각도: 반지름}. 각도는 동쪽 0도에서 반시계. 해안의 움푹한 곳이 만이다
 OUTLINES = [
-    ((0, 0), {0: 405, 15: 385, 28: 435, 45: 415, 58: 372, 75: 385, 90: 420, 105: 430, 120: 365, 135: 430, 150: 415, 164: 355, 180: 400,
-              195: 415, 210: 450, 225: 435, 240: 415, 250: 385, 258: 330, 264: 262, 270: 240, 277: 252, 284: 330, 292: 410, 302: 470,
-              315: 410, 330: 335, 345: 385}),
-    ((0, 20), {0: 335, 15: 310, 30: 350, 45: 330, 58: 302, 75: 318, 90: 330, 105: 345, 120: 280, 135: 340, 150: 330, 165: 306, 180: 334,
-               195: 342, 210: 350, 225: 315, 240: 300, 253: 255, 262: 200, 270: 190, 280: 200, 290: 270, 302: 320, 315: 318, 330: 285, 345: 312}),
-    ((0, 50), {0: 225, 15: 215, 30: 235, 45: 228, 60: 222, 75: 215, 90: 220, 105: 225, 120: 200, 135: 205, 150: 190, 165: 185, 180: 190,
-               195: 200, 210: 225, 225: 265, 240: 275, 255: 225, 270: 185, 285: 215, 300: 255, 315: 245, 330: 226, 345: 232}),
-    ((5, 80), {0: 195, 15: 190, 30: 200, 45: 188, 60: 176, 75: 165, 90: 160, 105: 165, 120: 160, 135: 168, 150: 155, 165: 140, 180: 142,
-               195: 160, 210: 185, 225: 200, 240: 212, 255: 200, 270: 190, 285: 198, 300: 210, 315: 200, 330: 196, 345: 204}),
-    ((10, 90), {0: 140, 30: 145, 60: 128, 90: 120, 120: 115, 150: 100, 180: 88, 210: 100, 240: 125, 255: 135, 270: 135, 285: 138, 300: 146, 315: 152, 330: 156, 345: 150}),
-    ((20, 60), {0: 101, 30: 92, 60: 80, 90: 72, 120: 75, 150: 80, 180: 76, 210: 88, 240: 96, 270: 84, 300: 90, 330: 100}),
-    ((62, 50), {0: 24, 60: 26, 120: 23, 180: 25, 240: 26, 300: 23}),
+    ((0, 0), {0: 415, 15: 405, 28: 440, 45: 425, 58: 395, 75: 420, 90: 445, 105: 440, 120: 370, 135: 445, 150: 430, 164: 380, 180: 432,
+              195: 438, 210: 450, 225: 440, 240: 415, 250: 395, 258: 345, 264: 290, 270: 272, 277: 284, 284: 355, 292: 428, 302: 470,
+              315: 425, 330: 378, 345: 410}),
+    ((0, 20), {0: 345, 15: 330, 30: 352, 45: 332, 58: 322, 75: 332, 90: 345, 105: 345, 120: 285, 135: 355, 150: 350, 165: 322, 180: 348,
+               195: 352, 210: 350, 225: 315, 240: 305, 253: 280, 262: 236, 270: 222, 280: 240, 290: 298, 302: 331, 308: 332, 315: 318, 330: 298, 345: 328}),
+    ((0, 50), {0: 235, 15: 238, 30: 250, 45: 247, 60: 240, 75: 226, 90: 220, 105: 225, 120: 200, 135: 205, 150: 190, 165: 166, 180: 166,
+               195: 195, 210: 225, 225: 265, 240: 275, 248: 254, 255: 222, 262: 197, 270: 198, 285: 222, 300: 255, 315: 245, 330: 228, 345: 232}),
+    ((5, 80), {0: 206, 15: 208, 30: 212, 45: 204, 60: 184, 75: 172, 90: 165, 105: 165, 120: 160, 135: 168, 150: 155, 165: 140, 180: 142,
+               195: 152, 210: 170, 225: 195, 240: 212, 255: 200, 270: 197, 285: 204, 300: 212, 315: 202, 330: 197, 345: 204}),
+    ((10, 90), {0: 146, 30: 146, 45: 142, 60: 130, 90: 120, 120: 115, 150: 94, 180: 80, 210: 88, 225: 102, 240: 110, 255: 120, 270: 137, 285: 144,
+                300: 154, 315: 154, 330: 156, 345: 150}),
+    ((20, 60), {0: 103, 30: 92, 60: 80, 90: 72, 120: 75, 150: 80, 180: 76, 210: 86, 240: 92, 270: 92, 300: 92, 330: 100}),
+    ((54, 48), {0: 24, 60: 26, 120: 23, 180: 25, 240: 26, 300: 23}),
 ]
 WIGGLE = [16.0, 13.0, 9.0, 7.0, 6.0, 4.0, 1.0]
 
 ## 곧은 벽(턱·폭포 자리): 고원, 가운데 점, 안쪽 방향, 반폭
-SMALL_FALL = (-30.0, -170.0)
+SMALL_FALL = (-30.0, -202.0)
 BIG_FALL = (-85.0, -100.0)
 ## 구역 턱: 고원, 벽 가운데, 안쪽 방향, 필요 에너지, 숏컷 비탈길의 벽 위 자리(가운데에서 옆으로), 숏컷 길이
 GATES = [
@@ -65,95 +66,115 @@ def _spiral(cx, cy, r0, r1, a0, turns, n=40):
              cy + (r0 + (r1 - r0) * i / n) * math.sin(math.radians(a0 + 360 * turns * i / n))) for i in range(n + 1)]
 
 
+def _hug(layer, *stops):
+    """layer 고원의 벽을 따라가는 점들. stops = (각도, 벽에서 바깥으로 떨어진 거리)"""
+    (cx, cy), ring = OUTLINES[layer][0], _outline(layer)
+    angles, offs = zip(*stops)
+    n = int(abs(angles[-1] - angles[0]) / 4) + 1
+    out = []
+    for t in np.linspace(0, len(stops) - 1, max(n, 2 * len(stops) - 1)):
+        a, off = np.interp(t, range(len(stops)), angles), np.interp(t, range(len(stops)), offs)
+        x, y = ring[int(round(a * 2)) % len(ring)]
+        d = math.hypot(x - cx, y - cy)
+        out.append((cx + (x - cx) * (d + off) / d, cy + (y - cy) * (d + off) / d))
+    return out
+
+
 def _turn(cx, cy, r, a0, a1):
     """유턴 반원 (각도 a0 → a1)"""
     return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / 4)), cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / 4))) for k in range(5)]
 
 
-RAMPS = [
-    ("Beach", True, 10, BEACH, "1", [(195, -338), (238, -328), (264, -300), (258, -272), (225, -262), (192, -263), (176, -263)]),
-    ("Ravine", True, 9, FOREST, FOREST_TOP, [(152, -212), (110, -204), (76, -188), (60, -165), (58, -138)]),
-    ("Lake", True, 10, FOREST, FOREST_TOP, [(-268, -58), (-262, -110), (-232, -152), (-195, -162), (-160, -160)]),
-    ("ForestTop", True, 10, FOREST_TOP, "2", [(-150, -122), (-166, -80), (-172, -30), (-166, 5), (-150, 18)]),
-    ("ZigSouth", True, 9, CLIFF, CLIFF_TOP, [(-48, -90), (0, -90), *_turn(48, -81, 9, -90, 90), (0, -72), *_turn(-30, -63, 9, -90, -270), (10, -55),
-                                             (36, -54), (46, -40), (46, -28)]),
-    ("ZigNorth", True, 9, CLIFF_TOP, "3", [(66, 190), (20, 189), *_turn(-16, 178, 10, 90, 270), (20, 168), *_turn(50, 158, 10, 90, -90), (32, 146), (14, 134), (4, 132)]),
-    ("Spiral", True, 8, SUMMIT, PEAK, _spiral(62, 50, 52, 33, 180, 1.5) + [(93, 58), (87, 65), (78, 66), (70, 64)]),
-]
+def _ramps():
+    return [
+        ("Beach", True, 10, BEACH, "1", _hug(FOREST, (334, 14), (328, 9), (318, 8), (311, 12)) + [(206, -258), (192, -263), (174, -263)]),
+        ("Ravine", True, 9, FOREST, FOREST_TOP, _hug(FOREST_TOP, (317, 14), (311, 8), (298, 8), (287, 7), (281, -2), (276, -14))),
+        ("Lake", True, 10, FOREST, FOREST_TOP, _hug(FOREST_TOP, (203, 26), (208, 13), (215, 8), (224, 8), (236, 8), (241, -3), (245, -16))),
+        ("ForestTop", True, 10, FOREST_TOP, "2", [(-135, -130)] + _hug(CLIFF, (235, 20), (226, 12), (213, 8)) + [(-147, -4), (-145, 6), (-145, 15)]),
+        ("ZigSouth", True, 9, CLIFF, CLIFF_TOP, [(-34, -80), (-10, -92), (18, -88), (44, -95), *_turn(66, -84, 10, -90, 90), (44, -72), (20, -78),
+                                                 *_turn(-8, -65, 10, -90, -270), (14, -59), (36, -62), (58, -54), (68, -38), (72, -28)]),
+        ("ZigNorth", True, 9, CLIFF_TOP, "3", [(66, 188), (42, 194), (14, 187), *_turn(-14, 180, 10, 90, 270), (8, 174), (30, 168), *_turn(52, 162, 10, 90, -90),
+                                               (36, 147), (20, 137), (6, 133)]),
+        ("Spiral", True, 8, SUMMIT, PEAK, _spiral(54, 48, 57, 31, 180, 1.0) + [(27, 34), (36, 27), (47, 30)]),
+    ]
+
+
 ## 오를 수 있는 언덕: 이름, x, y, 반지름, 고원, 높이, 샛길이 시작하는 각도
 KNOLLS = [
-    ("Cape", 222, -372, 12, BEACH, 9.0, 150), ("West", -262, 178, 13, FOREST, 12.0, 200), ("East", 284, -28, 12, FOREST, 11.0, 170),
+    ("Cape", 222, -372, 12, BEACH, 9.0, 150), ("West", -262, 178, 13, FOREST, 12.0, 330), ("East", 284, -28, 12, FOREST, 11.0, 170),
     ("SouthWest", -272, -290, 13, BEACH, 10.0, 60),
 ]
 KNOLL_PATH = 5.0
+## 길 옆 비탈의 기울기(tan). 45도를 넘어 걸어서는 못 오른다: 63도
+BANK, KNOLL_BANK = 2.0, 2.0
 
 ## 길 바닥에 칠하는 흙길: 메인 길인지, 점들. 메인 폭 10m, 샛길 5m
 MAIN_HALF, SIDE_HALF = 5.0, 2.5
+## 점 대신 ("경사로 이름", 0 또는 -1)을 쓰면 그 경사로의 시작·끝에 이어진다
 TRAILS = [
-    (True, [(5, -214), (38, -224), (70, -262), (92, -312), (130, -346), (165, -346), (197, -338)]),  ## 만을 따라
-    (True, [(165, -250), (165, -228), (154, -213)]),  ## 숲 입구 → 갈림길
-    (True, [(165, -228), (196, -196), (206, -130), (218, -90), (245, -40), (250, 30), (258, 100), (240, 145), (190, 205), (130, 245), (60, 292), (0, 296),
-            (-60, 300), (-115, 268), (-180, 222), (-215, 165), (-230, 100), (-280, 80), (-297, 30), (-284, -20), (-268, -56)]),  ## 호수 돌아가는 길
-    (True, [(58, -140), (40, -124), (0, -122), (-40, -128), (-70, -146), (-110, -156), (-140, -145), (-150, -124)]),
-    (True, [(-162, -160), (-140, -156), (-128, -152)]),
-    (True, [(-134, 17), (-112, 5), (-108, -35), (-78, -58), (-62, -80), (-50, -90)]),
-    (False, [(-112, 5), (-103, 35), (-104, 70), (-100, 130), (-84, 160), (-40, 215), (20, 224), (80, 216), (135, 195), (170, 130), (172, 60), (150, -10), (118, -52),
-             (84, -86), (50, -102), (0, -102), (-48, -96), (-56, -90)]),  ## 절벽 갈림길: 크게 돌아 다시 만난다
-    (True, [(46, -30), (75, -26), (104, -10), (130, 32), (138, 90), (124, 130), (96, 172), (68, 190)]),
-    (True, [(0, 122), (5, 100), (6, 84), (-2, 68), (-6, 54), (12, 50)]),
+    (True, [(10, -258), (40, -264), (72, -282), (100, -312), (134, -338), (176, -338), (226, -318), (268, -282), (292, -230), (298, -176), (292, -132), ("Beach", 0)]),  ## 만과 곶을 돌아
+    (True, [(165, -250), (165, -228), (188, -200), (204, -168), (207, -138), ("Ravine", 0)]),  ## 숲 입구 → 갈림길
+    (True, [(207, -140), (222, -90), (246, -40), (245, 30), (252, 100), (254, 150), (212, 214), (146, 262), (70, 290), (0, 288),
+            (-60, 300), (-115, 268), (-180, 222), (-212, 165), (-236, 110), (-288, 88), (-323, 30), (-296, -30), (-256, -50), ("Lake", 0)]),  ## 호수 돌아가는 길
+    (True, [("Ravine", -1), (0, -131), (-36, -135), (-52, -143), (-92, -171), (-122, -153), ("ForestTop", 0)]),
+    (True, [("Lake", -1), (-122, -154)]),
+    (True, [(-134, 17), (-112, 6), (-92, -24), (-60, -30), (-42, -52), ("ZigSouth", 0)]),
+    (False, [(-112, 6), (-104, 35), (-104, 70), (-100, 130), (-84, 160), (-40, 215), (20, 224), (80, 212), (116, 194), (141, 165), (160, 130), (164, 95), (164, 60),
+             (150, 0), (134, -52), (98, -94), (50, -107), (10, -107), (-24, -98), ("ZigSouth", 0)]),  ## 절벽 갈림길: 크게 돌아 다시 만난다
+    (True, [("ZigSouth", -1), (84, -30), (106, -8), (132, 32), (138, 90), (128, 132), (112, 162), (92, 184), ("ZigNorth", 0)]),
+    (True, [(0, 122), (5, 100), (4, 80), (-8, 66), ("Spiral", 0)]),
     ## 막다른 샛길
-    (False, [(150, -348), (185, -362), (205, -366)]), (False, [(5, -214), (-34, -222), (-68, -262), (-92, -312), (-150, -345), (-215, -325), (-250, -306)]),
-    (False, [(-10, -205), (-26, -196)]), (False, [(75, -138), (105, -140), (128, -140)]),
-    (False, [(-215, 165), (-236, 172)]), (False, [(245, -40), (268, -32)]), (False, [(232, 156), (246, 165)]), (False, [(-6, 52), (-16, 10)]),
-    (False, [(124, 130), (102, 138)]), (False, [(-2, 68), (-34, 70)]), (False, [(-60, 370), (0, 384), (75, 380)]), (False, [(46, -30), (0, -36), (-40, -22)]),
+    (False, [(134, -338), (165, -366), ("KnollCape", 0)]), (False, [(10, -258), (-24, -262), (-62, -290), (-96, -325), (-150, -341), (-215, -335), ("KnollSouthWest", 0)]),
+    (False, [("Ravine", -1), (60, -128), (100, -124), (128, -131)]),
+    (False, [(-212, 165), ("KnollWest", 0)]), (False, [(246, -40), ("KnollEast", 0)]), (False, [(254, 150), (255, 168)]), (False, [(-8, 62), (-11, 10)]),
+    (False, [(128, 132), (106, 134)]), (False, [(-8, 66), (-34, 70)]), (False, [(-60, 384), (0, 396), (75, 394)]), (False, [("ZigSouth", -1), (40, -39), (8, -41)]),
 ]
 
-START = (5, -214)
+START = (5, -278.2)  ## 만 안쪽 바닷가의 얕은 물
 RESEARCHER = (180, -222)
 ## 못 오르는 바위 봉우리: x, y, 반지름, 높이 (바다의 바위섬 포함)
 SPIRES = [
-    (112, -224, 8, 34), (128, -190, 7, 40), (-20, 322, 10, 48), (150, 285, 11, 56), (-150, 290, 9, 38), (300, 120, 9, 42),
-    (292, -88, 6, 34), (-295, -120, 9, 46), (-185, 165, 7, 36), (-210, -215, 9, 40), (-160, 60, 7, 40), (190, -20, 8, 44), (170, 160, 8, 38),
-    (-20, 252, 6, 34), (95, -130, 7, 36), (128, -70, 7, 38), (160, 176, 6, 42), (-75, 205, 6, 36), (-62, -10, 5, 32), (66, 226, 6, 36),
-    (-335, -250, 9, 34), (330, 170, 11, 40), (-345, 210, 10, 44), (310, -215, 9, 36), (-105, 385, 8, 32),
-    (-60, -345, 8, 26), (52, -330, 7, 22), (300, -405, 12, 34), (-420, -330, 12, 38), (455, 60, 13, 40), (-440, 90, 12, 32), (250, 380, 12, 30), (-300, 400, 13, 36),
+    (128, -196, 7, 40), (-58, 336, 10, 48), (150, 312, 11, 56), (-150, 290, 9, 38), (304, 118, 9, 42),
+    (292, -92, 6, 34), (-295, -120, 9, 46), (-185, 165, 7, 36), (-210, -215, 9, 40), (-160, 60, 7, 40), (194, -22, 8, 44),
+    (-18, 258, 5, 34), (128, -90, 6, 38), (-75, 205, 6, 36), (-40, -14, 5, 32), (66, 232, 6, 36),
+    (-335, -250, 9, 34), (345, 175, 11, 40), (-352, 225, 10, 44), (345, -222, 9, 36), (-105, 385, 8, 32),
+    (-60, -345, 8, 26), (52, -335, 7, 22), (300, -405, 12, 34), (-420, -330, 12, 38), (465, 60, 13, 40), (-450, 90, 12, 32), (250, 400, 12, 30), (-310, 400, 13, 36),
 ]
 
 ## 사탕 받침: 이름, x, y, 고원, 받침 높이, 모양. 언덕 위면 고원 대신 언덕 이름
 PILLARS = [
     ("Candy03", 222, -372, "Cape", 2.7, "rock"), ("Candy05", 284, -28, "East", 4.2, "stump"), ("Candy06", -262, 178, "West", 5.7, "stump"),
-    ("Candy07", 250, 192, FOREST, 12.9, "stump"), ("Candy08", 140, -140, FOREST_TOP, 7.2, "stump"), ("Candy09", 100, -70, CLIFF, 7.2, "rock"),
-    ("Candy10", 122, 200, CLIFF, 8.7, "rock"), ("Candy12", 94, 140, CLIFF_TOP, 10.2, "rock"), ("Candy13", -40, 70, SUMMIT, 11.7, "rock"),
-    ("Candy14", -16, 0, SUMMIT, 13.2, "rock"), ("Candy15", 56, 60, PEAK, 23.7, "rock"),
+    ("Candy07", 250, 192, FOREST, 12.9, "stump"), ("Candy08", 140, -140, FOREST_TOP, 7.2, "stump"), ("Candy09", 104, -66, CLIFF, 7.2, "rock"),
+    ("Candy10", 146, 198, CLIFF, 8.7, "rock"), ("Candy12", 98, 134, CLIFF_TOP, 10.2, "rock"), ("Candy13", -40, 70, SUMMIT, 11.7, "rock"),
+    ("Candy14", -22, -2, SUMMIT, 13.2, "rock"), ("Candy15", 58, 58, PEAK, 23.7, "rock"),
 ]
 PILLAR_HALF = 1.5
-HUTS = [("HutBeach", 30, 386, BEACH), ("HutCliff", -88, 186, CLIFF)]
-GROUND_CANDIES = {"Candy01": (62, -232, BEACH), "Candy02": (SMALL_FALL[0], SMALL_FALL[1] + 3, BEACH), "Candy04": HUTS[0][1:], "Candy11": HUTS[1][1:]}
+HUTS = [("HutBeach", 30, 400, BEACH), ("HutCliff", -88, 186, CLIFF)]
+GROUND_CANDIES = {"Candy01": (46, -242, BEACH), "Candy02": (SMALL_FALL[0], SMALL_FALL[1] + 3, BEACH), "Candy04": HUTS[0][1:], "Candy11": HUTS[1][1:]}
+## 호수: 이름, x, y, 반지름, 고원. 웅덩이는 얕아서 걸어 들어간다. 길에서 각각 5m, 3m 이상 떨어져야 한다 (check)
 LAKES = [
-    ("LakeSmallFall", -30, -182, 11, BEACH), ("LakeBeach", -362, 40, 13, BEACH), ("LakeBig", -244, 30, 36, FOREST), ("LakeEast", 296, 60, 18, FOREST),
-    ("LakeNorth", 40, 324, 12, FOREST), ("LakeStream", -30, -157, 6, FOREST), ("LakeFall", -85, -118, 16, FOREST_TOP), ("LakeCliff", -85, -82, 8, CLIFF),
-    ("LakeCliffEast", 176, 92, 9, CLIFF), ("LakeSummit", -36, 32, 8, SUMMIT),
+    ("LakeSmallFall", -30, -222, 17, BEACH), ("LakeBeach", -374, 45, 20, BEACH), ("LakeBig", -246, 30, 49.5, FOREST), ("LakeEast", 295, 52, 28, FOREST),
+    ("LakeNorth", 24, 326, 18, FOREST), ("LakeStream", -30, -174, 19.5, FOREST), ("LakeFall", -82, -126, 22, FOREST_TOP), ("LakeCliff", -85, -70, 25, CLIFF),
+    ("LakeCliffEast", 190, 95, 14, CLIFF), ("LakeSummit", -34, 34, 12, SUMMIT),
 ]
 LAKE_WATER = -0.3
 POOLS = [
-    ("PoolStart", *START, 5, BEACH), ("PoolCape", 196, -376, 3.5, BEACH), ("PoolPlateBeach", 58, 370, 3.5, BEACH), ("PoolSouthWest", -238, -300, 3.5, BEACH),
-    ("PoolShortcut1", 140, -232, 3.5, FOREST), ("PoolCandy05", 262, -8, 3.5, FOREST), ("PoolCandy06", -240, 192, 3.5, FOREST), ("PoolPlateForest", 266, 152, 3.5, FOREST),
-    ("PoolCandy08", 118, -150, 3.5, FOREST_TOP), ("PoolForestTop", -140, -118, 3.5, FOREST_TOP), ("PoolShortcut2", -112, 66, 3.5, CLIFF),
-    ("PoolCandy09", 112, -86, 3.5, CLIFF), ("PoolCandy10", 100, 214, 3.5, CLIFF), ("PoolPlateCliff", -106, 128, 3.5, CLIFF),
-    ("PoolCandy12", 124, 158, 3.5, CLIFF_TOP), ("PoolZigNorth", 84, 160, 3.5, CLIFF_TOP), ("PoolShortcut3", -30, 98, 3.5, SUMMIT), ("PoolCandy13", -24, 58, 3.5, SUMMIT),
-    ("PoolCandy14", 4, 4, 3.5, SUMMIT), ("PoolPeak", 66, 36, 3.5, PEAK),
+    ("PoolCape", 252, -340, 9, BEACH), ("PoolPlateBeach", 48, 378, 8, BEACH), ("PoolShortcut1", 122, -214, 8, FOREST), ("PoolCandy05", 272, 7, 8, FOREST),
+    ("PoolCandy06", -228, 205, 8, FOREST), ("PoolPlateForest", 277, 160, 9, FOREST), ("PoolCandy08", 108, -144, 9, FOREST_TOP), ("PoolShortcut2", -87, 72, 8, CLIFF),
+    ("PoolPlateCliff", -86, 118, 8, CLIFF), ("PoolCandy09", 114, -43, 8, CLIFF), ("PoolCandy10", 167, 172, 9, CLIFF), ("PoolCandy12", 88, 158, 8, CLIFF_TOP),
+    ("PoolShortcut3", -28, 96, 8, SUMMIT), ("PoolCandy14", 4, -14, 8, SUMMIT), ("PoolPeak", 67, 39, 6, PEAK),
 ]
 POOL_DEPTH, POOL_WATER = 0.45, -0.1
 ## 폭포로 이어지는 물길: 고원, 벽 끝 점, 호수 점, 반폭
-CHANNELS = [(FOREST, SMALL_FALL, (-30, -157), 2.5), (CLIFF, BIG_FALL, (-85, -82), 5.0)]
+CHANNELS = [(FOREST, SMALL_FALL, (-30, -174), 3.5), (CLIFF, BIG_FALL, (-85, -70), 7.0)]
 CHANNEL_DEPTH = 0.5
 PLATES = [
-    ("PlateBeach", 70, 384, BEACH, 3), ("PlateForest", 250, 168, FOREST, 4), ("PlateCliff", -98, 142, CLIFF, 6), ("PlateSummit", 50, 42, PEAK, 10),
+    ("PlateBeach", 70, 398, BEACH, 3), ("PlateForest", 254, 171, FOREST, 4), ("PlateCliff", -98, 142, CLIFF, 6), ("PlateSummit", 54, 40, PEAK, 10),
     ("PlateShortcut1", 148, -224, FOREST, 3), ("PlateShortcut2", -102, 54, CLIFF, 6), ("PlateShortcut3", 22, 110, SUMMIT, 10),
 ]
 ## 동굴: 이름, x, y, 고원, 입구가 향하는 쪽
 CAVES = [
-    ("BeachA", -112, -318, BEACH, (1, 0)), ("BeachB", -72, 386, BEACH, (1, 0)), ("ForestA", 224, -172, FOREST, (-1, 0)), ("ForestB", -196, 118, FOREST, (-1, 0)),
+    ("BeachA", -104, -300, BEACH, (1, 0)), ("BeachB", -72, 396, BEACH, (1, 0)), ("ForestA", 120, -238, FOREST, (1, 0)), ("ForestB", -196, 118, FOREST, (-1, 0)),
     ("CliffA", -112, 92, CLIFF, (0, -1)), ("CliffB", 176, 40, CLIFF, (0, 1)),
 ]
 TREE_COUNT, BOULDER_COUNT = 300, 130
@@ -297,6 +318,21 @@ def _flatten(poly, p, d, half, cut=None):
     return np.vstack([face, [p + way * half * t], poly[count:]])
 
 
+def knoll_reach(r, h):
+    """언덕 밑동의 반지름 (감아 오르는 길 포함)"""
+    return r + h / KNOLL_BANK + KNOLL_PATH + 0.5
+
+
+def wavy(line, main):
+    """곧은 길이 없게 옆으로 굽이치게 한다. 양 끝은 그대로"""
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
+    way = np.gradient(line, axis=0)
+    way /= np.hypot(*way.T)[:, None]
+    size, length = (5.0, 72.0) if main else (2.5, 50.0)
+    swing = size * np.sin(2 * math.pi * s / length) * smooth(np.minimum(s, s[-1] - s) / 25.0)
+    return line + np.stack([-way[:, 1], way[:, 0]], 1) * swing[:, None]
+
+
 def side_of(d):
     return np.array([d[1], -d[0]], float)
 
@@ -305,7 +341,7 @@ class Island:
     def __init__(self):
         self.plain = [_outline(i) for i in range(7)]  ## 파내기 전 윤곽. 높이는 이 윤곽까지의 거리로 정한다
         self.outline = [None] * 7
-        faces = {FOREST: [(SMALL_FALL, (0, 1), 9.0, [(0.0, ALCOVE_HALF, ALCOVE_DEPTH)])], CLIFF: [(BIG_FALL, (0, 1), 9.0, None)]}
+        faces = {FOREST: [(SMALL_FALL, (0, 1), 20.0, [(0.0, ALCOVE_HALF, ALCOVE_DEPTH)])], CLIFF: [(BIG_FALL, (0, 1), 27.0, None)]}
         for name, layer, p, d, _, side, length in GATES:
             faces.setdefault(layer, []).append((p, d, GATE_HALF + 3, [(side, SHORTCUT_HALF, length)]))
         for i in range(7):
@@ -315,11 +351,15 @@ class Island:
                 cut = _flatten(cut, p, d, half, notches)
             self.outline[i] = resample(cut, 3.0, True)
             self.plain[i] = resample(self.plain[i], 3.0, True)
+        self.ramps = []
         self.pads = []  ## 턱 앞 공터: 이름, 가운데, 안쪽 방향, 옆 방향, 높이
         for g in GATES:
             self.pads.append((g[0], np.array(g[2]), np.array(g[3], float), side_of(g[3]), gate_level(g)))
         self._make_flats()
         self._make_ramps()
+        lines = {r[0]: r[3] for r in self.ramps}
+        self.trails = [(main, wavy(curve([tuple(lines[p[0]][p[1], :2]) if isinstance(p[0], str) else p for p in pts]), main)) for main, pts in TRAILS]
+        self.levels["Start"] = float(self.height(np.array([START], float), BEACH)[0])
 
     ## ---- 땅 높이
     def _natural(self, pts, i):
@@ -338,11 +378,11 @@ class Island:
     def _make_flats(self):
         f = [(n, x, y, g, 12.0) for n, x, y, g, _, _ in PILLARS if not isinstance(g, str)]
         f += [(n, x, y, g, 7.0) for n, x, y, g in HUTS] + [(n, x, y, g, 9.0) for n, x, y, g, _ in CAVES]
-        f += [(n, x, y, g, 4.0) for n, x, y, g, _ in PLATES] + [("Researcher", *RESEARCHER, FOREST, 5.0), ("Start", *START, BEACH, 9.0), ("Candy01", *GROUND_CANDIES["Candy01"], 3.0)]
-        f += [(n, x, y, g, r * 1.11 + 3.0) for n, x, y, r, g in LAKES] + [(n, x, y, g, r + 2.5) for n, x, y, r, g in POOLS]
-        f += [("Knoll" + n, x, y, g, r + KNOLL_PATH + 4.0) for n, x, y, r, g, _, _ in KNOLLS]
+        f += [(n, x, y, g, 4.0) for n, x, y, g, _ in PLATES] + [("Researcher", *RESEARCHER, FOREST, 5.0), ("Candy01", *GROUND_CANDIES["Candy01"], 3.0)]
+        f += [(n, x, y, g, r * 1.11 + 3.0) for n, x, y, r, g in LAKES] + [(n, x, y, g, r * 1.11 + 2.5) for n, x, y, r, g in POOLS]
+        f += [("Knoll" + n, x, y, g, knoll_reach(r, h) + 2.0) for n, x, y, r, g, h, _ in KNOLLS]
         fixed = {"LakeStream": 0.0, "LakeCliff": 0.0}
-        for n, _, _, low, top, pts in RAMPS:
+        for n, _, _, low, top, pts in _ramps():
             f.append(("Low" + n, *pts[0], low, 7.0))
             if not isinstance(top, str):
                 f.append(("Top" + n, *pts[-1], top, 9.0))
@@ -403,7 +443,7 @@ class Island:
                 total += a * (self.levels[n] - BASE[i])
                 weight += a
         z = total / weight * smooth(rim / 6.0)
-        for _, _, width, line, _, _, low in getattr(self, "ramps", []):  ## 언덕이 경사로를 뚫고 나오지 않게 깎는다
+        for _, _, width, line, _, _, low in self.ramps:  ## 언덕이 경사로를 뚫고 나오지 않게 깎는다
             if low == i:
                 lo, hi = line[:, :2].min(0) - width - 8, line[:, :2].max(0) + width + 8
                 at = np.flatnonzero(((pts > lo) & (pts < hi)).all(1))
@@ -412,6 +452,11 @@ class Island:
                 on = w > 0.01
                 at, d, floor = at[on], d[on], floor[on]
                 z[at] = np.minimum(z[at], floor + 6.0 * smooth((d - width / 2 - 3.0) / 10.0))
+        ## 비탈 밑동은 땅과 둥글게 잇는다. 길 바로 옆에서는 섞지 않아 길보다 솟지 않는다
+        heap = self.bank(pts, i)[0] - BASE[i]
+        soft = 4.0 * smooth(self.off_road / 4.0) + 1e-6
+        mix = np.clip(0.5 + 0.5 * (heap - z) / soft, 0, 1)
+        z = np.where(heap < -90, z, z + (heap - z) * mix + soft * mix * (1 - mix))
         for half, across, on in self._channel(pts, i):
             z = np.where(on & (across < half + 2.0), 0.0, z)
         for _, x, y, rad, g in LAKES:
@@ -419,7 +464,7 @@ class Island:
                 z = z - min(3.5, rad * 0.35) * smooth(self.basin(pts, x, y, rad, True) / min(8.0, rad * 0.6))
         for _, x, y, rad, g in POOLS:
             if g == i:
-                z = z - POOL_DEPTH * smooth(self.basin(pts, x, y, rad, False) / 1.5)
+                z = z - POOL_DEPTH * smooth(self.basin(pts, x, y, rad, True) / 2.0)
         for half, across, on in self._channel(pts, i):
             z = np.where(on & (across < half + 0.8), np.minimum(z, -CHANNEL_DEPTH * smooth((half + 0.8 - across) / 0.8)), z)
         if i == BEACH:
@@ -427,7 +472,7 @@ class Island:
         return BASE[i] + z
 
     def ground(self, pts):
-        """경사로와 물체를 뺀 땅에서 가장 높은 면"""
+        """물체를 뺀 땅에서 가장 높은 면"""
         pts = np.asarray(pts, float)
         z = self.height(pts, BEACH)
         for i in range(1, 7):
@@ -439,8 +484,11 @@ class Island:
     ## ---- 경사로: 가운데 선 (x, y, z), 폭
     def _make_ramps(self):
         ramps = []
-        for n, main, width, low, top, pts in RAMPS:
-            line = relax(curve(pts))
+        for n, main, width, low, top, pts in _ramps():
+            line = curve(pts)
+            if n in ("Beach", "Lake", "ForestTop"):  ## 절벽을 따라가면 곧아지기 쉬운 길
+                line = wavy(line, True)
+            line = relax(line)
             s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
             z0 = self.levels["Low" + n]
             if isinstance(top, str):
@@ -454,9 +502,12 @@ class Island:
             z = z0 - 0.15 + (z1 + 0.18 - z0) * np.clip(s / arrive, 0, 1) - 0.2 * np.clip((s - arrive - width * 1.1) / 4.0, 0, 1)
             ramps.append((n, main, float(width), np.column_stack([line, z]), math.degrees(math.atan((z1 - z0) / arrive)), s[-1], low))
         for n, x, y, r, g, h, a0 in KNOLLS:
-            turns = h / math.tan(math.radians(13)) / (2 * math.pi * (r + KNOLL_PATH / 2))
-            line = relax(curve(_spiral(x, y, r + KNOLL_PATH / 2 - 0.1, r + KNOLL_PATH / 2 - 0.3, a0, turns, 16)
-                         + [(x + (r - 3) * math.cos(math.radians(a0 + 360 * turns + 45)), y + (r - 3) * math.sin(math.radians(a0 + 360 * turns + 45)))], 1.0), 14)
+            ## 비탈을 따라 감으므로 아래에서는 넓게, 위에서는 꼭대기 바로 옆으로 돈다
+            r0, r1 = r + h / KNOLL_BANK + KNOLL_PATH / 2, r + KNOLL_PATH / 2
+            turns = h / math.tan(math.radians(12.5)) / (math.pi * (r0 + r1))
+            end = a0 + 360 * turns
+            line = relax(curve(_spiral(x, y, r0, r1, a0, turns, 16) + [(x + k * math.cos(math.radians(end + a)), y + k * math.sin(math.radians(end + a)))
+                                                                     for k, a in ((r - 0.5, 22), (r - 5, 48))], 1.0), 14)
             s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))])
             z0, z1 = self.levels["Knoll" + n], self.levels[n]
             arrive = s[np.argmax(np.hypot(line[:, 0] - x, line[:, 1] - y) < r)] - 2.5
@@ -465,25 +516,133 @@ class Island:
 
         self.ramps = ramps
 
-    def built(self, pts):
-        """경사로·턱 앞 공터·언덕의 윗면 (없으면 -99)"""
+    def bank(self, pts, i):
+        """i번 고원 위에 쌓은 경사로·턱 앞 공터·언덕과 그 옆 비탈의 높이(없으면 -99), 길 종류(0 없음, 1 메인, 2 샛길)"""
         pts = np.asarray(pts, float)
-        z = np.full(len(pts), -99.0)
-        for _, _, width, line, *_ in self.ramps:
-            lo, hi = line[:, :2].min(0) - width, line[:, :2].max(0) + width
-            at = np.flatnonzero(((pts > lo) & (pts < hi)).all(1))
-            if len(at):
-                d, w = line_dist(pts[at], line[:, :2])
-                on = d < width / 2
-                z[at[on]] = np.maximum(z[at[on]], np.interp(w[on], np.arange(len(line)), line[:, 2]))
-        for _, p, d, t, level in self.pads:
-            rel = pts - p
-            on = (np.abs(rel @ t) < GATE_HALF) & (rel @ d <= 0.01) & (rel @ d > -GATE_DEPTH)
-            z[on] = np.maximum(z[on], level)
-        for n, x, y, r, _, _, _ in KNOLLS:
-            on = np.hypot(pts[:, 0] - x, pts[:, 1] - y) < r
-            z[on] = np.maximum(z[on], self.levels[n])
-        return z
+        z, road = np.full(len(pts), -99.0), np.zeros(len(pts), int)
+        exact = np.full(len(pts), np.nan)
+        self.off_road = np.full(len(pts), 99.0)  ## 길·공터·언덕 꼭대기 가장자리까지의 거리
+        for name, main, width, line, _, _, low in self.ramps:
+            if low != i:
+                continue
+            steep = BANK if main else KNOLL_BANK
+            limit = 40.0 if name == "Spiral" else 22.0
+            reach = width / 2 + (line[:, 2].max() - BASE[i]) / steep + (limit if main else 2.0)
+            at = np.flatnonzero(((pts > line[:, :2].min(0) - reach) & (pts < line[:, :2].max(0) + reach)).all(1))
+            if not len(at):
+                continue
+            d, w = line_dist(pts[at], line[:, :2])
+            near = np.interp(w, np.arange(len(line)), line[:, 2])
+            at, d, w, near = (v[d < reach] for v in (at, d, w, near))
+            across = d
+            slope = np.full(len(at), -99.0)
+            for k in range(0, len(at), 4000):  ## 위쪽 길의 비탈이 아래쪽 길 옆까지 내려오므로 가장 높은 것을 쓴다
+                q = pts[at[k:k + 4000]]
+                far = np.hypot(q[:, None, 0] - line[None, :, 0], q[:, None, 1] - line[None, :, 1])
+                slope[k:k + 4000] = (line[:, 2] - steep * np.maximum(far - width / 2, 0)).max(1)
+            if main:  ## 위 고원의 벽 쪽은 벽까지 평평하게 메워 절벽에 붙은 산길로 만든다
+                wall = self.plain[i + 1]
+                gap = lambda p: np.where(inside(p, wall), 0.0, edge_dist(p, wall))
+                hit = np.flatnonzero(gap(line[:, :2]) == 0)
+                stop = hit[0] if len(hit) else len(line)  ## 고원 안으로 들어간 끝부분은 뺀다
+                d, w = line_dist(pts[at], line[:stop, :2])
+                room = np.interp(w, np.arange(stop), gap(line[:stop, :2]))
+                uphill = (room - gap(pts[at])) / np.maximum(d, 0.1)  ## 1이면 벽 쪽, 음수면 바깥쪽
+                shelf = (uphill > 0) & (room < limit + 8.0) & (w > 0.01) & (w < stop - 1.01)
+                level = np.interp(w, np.arange(len(line)), line[:, 2])
+                slope[shelf] = np.maximum(slope[shelf], (level - steep * np.maximum(d - width / 2, 0) * np.maximum(smooth((room - limit) / 8.0), 1.0 - smooth(uphill / 0.4)) - steep * np.maximum(d - room - 1.0, 0) * np.maximum(smooth((gap(pts[at]) - 5.0) / 6.0), smooth((d - room - 9.0) / 5.0)))[shelf])
+            z[at] = np.maximum(z[at], slope)
+            on = across < width / 2 + 0.01
+            self.off_road[at] = np.minimum(self.off_road[at], np.maximum(across - width / 2, 0))
+            exact[at[on]] = near[on]
+            road[at[on]] = 1 if main else 2
+        for g, (_, p, d, t, level) in zip(GATES, self.pads):
+            if g[1] - 1 == i:
+                a, b = (pts - p) @ d, (pts - p) @ t
+                away = np.hypot(np.maximum(np.abs(b) - GATE_HALF, 0), np.maximum(np.maximum(a - 1.0, -GATE_DEPTH - a), 0))
+                z = np.maximum(z, level - BANK * away)
+                on = away < 0.01
+                self.off_road = np.minimum(self.off_road, away)
+                road[on], exact[on] = 1, level
+        for n, x, y, r, g, _, _ in KNOLLS:
+            if g == i:
+                away = np.maximum(np.hypot(pts[:, 0] - x, pts[:, 1] - y) - r, 0)
+                z = np.maximum(z, self.levels[n] - KNOLL_BANK * away)
+                on = away < 0.01
+                self.off_road = np.minimum(self.off_road, away)
+                road[on], exact[on] = 0, np.nan
+        on = ~np.isnan(exact)
+        self.buried = float(np.max(z[on] - exact[on], initial=0.0))  ## 다른 비탈이 길을 덮은 정도
+        z[on] = exact[on]
+        return z, road
 
-    def surface(self, pts):
-        return np.maximum(self.ground(pts), self.built(pts))
+    def check(self):
+        """길·물·물체가 서로 겹치거나 고원 밖으로 나가지 않는지. 문제 목록을 준다"""
+        bad = []
+        roads = [("길 %d" % k, line, MAIN_HALF if main else SIDE_HALF, main) for k, (main, line) in enumerate(self.trails)]
+        roads += [("경사로 " + r[0], r[3][:, :2], r[2] / 2, r[1]) for r in self.ramps]
+        ends = np.array([r[3][j, :2] for r in self.ramps for j in (0, -1)] + [p for _, p, *_ in self.pads])
+
+        def edge(p):
+            d = np.min([edge_dist(p, self.outline[i]) for i in range(1, 7)], axis=0)
+            beach = ~inside(p, self.outline[1])
+            d[beach] = np.minimum(d[beach], edge_dist(p[beach], self.plain[0]))
+            d[~inside(p, self.plain[0])] = -1
+            return d
+        for name, line, half, main in roads[:len(self.trails)]:
+            skip = np.min([np.hypot(*(line - e).T) for e in ends], axis=0) < 20
+            if name in ("길 0", "길 10"):
+                skip |= np.hypot(*(line - START).T) < 25  ## 바닷가에서 시작한다
+            d = np.where(skip, 99, edge(line)) - half
+            if d.min() < 1.5:
+                bad.append("%s 가장자리 여유 %.1f %s" % (name, d.min(), line[d.argmin()].round()))
+            lay = np.max([np.where(inside(line, self.outline[i]), i, 0) for i in range(7)], axis=0)
+            for i in set(lay.tolist()):
+                p = line[(lay == i) & ~skip]
+                if len(p):
+                    over = self.bank(p, i)[0] - self._natural(p, i)[0] - BASE[i]
+                    if over.max() > 0.8:
+                        bad.append("%s 비탈에 묻힘 %.1f %s" % (name, over.max(), p[over.argmax()].round()))
+        for r in self.ramps:
+            self.bank(r[3][:, :2], r[6])
+            if self.buried > 1.2:
+                bad.append("경사로 %s 다른 비탈이 덮음 %.1f" % (r[0], self.buried))
+        spots = [(n, x, y, r * 1.11, 5.0) for n, x, y, r, _ in LAKES] + [(n, x, y, r * 1.11, 3.0) for n, x, y, r, _ in POOLS]
+        spots += [(n, x, y, 2.2, 0.5) for n, x, y, *_ in PILLARS if n not in ("Candy03", "Candy05", "Candy06")] + [(n, x, y, 3.6, 0.5) for n, x, y, _ in HUTS]
+        spots += [(n, x, y, 1.5, 0.0) for n, x, y, *_ in PLATES] + [(n, x, y, 6.0, 0.0) for n, x, y, *_ in CAVES]
+        spots += [("Spire%d" % k, x, y, r, 1.0) for k, (x, y, r, _) in enumerate(SPIRES)]
+        spots += [("Knoll" + n, x, y, knoll_reach(r, h), 0.0) for n, x, y, r, _, h, _ in KNOLLS]
+        water = {n for n, *_ in LAKES + POOLS}
+        falls = ("LakeSmallFall", "LakeStream", "LakeFall", "LakeCliff")
+        for k, (n, x, y, r, gap) in enumerate(spots):
+            p = np.array([[x, y]], float)
+            for name, line, half, main in roads:
+                d = line_dist(p, line)[0][0] - r - half
+                if d < gap and not name.endswith(n) and (main or n in water or n.startswith(("Spire", "Cave"))):
+                    bad.append("%s - %s 거리 %.1f" % (n, name, d))
+            for m, x2, y2, r2, _ in spots[:k]:
+                if not (n in falls and m in falls) and math.hypot(x - x2, y - y2) < r + r2 + 1.0:
+                    bad.append("%s - %s 겹침 %.1f" % (n, m, math.hypot(x - x2, y - y2) - r - r2))
+            if not n.startswith("Spire"):
+                d = float(edge(p)[0]) - r
+                if d < (0.0 if n in falls else 1.5):
+                    bad.append("%s 가장자리 여유 %.1f" % (n, d))
+                i = max(k for k in range(7) if inside(p, self.outline[k])[0]) if inside(p, self.plain[0])[0] else 0
+                if not n.startswith("Knoll"):
+                    ring = np.array([(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 6.28, 16)])
+                    over = float((self.bank(ring, i)[0] - self._natural(ring, i)[0] - BASE[i]).max())
+                    if over > 1.0:
+                        bad.append("%s 비탈에 묻힘 %.1f" % (n, over))
+        for r in self.ramps:
+            way = np.gradient(r[3][:, :2], axis=0)
+            turn = np.abs(np.diff(np.unwrap(np.arctan2(way[:, 1], way[:, 0]))))
+            radius = (np.hypot(*np.diff(r[3][:, :2], axis=0).T) / np.maximum(turn, 1e-9)).min()
+            if radius < r[2] / 2 + (3.0 if r[1] else 1.0):
+                bad.append("경사로 %s 너무 급하게 꺾임 %.1f" % (r[0], radius))
+        for i in range(1, 7):
+            if not inside(self.plain[i], self.plain[i - 1]).all():
+                bad.append("%s 고원이 아래 고원 밖으로 나감" % NAMES[i])
+        depth = SEA_LEVEL - self.levels["Start"]
+        if not 0.25 < depth < 0.6:
+            bad.append("시작 장소 물 깊이 %.2f" % depth)
+        return bad

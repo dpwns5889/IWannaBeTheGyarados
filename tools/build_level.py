@@ -2,6 +2,7 @@
     python tools/build_level.py        (numpy, pillow 필요)
 level_01.tscn에서 Waters 노드부터 Story 노드까지를 새로 쓰고, 그 앞(환경·경계 벽)과 뒤(시그널 연결)는 그대로 둔다.
 """
+import json
 import math
 import os
 import re
@@ -28,8 +29,7 @@ def build_maps(island):
 
     ## 길 지도: 메인 길·샛길까지의 거리 / 16m
     near = [np.full(len(pts), 16.0) for _ in range(3)]
-    for main, points in L.TRAILS:
-        line = L.curve(points)
+    for main, line in island.trails:
         at = np.flatnonzero(((pts > line.min(0) - 16) & (pts < line.max(0) + 16)).all(1))
         k = 0 if main else 1
         near[k][at] = np.minimum(near[k][at], L.line_dist(pts[at], line)[0])
@@ -53,7 +53,12 @@ def build_maps(island):
 
     falls = {"LakeFall": L.BIG_FALL, "LakeSmallFall": L.SMALL_FALL}
     t = np.linspace(0, 1, 400)
-    for n, x, y, rad, _ in L.LAKES:  ## 웅덩이는 동그라미라 셰이더가 직접 구한다
+    for n, x, y, rad, _ in L.POOLS:
+        at = np.flatnonzero(np.hypot(pts[:, 0] - x, pts[:, 1] - y) < rad * 1.12 + 5.0)
+        away = pts[at] - np.array((x, y), float)
+        away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1.0)[:, None]
+        pour(at, island.basin(pts[at], x, y, rad, True) - 2.0 * t[np.argmax(L.POOL_DEPTH * L.smooth(t) >= -L.POOL_WATER)], np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
+    for n, x, y, rad, _ in L.LAKES:
         at = np.flatnonzero(np.hypot(pts[:, 0] - x, pts[:, 1] - y) < rad * 1.12 + 5.0)
         slope = min(8.0, rad * 0.6)
         dist = island.basin(pts[at], x, y, rad, True) - slope * t[np.argmax(min(3.5, rad * 0.35) * L.smooth(t) >= -L.LAKE_WATER)]
@@ -99,7 +104,7 @@ def build_level(island):
     for n, x, y, r, _ in L.LAKES:
         node(n, "Waters", "2", place(x, y, height[n] + L.LAKE_WATER - 1.5), "size = " + vec(r * 2.24, 3, r * 2.24), "is_round = true", "on_map = true")
     for n, x, y, r, _ in L.POOLS:
-        node(n, "Waters", "2", place(x, y, height[n] + L.POOL_WATER - 0.3), "size = " + vec(r * 2 - 0.7, 0.6, r * 2 - 0.7), "is_round = true")
+        node(n, "Waters", "2", place(x, y, height[n] + L.POOL_WATER - 0.3), "size = " + vec(r * 2.24, 0.6, r * 2.24), "is_round = true", "on_map = true")
     for k, (g, a, b, half) in enumerate(L.CHANNELS):  ## 벽 끝에서 호수 물 안까지. 물길은 남북으로만 둔다
         rad = next(l[3] for l in L.LAKES if l[1:3] == b)
         length = abs(b[1] - a[1]) - math.sqrt((rad * 1.12) ** 2 - (half + 0.5) ** 2)
@@ -132,10 +137,10 @@ def build_level(island):
     candies.update({n: (x, y, height[on[n]] + 0.8) for n, (x, y, _) in L.GROUND_CANDIES.items()})
     for n, at in sorted(candies.items()):
         node(n, "Candies", "5", place(*at))
-    node("Player", ".", "1", place(*L.START, height["Start"] - 0.4))
+    node("Player", ".", "1", place(*L.START, height["Start"] + 0.05))
     node("HUD", ".", "3")
     node("Researcher", ".", "10", place(*L.RESEARCHER, height["Researcher"]))
-    node("Story", ".", "9", place(*L.START, height["Start"] - 0.5), 'player = NodePath("../Player")', 'researcher = NodePath("../Researcher")', paths='"player", "researcher"')
+    node("Story", ".", "9", place(*L.START, height["Start"]), 'player = NodePath("../Player")', 'researcher = NodePath("../Researcher")', paths='"player", "researcher"')
 
     text = open(LEVEL, encoding="utf-8").read()
     head, tail = text[:text.index('\n[node name="Waters"')], text[text.index("\n[connection"):]
@@ -147,8 +152,24 @@ def build_level(island):
         f.write(head.rstrip("\n") + "\n" + "".join(out) + tail)
 
 
+def save_legs(island):
+    """tests/trail_flow.gd가 따라 달리는 메인 길: 구간 이름, 도착 높이, 점(Godot x, z)"""
+    ramps = {r[0]: r[3] for r in island.ramps}
+    legs = []
+    for name, parts in (("해변", (0, "Beach")), ("숲 골짜기", (1, "Ravine", 3, "ForestTop")), ("숲 호수", (2, "Lake", 4)),
+                        ("절벽", (5, "ZigSouth", 7, "ZigNorth")), ("정상", (8, "Spiral"))):
+        lines = [ramps[p][:, :2] if isinstance(p, str) else island.trails[p][1] for p in parts]
+        last = parts[-1]
+        goal = ramps[last][-1, 2] if isinstance(last, str) else L.BASE[L.FOREST_TOP]
+        ## 길 3은 갈라지는 곳에서 시작해 ForestTop까지 간다. 6m마다 한 점
+        legs.append({"name": name, "goal": round(float(goal), 1), "points": [[round(float(x), 1), round(float(-y), 1)] for line in lines for x, y in line[::3]]})
+    with open(os.path.join(ROOT, "tests", "trail_points.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(legs, f, ensure_ascii=False)
+
+
 if __name__ == "__main__":
     made = L.Island()
     build_maps(made)
     build_level(made)
+    save_legs(made)
     print("저장:", LEVEL)

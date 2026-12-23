@@ -53,7 +53,7 @@ func _run() -> void:
 	_save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	_save.reset()
-	_save.player_position = Vector3(5, 2.9, 214)
+	_save.player_position = Vector3(5, -0.8, 278.2)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -126,7 +126,7 @@ func _run() -> void:
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	await _place(Vector3(-30, 3.0, 182), 1)
+	await _place(Vector3(-30, 3.0, 216), 1)
 	_check(_level.has_node("Candies/Candy02"), "폭포 앞에서는 아직 안 먹음")
 	await _walk(120)
 	_check(not _level.has_node("Candies/Candy02"), "폭포 뒤 사탕을 먹음 (z %.1f)" % _player.global_position.z)

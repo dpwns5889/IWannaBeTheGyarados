@@ -3,24 +3,8 @@ extends SceneTree
 
 const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_trail_flow.json"
-## 구간: 이름, 지나는 점(x, z), 도착 높이. 구간 사이는 턱이다
-const LEGS: Array[Array] = [
-	["해변", [Vector2(20, 217), Vector2(38, 224), Vector2(70, 262), Vector2(92, 312), Vector2(130, 346), Vector2(165, 346), Vector2(195, 338), Vector2(238, 328),
-		Vector2(264, 300), Vector2(258, 272), Vector2(225, 262), Vector2(176, 263)], 25.8],
-	["숲 골짜기", [Vector2(165, 248), Vector2(165, 228), Vector2(152, 212), Vector2(110, 204), Vector2(76, 188), Vector2(60, 165), Vector2(58, 138),
-		Vector2(40, 124), Vector2(0, 122), Vector2(-40, 128), Vector2(-70, 146), Vector2(-110, 156), Vector2(-140, 145), Vector2(-150, 122),
-		Vector2(-166, 80), Vector2(-172, 30), Vector2(-166, -5), Vector2(-150, -18)], 81.3],
-	["숲 호수", [Vector2(165, 228), Vector2(196, 196), Vector2(206, 130), Vector2(218, 90), Vector2(245, 40), Vector2(250, -30), Vector2(258, -100),
-		Vector2(240, -145), Vector2(190, -205), Vector2(130, -245), Vector2(60, -292), Vector2(0, -296), Vector2(-60, -300), Vector2(-115, -268),
-		Vector2(-180, -222), Vector2(-215, -165), Vector2(-230, -100), Vector2(-280, -80), Vector2(-297, -30), Vector2(-284, 20), Vector2(-268, 58),
-		Vector2(-262, 110), Vector2(-232, 152), Vector2(-195, 162), Vector2(-160, 160), Vector2(-140, 156)], 60.0],
-	["절벽", [Vector2(-130, -17), Vector2(-112, -5), Vector2(-108, 35), Vector2(-78, 58), Vector2(-62, 80), Vector2(-48, 90), Vector2(0, 90), Vector2(48, 90),
-		Vector2(57, 81), Vector2(48, 72), Vector2(0, 72), Vector2(-30, 72), Vector2(-39, 63), Vector2(-30, 54), Vector2(10, 55), Vector2(36, 54),
-		Vector2(46, 40), Vector2(46, 28), Vector2(75, 26), Vector2(104, 10), Vector2(130, -32), Vector2(138, -90), Vector2(124, -130), Vector2(96, -172),
-		Vector2(66, -190), Vector2(20, -190), Vector2(-16, -188), Vector2(-26, -178), Vector2(-16, -168), Vector2(20, -168), Vector2(50, -168),
-		Vector2(60, -158), Vector2(50, -148), Vector2(32, -146), Vector2(14, -134), Vector2(4, -132)], 145.3],
-	["정상", [Vector2(0, -118), Vector2(5, -100), Vector2(6, -84), Vector2(-2, -68), Vector2(-6, -54), Vector2(10, -50)], 160.0],
-]
+## 구간마다 이름, 도착 높이, 지나는 점(x, z). tools/build_level.py가 만든다. 구간 사이는 턱이다
+const LEGS_PATH: String = "res://tests/trail_points.json"
 const CELL: float = 2.0
 const N: int = 480
 
@@ -100,7 +84,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
-	save.player_position = Vector3(5, 2.9, 214)
+	save.player_position = Vector3(5, -0.8, 278.2)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -112,7 +96,7 @@ func _run() -> void:
 	for iz: int in N:
 		for ix: int in N:
 			_heights[iz * N + ix] = maxf(_ground((ix - N / 2.0 + 0.5) * CELL, (iz - N / 2.0 + 0.5) * CELL), -1.0)
-	var start: int = _index(5, 214)
+	var start: int = _index(5, 278)
 	var open: PackedFloat32Array = _heights.duplicate()
 	for name: String in ["1", "2", "3"]:  ## 닫힌 숏컷 문은 얇아 격자가 놓칠 수 있어 직접 막는다
 		var door: Transform3D = (_level.get_node("Movers/DoorShortcut" + name) as Node3D).global_transform
@@ -128,7 +112,7 @@ func _run() -> void:
 			if seen[i] == 1:
 				top = maxf(top, _heights[i])
 		_check(top + entry[0] * 1.5 + 0.3 < entry[1], "에너지 %d로 닿는 가장 높은 곳 %.1fm에서 뛰어도 %.0fm 고원에 못 감" % [entry[0], top, entry[1]])
-	for entry: Array in [[3, Vector2(0, 122), "숲 위층"], [6, Vector2(104, 10), "절벽 위층"], [10, Vector2(56, -52), "꼭대기"],
+	for entry: Array in [[3, Vector2(0, 131), "숲 위층"], [6, Vector2(106, 8), "절벽 위층"], [10, Vector2(50, -46), "꼭대기"],
 			[1, Vector2(218, 376), "곶 언덕 위"], [1, Vector2(-276, 294), "남서쪽 언덕 위"], [3, Vector2(-266, -174), "숲 서쪽 언덕 위"], [3, Vector2(280, 32), "숲 동쪽 언덕 위"]]:
 		_check(_flood(start, maxf(2.0, entry[0] * 1.5 + 0.1))[_index(entry[1].x, entry[1].y)] == 1, "에너지 %d면 %s까지 감" % [entry[0], entry[2]])
 	_heights = open
@@ -142,19 +126,14 @@ func _run() -> void:
 	## 메인 길을 처음부터 끝까지 뛰지 않고 달려서 오른다
 	_player.has_run_skill = true
 	_player.max_energy = 1
-	for leg: Array in LEGS:
-		var points: Array = leg[1]
-		if leg[0] == "정상":
-			for i: int in 41:  ## 봉우리를 감는 나선
-				var angle: float = PI + TAU * 1.5 * i / 40.0
-				var radius: float = 52.0 - 19.0 * i / 40.0
-				points = points + [Vector2(62 + radius * cos(angle), -50 - radius * sin(angle))]
-			points = points + [Vector2(93, -58), Vector2(87, -65), Vector2(78, -66), Vector2(70, -64)]
+	var legs: Array = JSON.parse_string(FileAccess.get_file_as_string(LEGS_PATH))
+	_check(legs.size() == 5, "메인 길 5구간을 읽음")
+	for leg: Dictionary in legs:
+		var points: Array = (leg["points"] as Array).map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))
 		_player.global_position = Vector3(points[0].x, _ground(points[0].x, points[0].y) + 0.1, points[0].y)
 		_player.velocity = Vector3.ZERO
-		var goal: float = 200.0 if leg[0] == "정상" else leg[2]
 		var ok: bool = await _follow(points)
-		_check(ok and absf(_player.global_position.y - goal) < 4.5, "%s 길을 끝까지 오름 (y %.1f, 목표 %.1f)" % [leg[0], _player.global_position.y, goal])
+		_check(ok and absf(_player.global_position.y - leg["goal"]) < 2.5, "%s 길을 끝까지 오름 (y %.1f, 목표 %.1f)" % [leg["name"], _player.global_position.y, leg["goal"]])
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("점검 실패 %d건" % _fails)

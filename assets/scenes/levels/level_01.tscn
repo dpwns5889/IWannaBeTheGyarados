@@ -76,197 +76,187 @@ size = Vector3(1024, 4.5, 1024)
 on_map = true
 
 [node name="LakeSmallFall" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.2, 182)
-size = Vector3(24.64, 3, 24.64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.2, 222)
+size = Vector3(38.08, 3, 38.08)
 is_round = true
 on_map = true
 
 [node name="LakeBeach" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -362, 1.3287, -40)
-size = Vector3(29.12, 3, 29.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -374, 1.9844, -45)
+size = Vector3(44.8, 3, 44.8)
 is_round = true
 on_map = true
 
 [node name="LakeBig" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244, 30.2446, -30)
-size = Vector3(80.64, 3, 80.64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -246, 30.3275, -30)
+size = Vector3(110.88, 3, 110.88)
 is_round = true
 on_map = true
 
 [node name="LakeEast" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 296, 32.0722, -60)
-size = Vector3(40.32, 3, 40.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 295, 32.2, -52)
+size = Vector3(62.72, 3, 62.72)
 is_round = true
 on_map = true
 
 [node name="LakeNorth" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 29.4636, -324)
-size = Vector3(26.88, 3, 26.88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 30.3817, -326)
+size = Vector3(40.32, 3, 40.32)
 is_round = true
 on_map = true
 
 [node name="LakeStream" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 28.2, 157)
-size = Vector3(13.44, 3, 13.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 28.2, 174)
+size = Vector3(43.68, 3, 43.68)
 is_round = true
 on_map = true
 
 [node name="LakeFall" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 59.5926, 118)
-size = Vector3(35.84, 3, 35.84)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 60.0444, 126)
+size = Vector3(49.28, 3, 49.28)
 is_round = true
 on_map = true
 
 [node name="LakeCliff" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 88.2, 82)
-size = Vector3(17.92, 3, 17.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 88.2, 70)
+size = Vector3(56, 3, 56)
 is_round = true
 on_map = true
 
 [node name="LakeCliffEast" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 89.9285, -92)
-size = Vector3(20.16, 3, 20.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 89.6854, -95)
+size = Vector3(31.36, 3, 31.36)
 is_round = true
 on_map = true
 
 [node name="LakeSummit" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 159.1988, -32)
-size = Vector3(17.92, 3, 17.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 159.1652, -34)
+size = Vector3(26.88, 3, 26.88)
 is_round = true
 on_map = true
 
-[node name="PoolStart" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7785, 214)
-size = Vector3(9.3, 0.6, 9.3)
-is_round = true
-
 [node name="PoolCape" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 196, 0.3996, 376)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 252, 0.5513, 340)
+size = Vector3(20.16, 0.6, 20.16)
 is_round = true
+on_map = true
 
 [node name="PoolPlateBeach" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 2.9946, -370)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 3.6, -378)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
-
-[node name="PoolSouthWest" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238, 2.7948, 300)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
+on_map = true
 
 [node name="PoolShortcut1" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 30.3208, 232)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 32.0091, 214)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
+on_map = true
 
 [node name="PoolCandy05" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 262, 30.1861, 8)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 272, 30.1861, -7)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
+on_map = true
 
 [node name="PoolCandy06" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 32.4386, -192)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228, 30.6887, -205)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
+on_map = true
 
 [node name="PoolPlateForest" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 266, 33.368, -152)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 277, 32.7154, -160)
+size = Vector3(20.16, 0.6, 20.16)
 is_round = true
+on_map = true
 
 [node name="PoolCandy08" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118, 63.0979, 150)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108, 62.7403, 144)
+size = Vector3(20.16, 0.6, 20.16)
 is_round = true
-
-[node name="PoolForestTop" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 60.0033, 118)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
+on_map = true
 
 [node name="PoolShortcut2" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, 92.458, -66)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87, 90.7301, -72)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
-
-[node name="PoolCandy09" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112, 90.5349, 86)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
-
-[node name="PoolCandy10" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 91.0206, -214)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
+on_map = true
 
 [node name="PoolPlateCliff" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -106, 91.2641, -128)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -86, 90.2614, -118)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
+on_map = true
+
+[node name="PoolCandy09" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114, 90.971, 43)
+size = Vector3(17.92, 0.6, 17.92)
+is_round = true
+on_map = true
+
+[node name="PoolCandy10" parent="Waters" instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167, 90.1513, -172)
+size = Vector3(20.16, 0.6, 20.16)
+is_round = true
+on_map = true
 
 [node name="PoolCandy12" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124, 120.1848, -158)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 120.6658, -158)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
-
-[node name="PoolZigNorth" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 84, 121.3039, -160)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
+on_map = true
 
 [node name="PoolShortcut3" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 161.1096, -98)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 161.4565, -96)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
-
-[node name="PoolCandy13" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 161.2784, -58)
-size = Vector3(6.3, 0.6, 6.3)
-is_round = true
+on_map = true
 
 [node name="PoolCandy14" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 161.0002, -4)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 160.4146, 14)
+size = Vector3(17.92, 0.6, 17.92)
 is_round = true
+on_map = true
 
 [node name="PoolPeak" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 199.6, -36)
-size = Vector3(6.3, 0.6, 6.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 199.6, -39)
+size = Vector3(13.44, 0.6, 13.44)
 is_round = true
+on_map = true
 
 [node name="Stream1" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 29.3, 166.5066)
-size = Vector3(6, 0.8, 6.9868)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 29.3, 198.7353)
+size = Vector3(8, 0.8, 6.5294)
 on_map = true
 
 [node name="Stream2" parent="Waters" instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 89.3, 94.5367)
-size = Vector3(11, 0.8, 10.9267)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 89.3, 98.4884)
+size = Vector3(15, 0.8, 3.0232)
 on_map = true
 
 [node name="Waterfalls" type="Node3D" parent="."]
 
 [node name="SmallFall" parent="Waterfalls" instance=ExtResource("12")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 16.55, 170.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 16.55, 202.3)
 size = Vector2(5.6, 26.3)
 
 [node name="BigFall" parent="Waterfalls" instance=ExtResource("12")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 75.2463, 100.3)
-size = Vector2(10.8, 28.9074)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 75.4722, 100.3)
+size = Vector2(10.8, 28.4556)
 
 [node name="Caves" type="Node3D" parent="."]
 
 [node name="BeachA" parent="Caves" node_paths=PackedStringArray("exit") instance=ExtResource("11")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -112, 2.4048, 318)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -104, 4, 300)
 exit = NodePath("../BeachB")
 
 [node name="BeachB" parent="Caves" node_paths=PackedStringArray("exit") instance=ExtResource("11")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -72, 4, -386)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -72, 4, -396)
 exit = NodePath("../BeachA")
 
 [node name="ForestA" parent="Caves" node_paths=PackedStringArray("exit") instance=ExtResource("11")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 224, 30.846, 172)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 120, 32.1279, 238)
 exit = NodePath("../ForestB")
 
 [node name="ForestB" parent="Caves" node_paths=PackedStringArray("exit") instance=ExtResource("11")]
@@ -284,11 +274,11 @@ exit = NodePath("../CliffA")
 [node name="Plates" type="Node3D" parent="."]
 
 [node name="PlateBeach" parent="Plates" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0.8023, -384)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 2.5648, -398)
 required = 3
 
 [node name="PlateForest" parent="Plates" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 33.6559, -168)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 254, 33.1375, -171)
 required = 4
 
 [node name="PlateCliff" parent="Plates" instance=ExtResource("6")]
@@ -296,11 +286,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98, 91.8075, -142)
 required = 6
 
 [node name="PlateSummit" parent="Plates" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 199.9, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 199.9, -40)
 required = 10
 
 [node name="PlateShortcut1" parent="Plates" instance=ExtResource("6")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 30.6208, 224)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148, 30.671, 224)
 required = 3
 
 [node name="PlateShortcut2" parent="Plates" instance=ExtResource("6")]
@@ -314,7 +304,7 @@ required = 10
 [node name="Movers" type="Node3D" parent="."]
 
 [node name="DoorBeach" parent="Movers" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.9626, -388.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4.7992, -402.25)
 offset = Vector3(0, -2.3, 0)
 size = Vector3(2, 2.2, 0.5)
 
@@ -333,7 +323,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 size = Vector3(4, 0.6, 4)
 
 [node name="LiftSummit" parent="Movers" instance=ExtResource("7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 200.25, -60)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.5, 200.25, -58)
 offset = Vector3(0, 7, 0)
 size = Vector3(4, 0.5, 4)
 
@@ -359,52 +349,52 @@ size = Vector3(6, 3.6, 0.6)
 [node name="Candies" type="Node3D" parent="."]
 
 [node name="Candy01" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 4.4813, 232)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 4.8, 242)
 
 [node name="Candy02" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4.8, 167)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 4.8, 199)
 
 [node name="Candy03" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222, 13.2996, 372)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222, 14.5617, 372)
 
 [node name="Candy04" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 3.6626, -386)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4.4992, -400)
 
 [node name="Candy05" parent="Candies" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 284, 46.5861, 28)
 
 [node name="Candy06" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -262, 51.3386, -178)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -262, 52.1216, -178)
 
 [node name="Candy07" parent="Candies" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 250, 45.8214, -192)
 
 [node name="Candy08" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 69.6766, 140)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 69.6537, 140)
 
 [node name="Candy09" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 98.9349, 70)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104, 99.371, 66)
 
 [node name="Candy10" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 122, 101.0974, -200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146, 101.1799, -198)
 
 [node name="Candy11" parent="Candies" instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88, 93.6161, -186)
 
 [node name="Candy12" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 131.9594, -140)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98, 132.0658, -134)
 
 [node name="Candy13" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 174.1784, -70)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 174.1706, -70)
 
 [node name="Candy14" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 175.4002, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 175.9342, 2)
 
 [node name="Candy15" parent="Candies" instance=ExtResource("5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 224.5, -60)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 224.5, -58)
 
 [node name="Player" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7785, 214)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.9837, 278.2)
 
 [node name="HUD" parent="." instance=ExtResource("3")]
 
@@ -412,7 +402,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7785, 214)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 30, 222)
 
 [node name="Story" parent="." node_paths=PackedStringArray("player", "researcher") instance=ExtResource("9")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.6785, 214)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -1.0337, 278.2)
 player = NodePath("../Player")
 researcher = NodePath("../Researcher")
 
