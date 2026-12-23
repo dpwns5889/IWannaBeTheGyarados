@@ -4,38 +4,26 @@ extends SceneTree
 const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_level_flow.json"
 
-## 구역 가장자리 높이 (기획서 섬 구성 > 배치). 땅 높이는 레이로 잰다
-const FOREST: float = 24.2
-const CLIFF: float = 78.9
-const SUMMIT: float = 117.6
-## 구역 턱: 턱 앞쪽 위치(x, z. 여기서 턱을 찾아 바로 앞에 선다), 다가갈 방향, 필요 에너지, 위 구역 가장자리 높이
+## 구역 턱: 공터 위 위치(x, z. 여기서 턱을 찾아 바로 앞에 선다), 다가갈 방향, 필요 에너지, 위 고원 높이
 const GATES: Array[Array] = [
-	[Vector2(44, 330), "move_forward", 3, FOREST],
-	[Vector2(-20, 192), "move_forward", 6, CLIFF],
-	[Vector2(-14, 112), "move_forward", 10, SUMMIT],
+	[Vector2(165, 262), "move_forward", 3, 30.0],
+	[Vector2(-144, -20), "move_right", 6, 90.0],
+	[Vector2(0, -133), "move_back", 10, 160.0],
 ]
-## 비탈: 구역 바깥쪽에서 안쪽 턱 앞까지 걸어 올라간다. 출발(x, z), 방향, 도착해야 하는 높이
-const SLOPES: Array[Array] = [
-	["해변 남쪽", Vector2(60, 400), "move_forward", 19.0], ["해변 동쪽", Vector2(400, -120), "move_left", 19.0],
-	["숲 남쪽", Vector2(-20, 290), "move_forward", 69.0], ["숲 북동쪽", Vector2(130, -310), "move_back", 69.0],
-	["절벽 남쪽", Vector2(10, 172), "move_forward", 101.5],
+## 길 밖의 벽은 최대 에너지로도 못 오른다: 이름, 출발 위치, 다가갈 방향, 위 고원 높이
+const WALLS: Array[Array] = [
+	["해변 → 숲 서쪽", Vector2(-375, 20), "move_right", 30.0],
+	["해변 → 숲 북쪽", Vector2(10, -400), "move_back", 30.0],
+	["숲 아래층 → 위층 동쪽", Vector2(265, 0), "move_left", 60.0],
+	["큰 폭포 호수 → 폭포 위", Vector2(-85, 118), "move_forward", 90.0],
+	["절벽 아래층 → 위층 동쪽", Vector2(172, -10), "move_left", 120.0],
+	["절벽 위층 → 정상 동쪽", Vector2(142, -90), "move_left", 160.0],
 ]
-## 우회 면(바다 쪽·먼 구역 쪽): 이름, 출발 위치, 다가갈 방향, 정식 진입보다 하나 적은 에너지, 위 구역 바닥 높이
-const BYPASSES: Array[Array] = [
-	["해변 → 숲 동쪽", Vector2(365, 0), "move_left", 2, FOREST],
-	["해변 → 숲 북쪽", Vector2(-40, -365), "move_back", 2, FOREST],
-	["해변 → 숲 서쪽", Vector2(-365, 60), "move_right", 2, FOREST],
-	["숲 → 절벽 동쪽", Vector2(215, 90), "move_left", 5, CLIFF],
-	["숲 → 절벽 북쪽", Vector2(0, -215), "move_back", 5, CLIFF],
-	["큰 호수 → 폭포 위", Vector2(-184, -20), "move_right", 5, CLIFF],
-	["절벽 → 정상 동쪽", Vector2(122, 0), "move_left", 9, SUMMIT],
-	["절벽 → 정상 북쪽", Vector2(0, -122), "move_back", 9, SUMMIT],
-	["절벽 → 정상 서쪽", Vector2(-122, 10), "move_right", 9, SUMMIT],
-]
-## 달려서 건너뛰기: 이름, 출발 위치(받침·지붕 윗면), 방향, 거기 오르고 남는 최대 에너지, 위 구역 바닥 높이
+const MAX_ENERGY: int = 16
+## 달려서 건너뛰기: 이름, 출발 위치(받침 윗면), 방향, 그 구역에서 쓸 수 있는 최대 에너지, 위 고원 높이
 const RUN_JUMPS: Array[Array] = [
-	["절벽 돌집 지붕 → 정상", Vector2(90, -152), "move_back", 6, SUMMIT],
-	["절벽 동굴 바위 → 정상", Vector2(-160, 56), "move_right", 6, SUMMIT],
+	["숲 위층 그루터기 → 절벽", Vector2(140, 140), "move_forward", 5, 90.0],
+	["절벽 위층 바위 → 정상", Vector2(94, -140), "move_left", 9, 160.0],
 ]
 ## 받침 위 사탕: 이름, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
@@ -126,7 +114,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
-	save.player_position = Vector3(-10, 8.3, 364)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
+	save.player_position = Vector3(5, 2.9, 214)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -158,42 +146,34 @@ func _run() -> void:
 
 	## 땅은 어디나 걸어 다닐 수 있는 기울기. 80도부터는 구역 턱으로 본다
 	var steep: Array[Vector2] = []
-	for x: int in range(-408, 410, 4):
-		for z: int in range(-408, 410, 4):
+	for x: int in range(-468, 470, 4):
+		for z: int in range(-468, 470, 4):
 			var from: Vector3 = Vector3(x, 300.0, z)
 			var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(
 				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 320.0, 1))
-			if hit.is_empty() or not String((hit["collider"] as Node).get_parent().name) in ["Ground", "Forest", "Cliff", "Summit"]:
+			if hit.is_empty():
+				continue
+			var part: String = (hit["collider"] as Node).get_parent().name
+			if not (part.begins_with("Ramp") or part in ["Ground", "Forest", "ForestTop", "Cliff", "CliffTop", "Summit", "Peak"]):
 				continue
 			var angle: float = rad_to_deg((hit["normal"] as Vector3).angle_to(Vector3.UP))
 			if angle > 45.0 and angle < 80.0:
 				steep.append(Vector2(x, z))
 	_check(steep.is_empty(), "45도를 넘는 비탈 없음 (%d곳 %s)" % [steep.size(), steep.slice(0, 12)])
 
-	## 비탈: 걸어서 턱 앞까지 올라간다
-	for entry: Array in SLOPES:
-		await _place(_ground(entry[1]), 1)
-		Input.action_press(entry[2])
-		var climbed: float = -INF
-		for i: int in 1800:
-			await physics_frame
-			climbed = maxf(climbed, _player.global_position.y)
-		Input.action_release(entry[2])
-		_check(climbed > entry[3] and climbed < entry[3] + 3.0, "%s 비탈을 걸어 오름 (y %.1f, 목표 %.1f)" % [entry[0], climbed, entry[3]])
-
-	## 우회: 다른 면에서도 진입 에너지가 모자라면 못 오른다 (뛰긴 뛰었는지도 본다)
-	for entry: Array in BYPASSES:
+	## 길 밖의 벽: 최대 에너지로도 못 오른다 (뛰긴 뛰었는지도 본다)
+	for entry: Array in WALLS:
 		## 폭포 아래 호수는 물에 떠서 다가간다
-		var from: Vector3 = _ground(entry[1]) if entry[0].begins_with("큰 호수") else _before_wall(entry[1], entry[2])
-		await _place(from, entry[3])
+		var from: Vector3 = _ground(entry[1]) if entry[0].begins_with("큰 폭포") else _before_wall(entry[1], entry[2])
+		await _place(from, MAX_ENERGY)
 		var jumps: Array[int] = []
 		var on_jump: Callable = func(used: int) -> void: jumps.append(used)
 		_player.jumped.connect(on_jump)
-		await _jump(entry[2], entry[3])
+		await _jump(entry[2], MAX_ENERGY)
 		_player.jumped.disconnect(on_jump)
-		_check(jumps == [entry[3]], "%s: 에너지 %d로 뜀 (실제 %s)" % [entry[0], entry[3], jumps])
+		_check(jumps == [MAX_ENERGY], "%s: 최대 에너지로 뜀 (실제 %s)" % [entry[0], jumps])
 		_check(_player.global_position.y > from.y - 2.0, "%s: 벽을 뚫고 떨어지지 않음 (y %.2f)" % [entry[0], _player.global_position.y])
-		_check(_player.global_position.y < entry[4] - 1.0, "%s: 에너지 %d로는 못 오름 (y %.2f)" % [entry[0], entry[3], _player.global_position.y])
+		_check(_player.global_position.y < entry[3] - 1.0, "%s: 최대 에너지로도 못 오름 (y %.2f)" % [entry[0], _player.global_position.y])
 
 	## 받침 위 사탕
 	for entry: Array in PILLAR_CANDIES:
@@ -268,7 +248,7 @@ func _run() -> void:
 		var over: bool = false
 		for i: int in 240:
 			await physics_frame
-			over = over or (_player.is_on_floor() and absf(_player.global_position.y - entry[4]) < 0.2)
+			over = over or _player.global_position.y > entry[4] - 0.2
 		Input.action_release(entry[2])
 		Input.action_release("run")
 		_check(not over, "%s: 달려도 못 건너뜀" % entry[0])

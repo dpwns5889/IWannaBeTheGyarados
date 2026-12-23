@@ -3,12 +3,8 @@ extends SceneTree
 
 const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_island_flow.json"
-## 숏컷: 번호, 문 앞 위치, 비탈 끝 높이
-const SHORTCUTS: Array[Array] = [
-	["1", Vector3(90, 20.1, 317), 24.2], ["2", Vector3(40, 70.3, 179), 82.9], ["3", Vector3(-28, 103.0, 99), 117.6],
-]
-## 큰 호수에 떠 있을 때 발 높이 (수면 − 0.7)
-const FLOAT_Y: float = 30.446
+## 숏컷: 번호, 비탈 끝(위 고원) 높이
+const SHORTCUTS: Array[Array] = [["1", 30.0], ["2", 90.0], ["3", 160.0]]
 
 var _fails: int = 0
 var _save: Node
@@ -57,7 +53,7 @@ func _run() -> void:
 	_save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	_save.reset()
-	_save.player_position = Vector3(-10, 8.3, 364)
+	_save.player_position = Vector3(5, 2.9, 214)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -65,18 +61,20 @@ func _run() -> void:
 	await _frames(30)
 
 	## 큰 호수: 높은 데서 떨어져도 수면에 뜨고, 수면에서 뛰고, 헤엄쳐 나온다
-	await _place(Vector3(-234, FLOAT_Y + 11.0, -20), 2)
+	var lake: Water = _level.get_node("Waters/LakeBig")
+	var float_y: float = lake.global_position.y + lake.size.y / 2.0 - 0.7  ## 떠 있을 때 발 높이
+	await _place(Vector3(lake.global_position.x, float_y + 11.0, lake.global_position.z), 2)
 	await _frames(200)
-	_check(absf(_player.global_position.y - FLOAT_Y) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
+	_check(absf(_player.global_position.y - float_y) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
 	_check(not _player.is_on_floor(), "호수 바닥에 서 있지 않음")
 	await _jump(2)
 	var top: float = -INF
 	for i: int in 60:
 		await physics_frame
 		top = maxf(top, _player.global_position.y)
-	_check(absf(top - FLOAT_Y - 3.0) < 0.3, "수면에서 에너지 2로 약 3m 뜀 (정점 %.2f)" % top)
+	_check(absf(top - float_y - 3.0) < 0.3, "수면에서 에너지 2로 약 3m 뜀 (정점 %.2f)" % top)
 	await _frames(120)
-	_check(absf(_player.global_position.y - FLOAT_Y) < 0.1, "뛴 뒤 다시 뜸 (y %.2f)" % _player.global_position.y)
+	_check(absf(_player.global_position.y - float_y) < 0.1, "뛴 뒤 다시 뜸 (y %.2f)" % _player.global_position.y)
 	_rig.yaw = PI  ## 남쪽 물가로
 	await _walk(480)
 	_check(_player.is_on_floor() and not _player.is_in_water(), "호수에서 헤엄쳐 땅으로 나옴 (y %.2f)" % _player.global_position.y)
@@ -105,28 +103,30 @@ func _run() -> void:
 	## 숏컷: 닫혀 있으면 막히고, 필요 에너지 점프로만 열리고, 열리면 걸어 올라간다
 	for entry: Array in SHORTCUTS:
 		var plate: EnergyPlate = _level.get_node("Plates/PlateShortcut" + entry[0])
-		var bottom: Vector3 = entry[1]
-		await _place(bottom, 1)
+		var door: Mover = _level.get_node("Movers/DoorShortcut" + entry[0])
+		var gate: Transform3D = door.global_transform  ## 문의 -Z가 비탈 안쪽
+		var bottom: Vector3 = gate * Vector3(0, -1.3, 3)
+		await _place(bottom, 1, gate.basis.get_euler().y)
 		await _walk(120)
-		_check(_player.global_position.y < bottom.y + 0.5 and absf(_player.global_position.z - bottom.z) < 3.5, "숏컷 %s: 문이 닫혀 있으면 막힘" % entry[0])
+		_check(absf((gate.affine_inverse() * _player.global_position).z - 1.5) < 1.5, "숏컷 %s: 문이 닫혀 있으면 막힘" % entry[0])
 		for energy: int in [plate.required - 1, plate.required]:
 			await _place(plate.global_position + Vector3(0, 0.3, 0), energy)
 			await _jump(energy)
 			await _frames(150)
 			_check(plate.pressed == (energy == plate.required), "숏컷 %s: 에너지 %d로 %s" % [entry[0], energy, "눌림" if energy == plate.required else "안 눌림"])
 		await _frames(70)
-		await _place(bottom, 1)
+		await _place(bottom, 1, gate.basis.get_euler().y)
 		var reached: bool = false
 		Input.action_press("move_forward")
 		for i: int in 480:
 			await physics_frame
-			reached = reached or (_player.is_on_floor() and absf(_player.global_position.y - entry[2]) < 0.15)
+			reached = reached or (_player.is_on_floor() and _player.global_position.y > entry[1] - 0.15)
 		Input.action_release("move_forward")
 		_check(reached, "숏컷 %s: 열리면 걸어서 위 구역으로 (y %.2f)" % [entry[0], _player.global_position.y])
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	await _place(Vector3(-90, 20.1, 318), 1)
+	await _place(Vector3(-30, 3.0, 182), 1)
 	_check(_level.has_node("Candies/Candy02"), "폭포 앞에서는 아직 안 먹음")
 	await _walk(120)
 	_check(not _level.has_node("Candies/Candy02"), "폭포 뒤 사탕을 먹음 (z %.1f)" % _player.global_position.z)

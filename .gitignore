@@ -11,3 +11,4 @@ CLAUDE.local.md
 # Blender 자동 백업
 *.blend1
 *.blend2
+__pycache__/
