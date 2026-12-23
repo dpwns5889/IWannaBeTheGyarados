@@ -21,6 +21,14 @@ const BYPASSES: Array[Array] = [
 	["절벽 → 정상 동쪽", Vector3(56.5, 13.0, -35), "move_left", 9, 27.6],
 	["절벽 → 정상 북쪽", Vector3(40, 13.0, -56.5), "move_back", 9, 27.6],
 ]
+## 달려서 건너뛰기: 이름, 출발 위치(받침·지붕 윗면), 방향, 거기 오르고 남는 최대 에너지, 위 구역 바닥 높이
+const RUN_JUMPS: Array[Array] = [
+	["Candy09 받침 → 정상", Vector3(26, 20.2, -10), "move_forward", 4, 27.6],
+	["Candy10 받침 → 정상", Vector3(50, 21.7, -15), "move_forward", 3, 27.6],
+	["Candy12 받침 → 정상", Vector3(15, 23.2, -54), "move_right", 2, 27.6],
+	["절벽 돌집 지붕 → 정상", Vector3(46, 16.5, 3), "move_forward", 6, 27.6],
+	["솟은 숲 발판 → 절벽", Vector3(-43.5, 8.5, -43.2), "move_right", 5, 12.9],
+]
 ## 받침 위 사탕: 이름, 받침 바닥 높이, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
 	["Candy02", 0.0, 1], ["Candy03", 0.0, 2],
@@ -172,6 +180,30 @@ func _run() -> void:
 			await _frames(120)
 			Input.action_release("move_back")
 			_check(_has(path) != open, "%s: 문이 %s" % [entry[0], "열리면 먹음" if open else "닫혀 있으면 못 먹음"])
+
+	## 달려서 건너뛰기: 제자리에서 차지하고 떼는 순간 달린다. 사탕·솟는 발판이 끝난 뒤라 여기서 본다
+	_player.has_run_skill = true
+	for entry: Array in RUN_JUMPS:
+		var energy: int = entry[3]
+		await _place(entry[1], energy + 1)
+		_player.energy = energy + 0.9  ## 달리기 소모로 한 칸 줄지 않게 넉넉히
+		_check(_player.is_on_floor(), "%s: 출발 위치에 섬" % entry[0])
+		Input.action_press("jump")
+		await _frames(int(_player.tuning.charge_step_time * 60.0) * energy - 6)
+		var charged: int = _player.charge
+		Input.action_press(entry[2])
+		Input.action_press("run")
+		Input.action_release("jump")
+		await _frames(2)
+		var speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
+		_check(charged == energy and speed > 11.0, "%s: 에너지 %d로 달려 뜀 (차지 %d, 속도 %.1f)" % [entry[0], energy, charged, speed])
+		var over: bool = false
+		for i: int in 240:
+			await physics_frame
+			over = over or (_player.is_on_floor() and absf(_player.global_position.y - entry[4]) < 0.2)
+		Input.action_release(entry[2])
+		Input.action_release("run")
+		_check(not over, "%s: 달려도 못 건너뜀" % entry[0])
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("점검 실패 %d건" % _fails)

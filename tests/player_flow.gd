@@ -47,10 +47,10 @@ func _run() -> void:
 	await _place(Vector3(-4, 0.1, -8), 3.0, 3)
 	var start_y: float = _player.global_position.y
 	Input.action_press("jump")
-	await _frames(42)
-	_check(_player.charge == 1, "0.7초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
+	await _frames(24)
+	_check(_player.charge == 1, "0.4초 차지하면 아직 1칸 (실제 %d)" % _player.charge)
 	await _frames(60)
-	_check(_player.charge == 3, "1.7초 차지하면 3칸 (실제 %d)" % _player.charge)
+	_check(_player.charge == 3, "1.4초 차지하면 3칸 (실제 %d)" % _player.charge)
 	var used: Array[int] = [0]
 	_player.jumped.connect(func(n: int) -> void: used[0] = n)
 	Input.action_release("jump")
@@ -111,29 +111,29 @@ func _run() -> void:
 	await _frames(60)
 	_check(_player.energy == 2.0, "오래전 입력은 버퍼로 쓰지 않음")
 
-	## 물속 가속 재생: 칸이 1.0, 1.8, 2.4, 2.8, 3.0초에 찬다
+	## 물속 가속 재생: 칸이 0.5, 0.9, 1.2, 1.4, 1.5초에 찬다
 	## 물 밖에서 재생 타이머를 비운 뒤 물로 옮긴다
 	await _place(Vector3(-2, 0.1, 0), 0.0, 8)
 	_player.global_position = Vector3(-8, 0.1, 0)
-	await _frames(114)
+	await _frames(57)
 	_check(_player.is_in_water(), "물웅덩이 안에서 물 감지")
-	_check(_player.energy == 2.0, "물속 1.9초에 에너지 2 (실제 %.2f)" % _player.energy)
-	await _frames(72)
-	_check(_player.energy == 5.0, "물속 3.1초에 에너지 5 (실제 %.2f)" % _player.energy)
+	_check(_player.energy == 2.0, "물속 0.95초에 에너지 2 (실제 %.2f)" % _player.energy)
+	await _frames(36)
+	_check(_player.energy == 5.0, "물속 1.55초에 에너지 5 (실제 %.2f)" % _player.energy)
 
-	## 달리기 1초: ×2.5 속도, 에너지 1 소모 (사탕 A가 없는 길로)
+	## 달리기 0.5초: ×2.5 속도, 에너지 0.5 소모 (사탕 A가 없는 길로)
 	await _place(Vector3(4, 0.1, 4), 3.0, 3)
 	Input.action_press("move_forward")
 	Input.action_press("run")
-	await _frames(60)
+	await _frames(30)
 	var speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
 	_check(_player.running, "달리기 상태")
-	_check(absf(speed - 7.5) < 0.1, "달리기 속도 7.5 (실제 %.2f)" % speed)
-	_check(absf(_player.energy - 2.0) < 0.05, "달리기 1초에 에너지 1 소모 (실제 %.2f)" % _player.energy)
+	_check(absf(speed - 15.0) < 0.1, "달리기 속도 15 (실제 %.2f)" % speed)
+	_check(absf(_player.energy - 2.5) < 0.05, "달리기 0.5초에 에너지 0.5 소모 (실제 %.2f)" % _player.energy)
 	Input.action_release("run")
 	await _frames(2)
 	speed = Vector2(_player.velocity.x, _player.velocity.z).length()
-	_check(absf(speed - 3.0) < 0.1, "달리기를 떼면 퍼덕 속도 3 (실제 %.2f)" % speed)
+	_check(absf(speed - 6.0) < 0.1, "달리기를 떼면 퍼덕 속도 6 (실제 %.2f)" % speed)
 	Input.action_release("move_forward")
 
 	## 달리기 기술이 없으면 달리지 않는다
