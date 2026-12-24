@@ -14,8 +14,8 @@ uniform vec3 color_4 : source_color = vec3(0.06, 0.24, 0.50);
 uniform vec3 foam_color : source_color = vec3(0.95, 0.98, 1.0);
 uniform vec3 steps = vec3(2.5, 8.0, 20.0);
 // 셀 무늬 두 장: 1m에 셀 몇 개
-uniform float cell_scale_a = 0.22;
-uniform float cell_scale_b = 0.27;
+uniform float cell_scale_a = 0.11;
+uniform float cell_scale_b = 0.135;
 // 물결 두 겹의 진하기 (x 얕은 곳, y 깊은 곳). 위는 덜 투명하게, 아래는 더 투명하게 해 깊이를 나타낸다
 uniform vec2 light_upper = vec2(0.70, 0.45);
 uniform vec2 light_lower = vec2(0.18, 0.08);
@@ -79,8 +79,8 @@ float cell_edge(vec2 p) {
 
 // 2. 셀 경계선 2장을 다른 방향으로 흘려 곱한다. 끊는 것은 흐름까지 섞은 뒤에 한다
 float cell_light(vec2 p) {
-	float a = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_a + vec2(0.16, 0.05) * TIME));
-	float b = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_b + vec2(-0.09, 0.14) * TIME));
+	float a = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_a + vec2(0.08, 0.025) * TIME));
+	float b = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_b + vec2(-0.045, 0.07) * TIME));
 	return a * b;
 }
 

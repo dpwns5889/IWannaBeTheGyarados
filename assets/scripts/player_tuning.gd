@@ -32,5 +32,12 @@ extends Resource
 @export var run_multiplier: float = 2.5
 @export var run_drain_per_sec: float = 1.0
 
+@export_group("물 튀기기")
+## 물에 들어갈 때 튀는 높이: 걸어 들어갈 때 + 떨어지는 속도 1m/s마다, 최대 (기획서 물 그래픽)
+@export var splash_height_min: float = 0.4
+@export var splash_height_per_speed: float = 0.1
+@export var splash_height_max: float = 2.5
+@export var splash_interval: float = 0.3
+
 @export_group("디버그")
 @export var fly_speed: float = 40.0

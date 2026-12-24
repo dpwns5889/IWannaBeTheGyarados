@@ -12,6 +12,9 @@ const BEND_STEPS: int = 8
 		size = value
 		if is_node_ready():
 			_build()
+## 밑에서 튀는 물방울 높이와 고리 지름 (기획서 물 그래픽)
+@export var splash_height: float = 1.5
+@export var ring_size: float = 4.0
 
 
 func _ready() -> void:
@@ -28,3 +31,6 @@ func _build() -> void:
 			tool.set_uv(Vector2(side, down / size.y))
 			tool.add_vertex(Vector3((side - 0.5) * size.x, size.y * 0.5 - down, BEND.x * (sin(turn) - 1.0)))
 	mesh = tool.commit()
+	var splash: WaterSplash = $Splash
+	splash.position = Vector3(0.0, -size.y * 0.5, 0.4)
+	splash.pour(size.x, splash_height, ring_size)
