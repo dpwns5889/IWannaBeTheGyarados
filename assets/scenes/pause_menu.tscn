@@ -28,6 +28,10 @@ theme_override_font_sizes/font_size = 36
 text = "일시정지"
 horizontal_alignment = 1
 
+[node name="Collection" type="Label" parent="Center/Rows"]
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
 [node name="Resume" type="Button" parent="Center/Rows"]
 custom_minimum_size = Vector2(260, 52)
 size_flags_horizontal = 4

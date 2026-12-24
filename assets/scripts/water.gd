@@ -20,12 +20,6 @@ extends Area3D
 		outline = value
 		if is_node_ready():
 			_apply_size()
-## 물길까지 이어 그리는 수면 모양. 비어 있으면 outline대로 그린다. 충돌에는 쓰지 않는다 (기획서 물 그래픽)
-@export var surface: PackedVector2Array = PackedVector2Array():
-	set(value):
-		surface = value
-		if is_node_ready():
-			_apply_size()
 ## 섬 지도(shore_map)에 구워진 물인지. 아니면 자기 테두리까지의 거리로 색을 칠한다 (기획서 물 그래픽)
 @export var on_map: bool = false:
 	set(value):
@@ -53,7 +47,7 @@ func _apply_size() -> void:
 		piece.free()
 	_pieces.clear()
 	if not outline.is_empty():
-		mesh = _surface_mesh(outline if surface.is_empty() else surface)
+		mesh = _surface_mesh(outline)
 		_add_outline_shapes()
 	elif is_round:
 		var cylinder: CylinderShape3D = CylinderShape3D.new()
@@ -110,3 +104,13 @@ func _add_outline_shapes() -> void:
 
 func surface_y() -> float:
 	return global_position.y + size.y * 0.5
+
+
+## pos 자리의 수면 높이. 강은 자리마다 다르다
+func surface_at(_pos: Vector3) -> float:
+	return surface_y()
+
+
+## pos 자리의 물살. 강이 아니면 없다
+func flow_at(_pos: Vector3) -> Vector3:
+	return Vector3.ZERO

@@ -72,7 +72,7 @@ func is_in_water() -> bool:
 func water_surface() -> float:
 	var top: float = -INF
 	for area: Area3D in _water_sensor.get_overlapping_areas():
-		top = maxf(top, (area as Water).surface_y())
+		top = maxf(top, (area as Water).surface_at(global_position))
 	return top
 
 
@@ -117,6 +117,8 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() or in_water:
 		velocity.x = dir.x * speed
 		velocity.z = dir.z * speed
+		if in_water:
+			_drift()
 	elif dir.length() > 0.1:
 		## 공중에서는 지금 속도를 유지한 채 방향만 튼다: 달리다 뛰면 멀리 간다 (기획서 이동과 에너지)
 		var h: Vector2 = Vector2(velocity.x, velocity.z)
@@ -133,6 +135,23 @@ func _physics_process(delta: float) -> void:
 		_on_landed()
 	_was_on_floor = is_on_floor()
 	_emit_stats()
+
+
+## 물살: 하류로 떠내려간다. 상류로는 물살보다 느리게만 헤엄쳐 조금씩 밀려난다 (기획서 이동과 에너지)
+func _drift() -> void:
+	for area: Area3D in _water_sensor.get_overlapping_areas():
+		var flow: Vector3 = (area as Water).flow_at(global_position)
+		if flow.length() < 0.01:
+			continue
+		var way: Vector3 = flow.normalized()
+		var up: float = -velocity.dot(way)
+		velocity += way * maxf(0.0, up - lerpf(tuning.swim_speed, tuning.river_upstream_speed, flow.length()))
+		velocity += flow * tuning.river_flow_speed
+
+
+## 폭포 물줄기 안: 뛰어올라도 아래로 떠밀린다. Waterfall이 부른다 (기획서 이동과 에너지)
+func push_down(speed: float) -> void:
+	velocity.y = minf(velocity.y, -speed)
 
 
 ## 물에 들어가는 순간 떨어지는 속도만큼 튄다. 물가를 오갈 때 잇달아 튀지 않게 간격을 둔다 (기획서 물 그래픽)

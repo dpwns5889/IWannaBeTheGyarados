@@ -39,6 +39,21 @@ point_count = 2
 [sub_resource type="Gradient" id="fade"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
+[sub_resource type="StandardMaterial3D" id="mist_mat"]
+shading_mode = 0
+albedo_color = Color(0.93, 0.97, 1, 1)
+
+[sub_resource type="SphereMesh" id="puff"]
+material = SubResource("mist_mat")
+radius = 0.5
+height = 0.9
+radial_segments = 14
+rings = 7
+
+[sub_resource type="Curve" id="puff_size"]
+_data = [Vector2(0, 0.15), 0.0, 5.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 3
+
 [node name="WaterSplash" type="Node3D"]
 script = ExtResource("1")
 
@@ -67,3 +82,17 @@ emission_box_extents = Vector3(0, 0, 0)
 gravity = Vector3(0, 0, 0)
 scale_amount_curve = SubResource("grow")
 color_ramp = SubResource("fade")
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.7)
+cast_shadow = 0
+emitting = false
+amount = 8
+lifetime = 1.6
+mesh = SubResource("puff")
+emission_shape = 3
+emission_box_extents = Vector3(1, 0.1, 0.5)
+direction = Vector3(0, 1, 0.35)
+spread = 20.0
+gravity = Vector3(0, -0.6, 0)
+scale_amount_curve = SubResource("puff_size")

@@ -24,4 +24,6 @@ float_max_speed = 4.0
 float_accel = 40.0
 run_multiplier = 2.5
 run_drain_per_sec = 1.0
+river_flow_speed = 4.0
+river_upstream_speed = 3.0
 fly_speed = 40.0

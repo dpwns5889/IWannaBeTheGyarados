@@ -6,8 +6,12 @@ extends Node3D
 signal loaded
 ## 사탕을 먹고 저장까지 끝난 뒤, 지금까지 먹은 수
 signal candy_added(count: int)
+## 진주·별의 조각을 먹었거나 저장을 되돌렸을 때: 종류마다 (먹은 수, 전체) (기획서 섬 구성 > 수집요소)
+signal collection_changed(candies: Vector2i, pearls: Vector2i, stars: Vector2i)
 
 @export var player: Player
+
+var _totals: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
@@ -19,6 +23,8 @@ func _ready() -> void:
 	if SaveData.player_position is Vector3:
 		player.global_position = SaveData.player_position
 
+	for group: String in ["candy", "pearl", "star"]:
+		_totals[group] = get_tree().get_nodes_in_group(group).size()
 	for node: Node in get_tree().get_nodes_in_group("candy"):
 		var candy: RareCandy = node
 		if _id(candy) in SaveData.collected:
@@ -30,6 +36,15 @@ func _ready() -> void:
 		plate.activated.connect(_on_plate_activated.bind(plate))
 		if _id(plate) in SaveData.pressed:
 			plate.restore()
+	for entry: Array in [["pearl", SaveData.pearls], ["star", SaveData.stars]]:
+		var got: Array[String] = entry[1]
+		for node: Node in get_tree().get_nodes_in_group(entry[0]):
+			var item: Collectible = node
+			if _id(item) in got:
+				item.queue_free()
+			else:
+				item.collected.connect(_on_item_collected.bind(got))
+	_emit_collection()
 	loaded.emit()
 
 
@@ -38,15 +53,28 @@ func _id(node: Node) -> String:
 	return str(get_path_to(node))
 
 
-func _on_candy_collected(candy: RareCandy) -> void:
+func _on_candy_collected(candy: Collectible) -> void:
 	SaveData.collected.append(_id(candy))
 	player.add_candy()
 	save_progress()
+	_emit_collection()
 	candy_added.emit(SaveData.collected.size())
 
 
+## 진주·별의 조각: 기능 없이 기록만 한다
+func _on_item_collected(item: Collectible, got: Array[String]) -> void:
+	got.append(_id(item))
+	save_progress()
+	_emit_collection()
+
+
+func _emit_collection() -> void:
+	collection_changed.emit(Vector2i(SaveData.collected.size(), _totals["candy"]),
+		Vector2i(SaveData.pearls.size(), _totals["pearl"]), Vector2i(SaveData.stars.size(), _totals["star"]))
+
+
 func _on_plate_activated(instant: bool, plate: EnergyPlate) -> void:
-	if instant:
+	if instant or plate.open_time > 0.0:  ## 시간제 발판은 저장하지 않는다
 		return
 	SaveData.pressed.append(_id(plate))
 	save_progress()
