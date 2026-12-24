@@ -53,7 +53,7 @@ func _run() -> void:
 	_save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	_save.reset()
-	_save.player_position = Vector3(5, 2.9, 214)
+	_save.player_position = Vector3(5, -0.8, 278.2)
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -126,10 +126,21 @@ func _run() -> void:
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	await _place(Vector3(-30, 3.0, 182), 1)
+	for entry: Array in [["SmallFall", "LakeSmallFall"], ["BigFall", "LakeFall"]]:
+		var fall: Waterfall = _level.get_node("Waterfalls/" + entry[0])
+		var below: Water = _level.get_node("Waters/" + entry[1])
+		for side: float in [-0.4, 0.0, 0.4]:
+			await _place(Vector3(fall.global_position.x + fall.size.x * side, below.surface_y() + 0.5, fall.global_position.z + 0.8), 1)
+			await _frames(60)
+			_check(_player.is_in_water() and not _player.is_on_floor(), "%s 물줄기가 호수 물에 떨어짐 (y %.2f)" % [entry[0], _player.global_position.y])
+	await _place(Vector3(-30, 3.0, 216), 1)
 	_check(_level.has_node("Candies/Candy02"), "폭포 앞에서는 아직 안 먹음")
-	await _walk(120)
+	await _walk(200)
 	_check(not _level.has_node("Candies/Candy02"), "폭포 뒤 사탕을 먹음 (z %.1f)" % _player.global_position.z)
+	_check(_player.is_on_floor() and not _player.is_in_water(), "굴 안은 마른 땅 (y %.2f)" % _player.global_position.y)
+	_rig.yaw = PI
+	await _walk(120)
+	_check(_player.global_position.z > 206.0, "굴에서 다시 나옴 (z %.1f)" % _player.global_position.z)
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("점검 실패 %d건" % _fails)

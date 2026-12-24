@@ -12,18 +12,23 @@ const GATES: Array[Array] = [
 ]
 ## 길 밖의 벽은 최대 에너지로도 못 오른다: 이름, 출발 위치, 다가갈 방향, 위 고원 높이
 const WALLS: Array[Array] = [
-	["해변 → 숲 서쪽", Vector2(-375, 20), "move_right", 30.0],
-	["해변 → 숲 북쪽", Vector2(10, -400), "move_back", 30.0],
-	["숲 아래층 → 위층 동쪽", Vector2(265, 0), "move_left", 60.0],
-	["큰 폭포 호수 → 폭포 위", Vector2(-85, 118), "move_forward", 90.0],
-	["절벽 아래층 → 위층 동쪽", Vector2(172, -10), "move_left", 120.0],
-	["절벽 위층 → 정상 동쪽", Vector2(142, -90), "move_left", 160.0],
+	["해변 → 숲 서쪽", Vector2(-375, 90), "move_right", 30.0],
+	["해변 → 숲 북쪽", Vector2(0, -420), "move_back", 30.0],
+	["숲 아래층 → 위층 동쪽", Vector2(258, 60), "move_left", 60.0],
+	["큰 폭포 호수 → 폭포 위", Vector2(-85, 120), "move_forward", 90.0],
+	["절벽 아래층 → 위층 동쪽", Vector2(180, -40), "move_left", 120.0],
+	["절벽 위층 → 정상 동쪽", Vector2(146, -90), "move_left", 160.0],
+]
+## 길 옆 비탈: 이름, 비탈 아래 위치, 비탈 쪽 방향
+const BANKS: Array[Array] = [
+	["해변 턱 앞", Vector2(160, 288), "move_forward"], ["절벽 유턴 길", Vector2(20, 108), "move_forward"], ["봉우리", Vector2(54, 24), "move_forward"],
+	["곶 언덕", Vector2(222, 404), "move_forward"],
 ]
 const MAX_ENERGY: int = 16
 ## 달려서 건너뛰기: 이름, 출발 위치(받침 윗면), 방향, 그 구역에서 쓸 수 있는 최대 에너지, 위 고원 높이
 const RUN_JUMPS: Array[Array] = [
 	["숲 위층 그루터기 → 절벽", Vector2(140, 140), "move_forward", 5, 90.0],
-	["절벽 위층 바위 → 정상", Vector2(94, -140), "move_left", 9, 160.0],
+	["절벽 위층 바위 → 정상", Vector2(98, -134), "move_left", 9, 160.0],
 ]
 ## 받침 위 사탕: 이름, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
 const PILLAR_CANDIES: Array[Array] = [
@@ -114,7 +119,7 @@ func _run() -> void:
 	save.path = PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	save.reset()
-	save.player_position = Vector3(5, 2.9, 214)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
+	save.player_position = Vector3(5, -0.8, 278.2)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
 	_level = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
@@ -144,22 +149,22 @@ func _run() -> void:
 		await _jump(gate[1], need)
 		_check(_player.global_position.y > top - 0.2, "턱 %.1fm: 에너지 %d로 오름 (y %.2f)" % [top, need, _player.global_position.y])
 
-	## 땅은 어디나 걸어 다닐 수 있는 기울기. 80도부터는 구역 턱으로 본다
-	var steep: Array[Vector2] = []
-	for x: int in range(-468, 470, 4):
-		for z: int in range(-468, 470, 4):
-			var from: Vector3 = Vector3(x, 300.0, z)
-			var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(
-				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 320.0, 1))
-			if hit.is_empty():
-				continue
-			var part: String = (hit["collider"] as Node).get_parent().name
-			if not (part.begins_with("Ramp") or part in ["Ground", "Forest", "ForestTop", "Cliff", "CliffTop", "Summit", "Peak"]):
-				continue
-			var angle: float = rad_to_deg((hit["normal"] as Vector3).angle_to(Vector3.UP))
-			if angle > 45.0 and angle < 80.0:
-				steep.append(Vector2(x, z))
-	_check(steep.is_empty(), "45도를 넘는 비탈 없음 (%d곳 %s)" % [steep.size(), steep.slice(0, 12)])
+	## 길 옆 비탈: 걸어서도, 에너지 1로 뛰어서도 못 오른다 (땅의 기울기 자체는 tools/build_island.py가 검사한다)
+	for entry: Array in BANKS:
+		await _place(_ground(entry[1]), 1)
+		var low: float = _player.global_position.y
+		var top: float = low
+		Input.action_press(entry[2])
+		for turn: int in 8:
+			Input.action_press("jump")
+			await _frames(6)
+			Input.action_release("jump")
+			for i: int in 90:
+				await physics_frame
+				top = maxf(top, _player.global_position.y)
+			_player.energy = 1.0
+		Input.action_release(entry[2])
+		_check(top - low < 5.5, "%s 비탈은 여덟 번 뛰어도 못 오름 (%.1f → %.1f)" % [entry[0], low, top])
 
 	## 길 밖의 벽: 최대 에너지로도 못 오른다 (뛰긴 뛰었는지도 본다)
 	for entry: Array in WALLS:

@@ -14,6 +14,12 @@ extends Area3D
 		is_round = value
 		if is_node_ready():
 			_apply_size()
+## 호수 물가 모양 (x, z). 있으면 size는 y(물 높이)만 쓴다 (기획서 섬 구성 > 배치)
+@export var outline: PackedVector2Array = PackedVector2Array():
+	set(value):
+		outline = value
+		if is_node_ready():
+			_apply_size()
 ## 섬 지도(shore_map)에 구워진 물인지. 아니면 자기 테두리까지의 거리로 색을 칠한다 (기획서 물 그래픽)
 @export var on_map: bool = false:
 	set(value):
@@ -22,13 +28,22 @@ extends Area3D
 			_apply_size()
 
 
+var _pieces: Array[CollisionShape3D] = []  ## 물가 모양을 볼록하게 나눈 충돌
+
+
 func _ready() -> void:
 	_apply_size()
 
 
 func _apply_size() -> void:
-	var mesh: PrimitiveMesh
-	if is_round:
+	var mesh: Mesh
+	for piece: Node in _pieces:
+		piece.free()
+	_pieces.clear()
+	if not outline.is_empty():
+		mesh = _outline_mesh()
+		_add_outline_shapes()
+	elif is_round:
 		var cylinder: CylinderShape3D = CylinderShape3D.new()
 		cylinder.radius = size.x * 0.5
 		cylinder.height = size.y
@@ -48,6 +63,36 @@ func _apply_size() -> void:
 	var view: MeshInstance3D = $Mesh
 	view.mesh = mesh
 	view.set_instance_shader_parameter("box_half", Vector2.ZERO if on_map else Vector2(size.x, 0.0 if is_round else size.z) * 0.5)
+
+
+## 수면만 그린다. 옆면은 땅속이라 보이지 않는다
+func _outline_mesh() -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	var index: PackedInt32Array = Geometry2D.triangulate_polygon(outline)
+	for i: int in range(0, index.size(), 3):
+		var a: Vector2 = outline[index[i]]
+		var b: Vector2 = outline[index[i + 1]]
+		var c: Vector2 = outline[index[i + 2]]
+		for p: Vector2 in ([a, b, c] if (b - a).cross(c - a) > 0.0 else [a, c, b]) as Array[Vector2]:
+			tool.add_vertex(Vector3(p.x, size.y * 0.5, p.y))
+	return tool.commit()
+
+
+func _add_outline_shapes() -> void:
+	$CollisionShape3D.shape = null
+	for part: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(outline):
+		var points: PackedVector3Array = PackedVector3Array()
+		for p: Vector2 in part:
+			points.append(Vector3(p.x, size.y * 0.5, p.y))
+			points.append(Vector3(p.x, -size.y * 0.5, p.y))
+		var shape: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+		shape.points = points
+		var piece: CollisionShape3D = CollisionShape3D.new()
+		piece.shape = shape
+		add_child(piece)
+		_pieces.append(piece)
 
 
 func surface_y() -> float:
