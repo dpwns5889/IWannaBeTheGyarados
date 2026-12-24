@@ -1,8 +1,10 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://assets/resources/player_tuning.tres" id="2_tuning"]
 [ext_resource type="Script" path="res://assets/scripts/camera_rig.gd" id="3_camera"]
+[ext_resource type="Script" path="res://assets/scripts/ground_shadow.gd" id="4_shadow"]
+[ext_resource type="Shader" path="res://assets/shaders/ground_shadow.gdshader" id="5_shadow"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -25,6 +27,14 @@ size = Vector3(0.2, 0.2, 0.3)
 
 [sub_resource type="SphereShape3D" id="sensor_shape"]
 radius = 0.3
+
+[sub_resource type="ShaderMaterial" id="shadow_mat"]
+render_priority = 3
+shader = ExtResource("5_shadow")
+
+[sub_resource type="PlaneMesh" id="shadow_mesh"]
+material = SubResource("shadow_mat")
+size = Vector2(1.2, 1.2)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -54,6 +64,12 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WaterSensor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("sensor_shape")
+
+[node name="GroundShadow" type="MeshInstance3D" parent="."]
+top_level = true
+cast_shadow = 0
+mesh = SubResource("shadow_mesh")
+script = ExtResource("4_shadow")
 
 [node name="CameraRig" type="Node3D" parent="."]
 script = ExtResource("3_camera")

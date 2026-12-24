@@ -55,8 +55,10 @@ func _run() -> void:
 	_player.jumped.connect(func(n: int) -> void: used[0] = n)
 	Input.action_release("jump")
 	var top: float = start_y
+	var shadow: Node3D = _player.get_node("GroundShadow")
 	for i: int in 90:
 		await physics_frame
+		_check(shadow.visible and absf(shadow.global_position.y - start_y) < 0.2, "뛰는 동안 그림자가 땅에 있음 (y %.2f)" % shadow.global_position.y)
 		top = maxf(top, _player.global_position.y)
 	_check(absf(top - start_y - 4.5) < 0.3, "에너지 3 점프 높이 약 4.5m (실제 %.2f)" % (top - start_y))
 	_check(_player.energy == 0.0 and used[0] == 3, "점프에 에너지 3 소모")

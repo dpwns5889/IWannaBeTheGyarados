@@ -69,7 +69,7 @@ func is_in_water() -> bool:
 
 
 ## 지금 닿아 있는 물 가운데 가장 높은 수면
-func _water_surface() -> float:
+func water_surface() -> float:
 	var top: float = -INF
 	for area: Area3D in _water_sensor.get_overlapping_areas():
 		top = maxf(top, (area as Water).surface_y())
@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	_update_energy(delta, in_water)
 	_update_charge(delta, in_water)
 
-	var sink: float = _water_surface() - tuning.float_depth - global_position.y if in_water else 0.0
+	var sink: float = water_surface() - tuning.float_depth - global_position.y if in_water else 0.0
 	var leaping: bool = last_jump_energy > 0 and velocity.y > 0.0
 	if in_water and not leaping and (sink > 0.0 or not is_on_floor()):
 		## 깊은 물: 수면에 뜬다. 물에 떨어지면 에너지 발판용 점프 기록도 지운다 (기획서 이동과 에너지)
@@ -143,7 +143,7 @@ func _update_splash(delta: float, in_water: bool) -> void:
 		var height: float = minf(tuning.splash_height_min + maxf(0.0, -velocity.y) * tuning.splash_height_per_speed, tuning.splash_height_max)
 		var splash: WaterSplash = SPLASH.instantiate()
 		get_parent().add_child(splash)
-		splash.global_position = Vector3(global_position.x, _water_surface(), global_position.z)
+		splash.global_position = Vector3(global_position.x, water_surface(), global_position.z)
 		splash.burst(height, height + 1.5)
 		splashed.emit(height)
 	_was_in_water = in_water

@@ -66,6 +66,8 @@ func _run() -> void:
 	var splashes: Array[float] = []
 	_player.splashed.connect(func(height: float) -> void: splashes.append(height))
 	await _place(Vector3(lake.global_position.x, float_y + 11.0, lake.global_position.z), 2)
+	var shadow: Node3D = _player.get_node("GroundShadow")
+	_check(shadow.visible and absf(shadow.global_position.y - lake.surface_y()) < 0.2, "공중에서 그림자가 수면에 있음 (y %.2f)" % shadow.global_position.y)
 	await _frames(200)
 	_check(splashes.size() == 1 and splashes[0] > 1.5, "높은 데서 떨어지면 한 번 크게 튐 (%s)" % [splashes])
 	_check(absf(_player.global_position.y - float_y) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
