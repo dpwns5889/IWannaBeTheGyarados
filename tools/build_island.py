@@ -164,18 +164,23 @@ def build():
         for lake in L.LAKES:  ## 물가는 등고선을 따라, 안쪽은 촘촘한 격자로
             if lake[1] == i:
                 keep &= L.lake_basin(grid, lake) < -3.2
-                extra += [q for inset in (-2.4, -0.8, 0.5) for q in L.lake_ring(lake, inset)]
+                rim = np.vstack([L.lake_ring(lake, inset) for inset in (-2.4, -0.8, 0.5)])
+                for half, across, on in island._channel(rim, i):  ## 물길 가장자리에 톱니가 생기지 않게
+                    rim = rim[~(on & (across < half + 1.8) & (L.lake_basin(rim, lake) < 0))]
+                extra += list(rim)
                 spine = np.array(lake[2], float)
                 low, high = (spine[:, :2] - spine[:, 2:]).min(0) - 4, (spine[:, :2] + spine[:, 2:]).max(0) + 4
                 inner = np.stack(np.meshgrid(np.arange(low[0], high[0], 1.8), np.arange(low[1], high[1], 1.8)), 2).reshape(-1, 2)
                 extra += list(inner[L.lake_basin(inner, lake) > 1.6])
+        for half, across, on in island._channel(grid, i):
+            keep &= ~(on & (across < half + 2.5))
         for g, a, b, half in L.CHANNELS:
             if g == i:
                 a, b = np.array(a, float), np.array(b, float)
                 u = (b - a) / np.hypot(*(b - a))
                 v = np.array([-u[1], u[0]])
                 for s in np.arange(1.0, np.hypot(*(b - a)), 2.0):
-                    extra += [a + u * s + v * t for t in (-half - 0.8, -half, 0, half, half + 0.8)]
+                    extra += [a + u * s + v * t for t in (-half - L.CHANNEL_BANK, -half, 0, half, half + L.CHANNEL_BANK)]
         pts = np.concatenate([grid[keep]] + ([np.array(extra)] if extra else []))
         if i > L.BEACH:
             pts = pts[L.inside(pts, outline)]
@@ -196,10 +201,12 @@ def build():
         names = ["sand", "grass", "grass", "cliff_top", "cliff_top", "summit_top", "summit_top"]
         dark = {L.FOREST: "grass_dark", L.FOREST_TOP: "grass_dark"}.get(i, names[i])
         mat = np.where(L.noise(center[:, 0] / 17, center[:, 1] / 17, 3) > 0.25, dark, names[i]).astype(object)
-        zc = z[tri].mean(1)
         for lake in L.LAKES:
             if lake[1] == i:
-                mat[(L.lake_basin(center, lake) > 0) & (zc < levels[lake[0]] - 0.4)] = "seabed"
+                ## 모두 물에 잠긴 면만. 모서리가 물 밖으로 나오면 물가에 조각처럼 보인다
+                mat[(L.lake_basin(center, lake) > 0) & (z[tri].max(1) < levels[lake[0]] + L.LAKE_WATER)] = "seabed"
+        for half, across, on in island._channel(center, i):  ## 물길 바닥. 굴 지붕 윗면과 같은 색
+            mat[on & (across < half)] = "seabed"
         road = island.bank(center, i)[1]
         mat[road == 1], mat[road == 2] = "trail", "trail_side"
         on_bank = island.bank(flat, i)[0] > L.BASE[i] + island._natural(flat, i)[0] - 1.0

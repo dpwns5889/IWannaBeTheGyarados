@@ -45,7 +45,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </nav><main><h1 id="i-wanna-be-the-gyarados">갸라도스가 되고 싶어! (I Wanna Be The Gyarados) 기획서</h1>
 <ul>
 <li>최종 수정: 2026-12-25</li>
-<li>게임 버전: 0.1.09</li>
+<li>게임 버전: 0.1.10</li>
 <li>엔진: Godot 4.7.2 / Forward+ / Jolt Physics</li>
 <li>성격: 포켓몬 컨셉의 비상업 팬게임. 원작 에셋(캐릭터 모델·소리 등)은 사용자가 직접 만들어 <code>assets/ip/</code>에 넣는다.</li>
 </ul>
@@ -648,6 +648,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <ul>
 <li>물가까지의 거리와 흐르는 방향은 <code>tools/build_level.py</code>가 <code>assets/textures/shore_map.png</code>(1024×1024, 1픽셀 1m)로 굽는다. 바다는 섬을 돌며 물가로 밀려오고, 폭포 아래 호수는 떨어진 곳에서 퍼지고, 물길은 폭포 쪽으로 흐른다.</li>
 <li>지도에 없는 물(웅덩이, 솟는 발판 위, 테스트 맵)은 자기 테두리까지의 거리로 칠하고 흐름은 없다.</li>
+<li>호수와 물길은 수면 한 장으로 그려 겹치는 면이 없다. 폭포는 물길과 같은 폭으로 수면 끝에서 시작해 둥글게 꺾여 내려오고, 아래 호수의 수면에서 끝난다. 지도는 위에서 본 평면이라 절벽 위아래의 물은 절벽을 경계로 자기 쪽 값만 읽는다.</li>
 <li>폭포도 같은 색으로 줄무늬를 또렷하게 끊는다. 맵 밖 수평선 아래는 먼 바다 색으로 채워 바다가 이어져 보이게 한다.</li>
 </ul>
 <h2 id="ui">UI</h2>
@@ -919,6 +920,11 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>0.1.01</td>
 <td>2026-12-21</td>
 <td>M1 이동: 플레이어(퍼덕 이동·차지 점프·에너지·물속 재생·달리기), 3인칭 카메라, HUD, 이동 테스트 맵, 입력 액션·충돌 레이어 등록. 플레이 테스트 반영: 차지 1칸 0.15초 → 0.8초, 코요테 타임·점프 버퍼 0.1초, 물속 재생 1초→0.2초로 가속</td>
+</tr>
+<tr>
+<td>0.1.10</td>
+<td>2026-12-25</td>
+<td>호수·물길·폭포가 만나는 곳의 겹친 면 제거: 호수와 물길을 수면 한 장으로 잇고, 폭포를 물길 폭에 맞춰 둥글게 꺾음. 물가에 튀어나온 바닥색 조각 제거</td>
 </tr>
 <tr>
 <td>0.1.09</td>

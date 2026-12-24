@@ -180,6 +180,7 @@ POOL_DEPTH, POOL_WATER = 0.45, -0.1
 ## 폭포로 이어지는 물길: 고원, 벽 끝 점, 호수 점, 반폭
 CHANNELS = [(FOREST, SMALL_FALL, (-30, -174), 3.5), (CLIFF, BIG_FALL, (-85, -70), 7.0)]
 CHANNEL_DEPTH = 0.5
+CHANNEL_BANK = 0.8  ## 물길 바닥에서 땅까지 올라오는 옆 폭
 PLATES = [
     ("PlateBeach", 70, 398, BEACH, 3), ("PlateForest", 254, 171, FOREST, 4), ("PlateCliff", -98, 142, CLIFF, 6), ("PlateSummit", 54, 40, PEAK, 10),
     ("PlateShortcut1", 148, -224, FOREST, 3), ("PlateShortcut2", -102, 54, CLIFF, 6), ("PlateShortcut3", 22, 110, SUMMIT, 10),
@@ -410,6 +411,12 @@ class Island:
             for p, d, half, notches in faces.get(i, []):
                 self.plain[i] = _flatten(self.plain[i], p, d, half)
                 cut = _flatten(cut, p, d, half, notches)
+            for g, (x, y), _, half in CHANNELS:  ## 벽 윗모서리가 물길 단면과 똑같이 꺾이게 한다
+                if g == i:
+                    for at in (x - half - CHANNEL_BANK, x - half, x + half, x + half + CHANNEL_BANK):
+                        a, b = cut, np.roll(cut, -1, axis=0)
+                        k = np.flatnonzero((np.abs(a[:, 1] - y) < 1e-6) & (np.abs(b[:, 1] - y) < 1e-6) & ((a[:, 0] - at) * (b[:, 0] - at) < 0))
+                        cut = np.insert(cut, k[0] + 1, (at, y), axis=0)
             self.outline[i] = resample(cut, 3.0, True)
             self.plain[i] = resample(self.plain[i], 3.0, True)
         self.ramps = []
@@ -529,7 +536,7 @@ class Island:
             if g == i:
                 z = z - POOL_DEPTH * smooth(self.basin(pts, x, y, rad, True) / 2.0)
         for half, across, on in self._channel(pts, i):
-            z = np.where(on & (across < half + 0.8), np.minimum(z, -CHANNEL_DEPTH * smooth((half + 0.8 - across) / 0.8)), z)
+            z = np.where(on & (across < half + CHANNEL_BANK), np.minimum(z, -CHANNEL_DEPTH * smooth((half + CHANNEL_BANK - across) / CHANNEL_BANK)), z)
         if i == BEACH:
             z = z + SEA_FLOOR * np.where(rim > 0, 0.0, np.clip(edge_dist(pts, self.plain[0]) / 20.0, 0, 1))
         return BASE[i] + z
