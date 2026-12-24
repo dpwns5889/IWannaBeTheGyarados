@@ -1,51 +1,17 @@
 extends SceneTree
-## 섬 흐름 점검: 구역 턱과 사탕마다 정해 둔 에너지로 닿고, 하나 적으면 못 닿는지 (기획서 섬 구성 > 배치)
+## 섬 흐름 점검: 구역 턱, 점프 지형의 단, 퍼즐이 정한 에너지로 되고 하나 적으면 안 되는지 (기획서 섬 구성 > 배치)
 
 const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_level_flow.json"
-
-## 구역 턱: 공터 위 위치(x, z. 여기서 턱을 찾아 바로 앞에 선다), 다가갈 방향, 필요 에너지, 위 고원 높이
-const GATES: Array[Array] = [
-	[Vector2(165, 262), "move_forward", 3, 30.0],
-	[Vector2(-144, -20), "move_right", 6, 90.0],
-	[Vector2(0, -133), "move_back", 10, 160.0],
-]
-## 길 밖의 벽은 최대 에너지로도 못 오른다: 이름, 출발 위치, 다가갈 방향, 위 고원 높이
-const WALLS: Array[Array] = [
-	["해변 → 숲 서쪽", Vector2(-375, 90), "move_right", 30.0],
-	["해변 → 숲 북쪽", Vector2(0, -420), "move_back", 30.0],
-	["숲 아래층 → 위층 동쪽", Vector2(258, 60), "move_left", 60.0],
-	["큰 폭포 호수 → 폭포 위", Vector2(-85, 120), "move_forward", 90.0],
-	["절벽 아래층 → 위층 동쪽", Vector2(180, -40), "move_left", 120.0],
-	["절벽 위층 → 정상 동쪽", Vector2(146, -90), "move_left", 160.0],
-]
-## 길 옆 비탈: 이름, 비탈 아래 위치, 비탈 쪽 방향
-const BANKS: Array[Array] = [
-	["해변 턱 앞", Vector2(160, 288), "move_forward"], ["절벽 유턴 길", Vector2(20, 108), "move_forward"], ["봉우리", Vector2(54, 24), "move_forward"],
-	["곶 언덕", Vector2(222, 404), "move_forward"],
-]
-const MAX_ENERGY: int = 16
-## 달려서 건너뛰기: 이름, 출발 위치(받침 윗면), 방향, 그 구역에서 쓸 수 있는 최대 에너지, 위 고원 높이
-const RUN_JUMPS: Array[Array] = [
-	["숲 위층 그루터기 → 절벽", Vector2(140, 140), "move_forward", 5, 90.0],
-	["절벽 위층 바위 → 정상", Vector2(98, -134), "move_left", 9, 160.0],
-]
-## 받침 위 사탕: 이름, 필요 에너지 (남쪽 2.5m에서 북쪽으로 다가간다)
-const PILLAR_CANDIES: Array[Array] = [
-	["Candy03", 2], ["Candy05", 3], ["Candy06", 4], ["Candy08", 5], ["Candy09", 5],
-	["Candy10", 6], ["Candy12", 7], ["Candy13", 8], ["Candy14", 9],
-]
-## 솟는 발판 옆 기둥: 사탕, 솟는 발판, 발판 위에서 필요 에너지, 땅에서(남쪽) 그 시점 최대 에너지로는 못 닿음
-const LIFT_CANDIES: Array[Array] = [
-	["Candy07", "Movers/LiftForest", 6, 8],
-	["Candy15", "Movers/LiftSummit", 11, 15],
-]
-## 돌집 사탕: 사탕, 문
-const HUT_CANDIES: Array[Array] = [["Candy04", "Movers/DoorBeach"], ["Candy11", "Movers/DoorCliff"]]
+## 섬 설계에서 뽑은 자리. tools/build_level.py가 만든다
+const POINTS_PATH: String = "res://tests/island_points.json"
 
 var _fails: int = 0
+var _save: Node
 var _level: Node
 var _player: Player
+var _rig: CameraRig
+var _points: Dictionary
 
 
 func _check(ok: bool, msg: String) -> void:
@@ -59,23 +25,86 @@ func _frames(n: int) -> void:
 		await physics_frame
 
 
-func _place(pos: Vector3, energy: int) -> void:
-	_player.global_position = pos
-	_player.velocity = Vector3.ZERO
+func _vec(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+
+func _place(pos: Vector3, energy: int, yaw: float = 0.0) -> void:
+	_player.warp(pos, yaw)
 	_player.max_energy = energy
 	_player.energy = energy
 	await _frames(20)
 
 
-## dir로 벽에 기댄 채 energy칸 차지해서 뛴다
-func _jump(dir: String, energy: int) -> void:
-	Input.action_press(dir)
+func _face(to: Vector3) -> void:
+	var d: Vector3 = to - _player.global_position
+	_rig.yaw = atan2(-d.x, -d.z)
+
+
+func _open() -> void:
+	_points = JSON.parse_string(FileAccess.get_file_as_string(POINTS_PATH))
+	_save = root.get_node("SaveData")
+	_save.path = PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_save.reset()
+	_save.player_position = _vec(_points["start"]) + Vector3(0, 0.05, 0)  ## 저장이 있는 것으로 해 오프닝을 건너뛴다
+	_level = (load(SCENE) as PackedScene).instantiate()
+	root.add_child(_level)
+	_player = _level.get_node("Player")
+	_rig = _player.get_node("CameraRig")
+	await _frames(30)
+
+
+func _close() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	print("점검 실패 %d건" % _fails)
+	quit(_fails)
+
+
+func _initialize() -> void:
+	_run()
+
+
+## 한자리에서 energy칸을 모아 to 쪽으로 뛴다. 닿은 뒤의 높이를 준다
+func _hop(to: Vector3, energy: int) -> float:
+	_face(to)
 	Input.action_press("jump")
-	await _frames(int(_player.tuning.charge_step_time * 60.0) * energy + 6)
+	await _frames(int(_player.tuning.charge_step_time * 60.0) * (energy - 1) + 6)
+	return await _leap(to)
+
+
+## 모으던 점프를 놓고 to 쪽으로 난다
+func _leap(to: Vector3) -> float:
+	_face(to)
 	Input.action_release("jump")
-	await _frames(150)
-	Input.action_release(dir)
+	Input.action_press("move_forward")
+	for i: int in 240:
+		await physics_frame
+		var left: Vector2 = Vector2(to.x - _player.global_position.x, to.z - _player.global_position.z)
+		if left.length() < 0.6:
+			Input.action_release("move_forward")
+		else:
+			_face(to)
+		if i > 15 and (_player.is_on_floor() or _player.is_in_water()):
+			break
 	await _frames(10)
+	Input.action_release("move_forward")
+	return _player.global_position.y
+
+
+## at으로 걸어간다
+func _walk_to(at: Vector3, frames: int = 900) -> bool:
+	Input.action_press("move_forward")
+	var ok: bool = false
+	for i: int in frames:
+		if Vector2(at.x - _player.global_position.x, at.z - _player.global_position.z).length() < 0.7:
+			ok = true
+			break
+		_face(at)
+		await physics_frame
+	Input.action_release("move_forward")
+	await _frames(3)
+	return ok
 
 
 func _has(path: String) -> bool:
@@ -83,181 +112,116 @@ func _has(path: String) -> bool:
 	return node != null and not node.is_queued_for_deletion()
 
 
-## (x, z)의 땅 위 5cm. 둘레 reach m에서 가장 높은 곳을 찾을 수도 있다 (울퉁불퉁한 바위 꼭대기에 세우기)
-func _ground(at: Vector2, reach: float = 0.0) -> Vector3:
-	var best: Vector3 = Vector3(at.x, -INF, at.y)
-	var n: int = int(reach / 0.25)
-	for ix: int in range(-n, n + 1):
-		for iz: int in range(-n, n + 1):
-			var from: Vector3 = Vector3(at.x + ix * 0.25, 300.0, at.y + iz * 0.25)
-			var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(
-				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 320.0, 1))
-			if not hit.is_empty() and (hit["position"] as Vector3).y > best.y + 0.001:
-				best = hit["position"]
-	return best + Vector3(0, 0.05, 0)
+func _ground(at: Vector3) -> float:
+	var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 300, at.z), Vector3(at.x, -20, at.z), 1))
+	return -INF if hit.is_empty() else (hit["position"] as Vector3).y
 
 
-## from에서 dir로 가며 2m 넘게 솟는 턱을 찾아 그 1m 앞의 땅을 준다
-func _before_wall(from: Vector2, dir: String) -> Vector3:
-	var step: Vector2 = {"move_forward": Vector2(0, -0.25), "move_back": Vector2(0, 0.25), "move_left": Vector2(-0.25, 0), "move_right": Vector2(0.25, 0)}[dir]
-	var last: float = _ground(from).y
-	for i: int in 400:
-		var here: float = _ground(from + step * i).y
-		if here > last + 2.0:
-			return _ground(from + step * (i - 5))
-		last = here
-	_check(false, "%s에서 %s 쪽에 턱이 있음" % [from, dir])
-	return _ground(from)
-
-
-func _initialize() -> void:
-	_run()
+## 발판 위에서 energy칸으로 뛰어 다시 착지한다
+func _stamp(plate: EnergyPlate, energy: int) -> void:
+	await _place(plate.global_position + Vector3(0, 0.3, 0), energy)
+	Input.action_press("jump")
+	await _frames(int(_player.tuning.charge_step_time * 60.0) * (energy - 1) + 6)
+	Input.action_release("jump")
+	await _frames(10)
+	for i: int in 240:
+		await physics_frame
+		if _player.is_on_floor():
+			break
+	await _frames(3)
 
 
 func _run() -> void:
-	var save: Node = root.get_node("SaveData")
-	save.path = PATH
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	save.reset()
-	save.player_position = Vector3(5, -0.8, 278.2)  ## 시작 위치. 저장이 있는 것으로 해 오프닝을 건너뛴다
-	_level = (load(SCENE) as PackedScene).instantiate()
-	root.add_child(_level)
-	_player = _level.get_node("Player")
-	await _frames(60)
-
-	## 구조: 사탕 15개(이름 고정), 발판마다 연결, 지형 충돌
-	var candies: Array[Node] = get_nodes_in_group("candy")
-	_check(candies.size() == 15, "사탕 15개 (실제 %d)" % candies.size())
-	for i: int in range(1, 16):
-		_check(_has("Candies/Candy%02d" % i), "Candy%02d 있음" % i)
+	await _open()
+	## 구조: 물건 수, 발판 연결
+	for entry: Array in [["candy", 15], ["pearl", 30], ["star", 12]]:
+		_check(get_nodes_in_group(entry[0]).size() == entry[1], "%s %d개" % entry)
 	for node: Node in get_nodes_in_group("energy_plate"):
-		var to_mover: bool = node.get_signal_connection_list("activated").any(
-			func(c: Dictionary) -> bool: return (c["callable"] as Callable).get_object() is Mover)
-		_check(to_mover, "%s가 문·솟는 발판에 연결" % node.name)
-	_check(_level.find_children("*", "StaticBody3D", true, false).size() >= 20, "섬 지형에 충돌이 있음")
-	_check(_player.is_on_floor() and _player.is_in_water(), "시작 장소는 얕은 물가 바닥")
+		_check(node.get_signal_connection_list("activated").any(func(c: Dictionary) -> bool: return (c["callable"] as Callable).get_object() is Mover), "%s가 문·솟는 발판에 연결" % node.name)
+	_check(_player.is_on_floor() and _player.is_in_water(), "시작 장소는 얕은 물가 바닥 (y %.2f)" % _player.global_position.y)
 
-	## 구역 턱: N이면 오르고 N-1이면 못 오른다
-	for gate: Array in GATES:
-		var pos: Vector3 = _before_wall(gate[0], gate[1])
-		var need: int = gate[2]
-		var top: float = gate[3]
-		await _place(pos, need - 1)
-		await _jump(gate[1], need - 1)
-		_check(_player.global_position.y < top - 1.0, "턱 %.1fm: 에너지 %d로는 못 오름 (y %.2f)" % [top, need - 1, _player.global_position.y])
-		await _place(pos, need)
-		await _jump(gate[1], need)
-		_check(_player.global_position.y > top - 0.2, "턱 %.1fm: 에너지 %d로 오름 (y %.2f)" % [top, need, _player.global_position.y])
+	## 구역 턱: 둘레 여러 곳에서 N이면 넘고 N-1이면 못 넘는다. 바위가 있는 곳은 건너뛴다
+	var tested: Dictionary[int, int] = {}
+	for gate: Dictionary in _points["gates"]:
+		var from: Vector3 = _vec(gate["from"])
+		var need: int = int(gate["energy"])
+		if absf(_ground(from) - from.y) > 0.4:
+			continue
+		tested[need] = tested.get(need, 0) + 1
+		var to: Vector3 = from + _vec(gate["dir"]) * 4.0
+		for energy: int in [need - 1, need]:
+			await _place(from + Vector3(0, 0.3, 0), energy)
+			var y: float = await _hop(to, energy)
+			_check((y > gate["top"] - 0.3) == (energy == need), "턱 %.1fm %s: 에너지 %d (y %.2f)" % [gate["top"], from.round(), energy, y])
+	for need: int in [3, 6, 10]:
+		_check(tested.get(need, 0) >= 8, "턱 %d칸을 8곳 넘게 점검 (%d)" % [need, tested.get(need, 0)])
 
-	## 길 옆 비탈: 걸어서도, 에너지 1로 뛰어서도 못 오른다 (땅의 기울기 자체는 tools/build_island.py가 검사한다)
-	for entry: Array in BANKS:
-		await _place(_ground(entry[1]), 1)
-		var low: float = _player.global_position.y
-		var top: float = low
-		Input.action_press(entry[2])
-		for turn: int in 8:
-			Input.action_press("jump")
-			await _frames(6)
-			Input.action_release("jump")
-			for i: int in 90:
+	## 점프 지형: 단마다
+	for jump: Dictionary in _points["jumps"]:
+		var to: Vector3 = _vec(jump["to"])
+		for energy: int in [int(jump["energy"]) - 1, int(jump["energy"])]:
+			if energy == 0:
+				continue
+			await _place(_vec(jump["from"]) + Vector3(0, 0.15, 0), energy)
+			var y: float = await _hop(to, energy)
+			_check((y > to.y - 0.3) == (energy == int(jump["energy"])), "%s: 에너지 %d (y %.2f, 단 %.2f)" % [jump["name"], energy, y, to.y])
+
+	## 왕복 발판: 바위 → 발판 → 기둥
+	for entry: Array in [["ShuttleForest", "Candy08", 8], ["ShuttleSummit", "Candy13", 11]]:
+		var shuttle: Shuttle = _level.get_node("Movers/" + entry[0])
+		var candy: Vector3 = (_level.get_node("Candies/" + entry[1]) as Node3D).global_position
+		for energy: int in [entry[2] - 1, entry[2]]:
+			while shuttle.global_position.distance_to(shuttle._start) > 0.05:
 				await physics_frame
-				top = maxf(top, _player.global_position.y)
-			_player.energy = 1.0
-		Input.action_release(entry[2])
-		_check(top - low < 5.5, "%s 비탈은 여덟 번 뛰어도 못 오름 (%.1f → %.1f)" % [entry[0], low, top])
+			await _place(shuttle.global_position + Vector3(0, 0.3, 0), energy)
+			Input.action_press("jump")  ## 타고 가며 모은다
+			while shuttle.global_position.distance_to(shuttle._start + shuttle.offset) > 0.05 or _player.charge < energy:
+				await physics_frame
+				if not _player.is_on_floor():
+					break
+			_check(_player.is_on_floor() and _player.global_position.distance_to(shuttle.global_position) < 1.0, "%s를 타고 건넘" % entry[0])
+			await _leap(candy)
+			_check(_has("Candies/" + entry[1]) != (energy == entry[2]), "%s: 발판에서 에너지 %d" % [entry[1], energy])
 
-	## 길 밖의 벽: 최대 에너지로도 못 오른다 (뛰긴 뛰었는지도 본다)
-	for entry: Array in WALLS:
-		## 폭포 아래 호수는 물에 떠서 다가간다
-		var from: Vector3 = _ground(entry[1]) if entry[0].begins_with("큰 폭포") else _before_wall(entry[1], entry[2])
-		await _place(from, MAX_ENERGY)
-		var jumps: Array[int] = []
-		var on_jump: Callable = func(used: int) -> void: jumps.append(used)
-		_player.jumped.connect(on_jump)
-		await _jump(entry[2], MAX_ENERGY)
-		_player.jumped.disconnect(on_jump)
-		_check(jumps == [MAX_ENERGY], "%s: 최대 에너지로 뜀 (실제 %s)" % [entry[0], jumps])
-		_check(_player.global_position.y > from.y - 2.0, "%s: 벽을 뚫고 떨어지지 않음 (y %.2f)" % [entry[0], _player.global_position.y])
-		_check(_player.global_position.y < entry[3] - 1.0, "%s: 최대 에너지로도 못 오름 (y %.2f)" % [entry[0], _player.global_position.y])
-
-	## 받침 위 사탕
-	for entry: Array in PILLAR_CANDIES:
-		var path: String = "Candies/" + entry[0]
-		var candy: Node3D = _level.get_node(path)
-		var start: Vector3 = _ground(Vector2(candy.global_position.x, candy.global_position.z + 2.5))
-		var need: int = entry[1]
-		if need > 1:
-			await _place(start, need - 1)
-			await _jump("move_forward", need - 1)
-			_check(_has(path), "%s: 에너지 %d로는 못 닿음" % [entry[0], need - 1])
-		await _place(start, need)
-		await _jump("move_forward", need)
-		_check(not _has(path), "%s: 에너지 %d로 닿음" % [entry[0], need])
-
-	## 솟는 발판 옆 기둥: 땅에서는 그 시점 최대 에너지로도 못 닿고, 솟은 발판 위 물에서는 닿는다
-	for entry: Array in LIFT_CANDIES:
-		var path: String = "Candies/" + entry[0]
-		var lift: Mover = _level.get_node(entry[1])
-		var candy: Node3D = _level.get_node(path)
-		var ground: Vector3 = Vector3(candy.global_position.x, lift.global_position.y - 0.15, candy.global_position.z + 2.5)
-		await _place(ground, entry[3])
-		await _jump("move_forward", entry[3])
-		_check(_has(path), "%s: 땅에서 에너지 %d로는 못 닿음" % [entry[0], entry[3]])
-		lift.activate(false)  ## activate(true) 직후의 global_position은 다음 물리 프레임까지 옛 값이라 쓰지 않는다
+	## 솟는 발판: 땅에서는 그 시점 최대 에너지로 못 닿고, 솟은 발판 위 물에서는 닿는다
+	for entry: Array in [["LiftForest", "Candy07", "PlateForest", 6, 8], ["LiftSummit", "Candy15", "PlateSummit", 11, 15]]:
+		var lift: Mover = _level.get_node("Movers/" + entry[0])
+		var candy: Vector3 = (_level.get_node("Candies/" + entry[1]) as Node3D).global_position
+		await _place(Vector3(candy.x, lift.global_position.y, candy.z + 2.5), entry[4])
+		await _hop(candy, entry[4])
+		_check(_has("Candies/" + entry[1]), "%s: 땅에서 에너지 %d로는 못 닿음" % [entry[1], entry[4]])
+		var plate: EnergyPlate = _level.get_node("Plates/" + entry[2])
+		await _stamp(plate, plate.required - 1)
+		_check(not plate.pressed, "%s: 하나 모자라면 안 눌림" % entry[2])
+		await _stamp(plate, plate.required)
+		_check(plate.pressed and "Plates/" + entry[2] in _save.pressed, "%s: 눌리고 저장됨" % entry[2])
 		await _frames(90)
-		var on_lift: Vector3 = lift.global_position + Vector3(1.0, 0.3, 0)
-		await _place(on_lift, entry[2] - 1)
-		_check(_player.is_in_water(), "%s: 솟은 발판 위는 물" % entry[0])
-		await _jump("move_right", entry[2] - 1)
-		_check(_has(path), "%s: 발판 위에서 에너지 %d로는 못 닿음" % [entry[0], entry[2] - 1])
-		await _place(on_lift, entry[2])
-		await _jump("move_right", entry[2])
-		_check(not _has(path), "%s: 발판 위에서 에너지 %d로 닿음" % [entry[0], entry[2]])
+		for energy: int in [entry[3] - 1, entry[3]]:
+			await _place(lift.global_position + Vector3(0.5, 0.4, 0), energy)
+			_check(_player.is_in_water(), "%s 위는 물" % entry[0])
+			await _hop(candy, energy)
+			_check(_has("Candies/" + entry[1]) != (energy == entry[3]), "%s: 발판 위에서 에너지 %d" % [entry[1], energy])
 
-	## 돌집: 문이 닫혀 있으면 못 들어가고, 열리면 걸어 들어가 먹는다
-	for entry: Array in HUT_CANDIES:
-		var path: String = "Candies/" + entry[0]
-		var door: Mover = _level.get_node(entry[1])
-		var outside: Vector3 = door.global_position + Vector3(0, -1.0, -2.0)
-		for open: bool in [false, true]:
-			if open:
-				door.activate(true)
-			await _place(outside, 1)
-			Input.action_press("move_back")
+	## 돌집: 발판을 누르고 걸어가 문으로 들어가 먹는다
+	for entry: Array in [["DoorBeach", "Candy04", "PlateBeach"], ["DoorForest", "Candy06", "PlateForestTimed"], ["DoorCliffTimed", "Candy10", "PlateCliffTimed"], ["DoorCliff", "Candy11", "PlateCliff"]]:
+		var door: Mover = _level.get_node("Movers/" + entry[0])
+		var plate: EnergyPlate = _level.get_node("Plates/" + entry[2])
+		var inside: Vector3 = (_level.get_node("Candies/" + entry[1]) as Node3D).global_position
+		var front: Vector3 = Vector3(inside.x, inside.y - 0.6, inside.z - 5.0)
+		await _place(front, 1)
+		await _walk_to(inside, 120)
+		_check(_has("Candies/" + entry[1]), "%s: 닫혀 있으면 못 들어감" % entry[0])
+		await _stamp(plate, plate.required)
+		_check(plate.pressed, "%s 눌림" % entry[2])
+		_check(await _walk_to(front, 1300) and await _walk_to(inside, 200), "%s: 걸어서 들어감 (%s, 문 %s)" % [entry[0], _player.global_position.round(), front.round()])
+		_check(not _has("Candies/" + entry[1]), "%s 먹음" % entry[1])
+		if plate.open_time > 0.0:
+			while plate.pressed:
+				await physics_frame
 			await _frames(120)
-			Input.action_release("move_back")
-			_check(_has(path) != open, "%s: 문이 %s" % [entry[0], "열리면 먹음" if open else "닫혀 있으면 못 먹음"])
-
-	## 달려서 건너뛰기: 제자리에서 차지하고 떼는 순간 달린다. 사탕·솟는 발판이 끝난 뒤라 여기서 본다
-	_player.has_run_skill = true
-	for entry: Array in RUN_JUMPS:
-		var energy: int = entry[3]
-		var top: Vector3 = _ground(entry[1], 2.0)
-		await _place(top, energy + 1)
-		for i: int in 60:
-			if _player.is_on_floor():
-				break
-			await physics_frame
-		_player.energy = energy + 0.9  ## 달리기 소모로 한 칸 줄지 않게 넉넉히
-		_check(_player.is_on_floor(), "%s: 출발 위치에 섬" % entry[0])
-		_check(absf(_player.global_position.y - top.y) < 0.5, "%s: 바닥을 뚫지 않음 (y %.2f, 바닥 %.2f)" % [entry[0], _player.global_position.y, top.y])
-		Input.action_press("jump")
-		await _frames(int(_player.tuning.charge_step_time * 60.0) * energy - 6)
-		var charged: int = _player.charge
-		Input.action_press(entry[2])
-		Input.action_press("run")
-		Input.action_release("jump")
-		await _frames(2)
-		var speed: float = Vector2(_player.velocity.x, _player.velocity.z).length()
-		_check(charged == energy and speed > 11.0, "%s: 에너지 %d로 달려 뜀 (차지 %d, 속도 %.1f)" % [entry[0], energy, charged, speed])
-		var over: bool = false
-		for i: int in 240:
-			await physics_frame
-			over = over or _player.global_position.y > entry[4] - 0.2
-		Input.action_release(entry[2])
-		Input.action_release("run")
-		_check(not over, "%s: 달려도 못 건너뜀" % entry[0])
-
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	print("점검 실패 %d건" % _fails)
-	quit(_fails)
+			_check(door.position.distance_to(door._start) > 2.0, "%s: 안에 있으면 닫히지 않음" % entry[0])
+			_check(await _walk_to(front, 200), "%s에서 걸어 나옴" % entry[0])
+			await _frames(120)
+			_check(door.position.distance_to(door._start) < 0.05, "%s: 나오면 닫힘" % entry[0])
+			_check(not "Plates/" + entry[2] in _save.pressed, "시간제 발판은 저장하지 않음")
+	await _close()

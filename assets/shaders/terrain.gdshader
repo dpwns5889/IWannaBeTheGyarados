@@ -2,12 +2,11 @@ shader_type spatial;
 // 섬 지형: 땅에는 흙길을, 벽에는 점프 높이 가로 선을 그린다 (기획서 섬 구성 > 배치)
 
 uniform vec3 color : source_color = vec3(0.5);
-// 경사로 윗면 재질(tools/build_island.py의 trail, trail_side)과 같은 선형 색
 uniform vec3 trail_color = vec3(0.50, 0.28, 0.14);
 uniform vec3 side_trail_color = vec3(0.68, 0.47, 0.26);
 // 길 지도: R = 메인 길까지, G = 샛길까지 거리 / 16m (tools/build_level.py)
 uniform sampler2D trail_map : filter_linear, repeat_disable;
-uniform float map_size = 1024.0;
+uniform float map_size = 1536.0;
 uniform float main_half = 5.0;
 uniform float side_half = 2.5;
 // 선 굵기(m)와 진하기. 3번째마다 굵고 짙다
