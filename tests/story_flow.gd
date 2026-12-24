@@ -41,7 +41,17 @@ func _read() -> String:
 	return text
 
 
+## 씬 교체는 화면 프레임에 일어나 물리 프레임 수로는 셀 수 없다. 씬이 열릴 때까지 기다린다
+func _opened(scene_name: String) -> void:
+	for i: int in 600:
+		if current_scene != null and current_scene.name == scene_name and current_scene.is_node_ready():
+			break
+		await process_frame
+	await _frames(5)
+
+
 func _bind_level() -> void:
+	await _opened("Level01")
 	await _frames(20)
 	_player = current_scene.get_node("Player")
 	_dialog = current_scene.get_node("Story/DialogBox")
@@ -79,7 +89,7 @@ func _run() -> void:
 
 	## 타이틀: 저장이 없으면 이어하기가 없고, 새 게임은 오프닝부터
 	change_scene_to_file(TITLE)
-	await _frames(5)
+	await _opened("Title")
 	_check(not current_scene.get_node("Center/Rows/Continue").visible, "저장이 없으면 이어하기 숨김")
 	current_scene.get_node("Center/Rows/NewGame").pressed.emit()
 	await _bind_level()
@@ -139,7 +149,7 @@ func _run() -> void:
 	## 타이틀로 → 이어하기: 클리어 상태로, 오프닝 없이
 	await _tap("pause")
 	current_scene.get_node("HUD/PauseMenu/Center/Rows/ToTitle").pressed.emit()
-	await _frames(5)
+	await _opened("Title")
 	_check(not paused and current_scene.name == "Title", "일시정지에서 타이틀로")
 	_check(current_scene.get_node("Center/Rows/Continue").visible, "저장했으면 이어하기 보임")
 	current_scene.get_node("Center/Rows/NewGame").pressed.emit()
