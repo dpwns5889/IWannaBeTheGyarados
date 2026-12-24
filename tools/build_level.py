@@ -51,21 +51,21 @@ def build_maps(island):
         shore[at[on]] = dist[on]
         flow[at[on]] = direction[on]
 
-    falls = {"LakeFall": L.BIG_FALL, "LakeSmallFall": L.SMALL_FALL}
     t = np.linspace(0, 1, 400)
     for n, x, y, rad, _ in L.POOLS:
         at = np.flatnonzero(np.hypot(pts[:, 0] - x, pts[:, 1] - y) < rad * 1.12 + 5.0)
         away = pts[at] - np.array((x, y), float)
         away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1.0)[:, None]
         pour(at, island.basin(pts[at], x, y, rad, True) - 2.0 * t[np.argmax(L.POOL_DEPTH * L.smooth(t) >= -L.POOL_WATER)], np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
-    for n, x, y, rad, _ in L.LAKES:
-        at = np.flatnonzero(np.hypot(pts[:, 0] - x, pts[:, 1] - y) < rad * 1.12 + 5.0)
-        slope = min(8.0, rad * 0.6)
-        dist = island.basin(pts[at], x, y, rad, True) - slope * t[np.argmax(min(3.5, rad * 0.35) * L.smooth(t) >= -L.LAKE_WATER)]
+    for lake in L.LAKES:
+        n, spine = lake[0], np.array(lake[2], float)
+        at = np.flatnonzero(((pts > (spine[:, :2] - spine[:, 2:]).min(0) - 7) & (pts < (spine[:, :2] + spine[:, 2:]).max(0) + 7)).all(1))
+        depth, slope = L.lake_bowl(lake)
+        dist = L.lake_basin(pts[at], lake) - slope * t[np.argmax(depth * L.smooth(t) >= -L.LAKE_WATER)]
         ## 폭포 아래 호수는 떨어진 곳에서 퍼져 나가고, 나머지는 천천히 돈다
-        away = pts[at] - np.array(falls.get(n, (x, y)), float)
+        away = pts[at] - np.array(L.FALL_LAKES.get(n, spine[:, :2].mean(0)), float)
         away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1.0)[:, None]
-        pour(at, dist, away * 0.8 if n in falls else np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
+        pour(at, dist, away * 0.8 if n in L.FALL_LAKES else np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
     for _, a, b, width in L.CHANNELS:
         a, b = np.array(a, float), np.array(b, float)
         u = (b - a) / np.hypot(*(b - a))
@@ -101,13 +101,20 @@ def build_level(island):
     node("Waters", ".")
     depth, size = L.SEA_LEVEL - L.SEA_FLOOR, 2 * L.MAP_HALF
     node("Sea", "Waters", "2", place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + vec(size, depth, size), "on_map = true")
-    for n, x, y, r, _ in L.LAKES:
-        node(n, "Waters", "2", place(x, y, height[n] + L.LAKE_WATER - 1.5), "size = " + vec(r * 2.24, 3, r * 2.24), "is_round = true", "on_map = true")
+    rings = {}
+    for lake in L.LAKES:  ## 원점은 가장 넓은 곳
+        n, (x, y, _) = lake[0], max(lake[2], key=lambda s: s[2])
+        rings[n] = L.lake_ring(lake, -L.LAKE_MARGIN)
+        flat = ", ".join("%s, %s" % (num(round(px - x, 2)), num(round(y - py, 2))) for px, py in rings[n])
+        node(n, "Waters", "2", place(x, y, height[n] + L.LAKE_WATER - 1.5), "size = " + vec(1, 3, 1), "outline = PackedVector2Array(%s)" % flat, "on_map = true")
     for n, x, y, r, _ in L.POOLS:
         node(n, "Waters", "2", place(x, y, height[n] + L.POOL_WATER - 0.3), "size = " + vec(r * 2.24, 0.6, r * 2.24), "is_round = true", "on_map = true")
     for k, (g, a, b, half) in enumerate(L.CHANNELS):  ## 벽 끝에서 호수 물 안까지. 물길은 남북으로만 둔다
-        rad = next(l[3] for l in L.LAKES if l[1:3] == b)
-        length = abs(b[1] - a[1]) - math.sqrt((rad * 1.12) ** 2 - (half + 0.5) ** 2)
+        ring = rings["LakeStream" if g == L.FOREST else "LakeCliff"]
+        length = 0.0
+        for side in (-half - 0.5, half + 0.5):  ## 물길 양옆이 모두 호수 물에 닿는 곳까지
+            line = np.array([(a[0] + side, y) for y in np.arange(a[1], b[1], 0.1)])
+            length = max(length, 0.1 * float(np.argmax(L.inside(line, ring))))
         if length > 0:
             node("Stream%d" % (k + 1), "Waters", "2", place(a[0], a[1] + length / 2, L.BASE[g] + L.LAKE_WATER - 0.4), "size = " + vec(2 * half + 1, 0.8, length), "on_map = true")
     node("Waterfalls", ".")

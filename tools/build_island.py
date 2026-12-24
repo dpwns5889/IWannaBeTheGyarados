@@ -151,18 +151,24 @@ def build():
             grid = grid[np.concatenate([np.hypot(*(q[:, None] - edges[None]).transpose(2, 0, 1)).min(1) > 1.25 for q in np.array_split(grid, len(grid) // 2000 + 1)])]
         extra = list(edges)
         keep = np.ones(len(grid), bool)
-        for k, (_, x, y, rad, g) in enumerate(L.LAKES + L.POOLS):
+        for _, x, y, rad, g in L.POOLS:
             if g != i:
                 continue
-            is_lake = k < len(L.LAKES)
-            keep &= island.basin(grid, x, y, rad, True) < -3.0 if rad < 16 else np.abs(island.basin(grid, x, y, rad, True) - 2.6) > 6.5
-            for inset in ([-2.6, 0, 1.5, 3, 5, 8] if is_lake else [-2.0, 0, 0.7, 1.4, 2.1, 5]):
+            keep &= island.basin(grid, x, y, rad, True) < -3.0
+            for inset in (-2.0, 0, 0.7, 1.4, 2.1, 5):
                 for th in np.linspace(0, 2 * math.pi, max(10, int(2 * math.pi * (rad - max(inset, 0)) / 2.0)), endpoint=False):
                     rr = island.lake_radius(x, y, rad, th) - inset
                     if rr > 0.6:
                         extra.append((x + rr * math.cos(th), y + rr * math.sin(th)))
-            if rad < 16:
-                extra.append((x, y))
+            extra.append((x, y))
+        for lake in L.LAKES:  ## 물가는 등고선을 따라, 안쪽은 촘촘한 격자로
+            if lake[1] == i:
+                keep &= L.lake_basin(grid, lake) < -3.2
+                extra += [q for inset in (-2.4, -0.8, 0.5) for q in L.lake_ring(lake, inset)]
+                spine = np.array(lake[2], float)
+                low, high = (spine[:, :2] - spine[:, 2:]).min(0) - 4, (spine[:, :2] + spine[:, 2:]).max(0) + 4
+                inner = np.stack(np.meshgrid(np.arange(low[0], high[0], 1.8), np.arange(low[1], high[1], 1.8)), 2).reshape(-1, 2)
+                extra += list(inner[L.lake_basin(inner, lake) > 1.6])
         for g, a, b, half in L.CHANNELS:
             if g == i:
                 a, b = np.array(a, float), np.array(b, float)
@@ -191,9 +197,9 @@ def build():
         dark = {L.FOREST: "grass_dark", L.FOREST_TOP: "grass_dark"}.get(i, names[i])
         mat = np.where(L.noise(center[:, 0] / 17, center[:, 1] / 17, 3) > 0.25, dark, names[i]).astype(object)
         zc = z[tri].mean(1)
-        for n, x, y, rad, g in L.LAKES:
-            if g == i:
-                mat[(np.hypot(center[:, 0] - x, center[:, 1] - y) < rad * 1.11) & (zc < levels[n] - 0.4)] = "seabed"
+        for lake in L.LAKES:
+            if lake[1] == i:
+                mat[(L.lake_basin(center, lake) > 0) & (zc < levels[lake[0]] - 0.4)] = "seabed"
         road = island.bank(center, i)[1]
         mat[road == 1], mat[road == 2] = "trail", "trail_side"
         on_bank = island.bank(flat, i)[0] > L.BASE[i] + island._natural(flat, i)[0] - 1.0

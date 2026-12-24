@@ -150,14 +150,26 @@ PILLARS = [
 ]
 PILLAR_HALF = 1.5
 HUTS = [("HutBeach", 30, 400, BEACH), ("HutCliff", -88, 186, CLIFF)]
-GROUND_CANDIES = {"Candy01": (46, -242, BEACH), "Candy02": (SMALL_FALL[0], SMALL_FALL[1] + 3, BEACH), "Candy04": HUTS[0][1:], "Candy11": HUTS[1][1:]}
-## 호수: 이름, x, y, 반지름, 고원. 웅덩이는 얕아서 걸어 들어간다. 길에서 각각 5m, 3m 이상 떨어져야 한다 (check)
+GROUND_CANDIES = {"Candy01": (46, -242, BEACH), "Candy02": (SMALL_FALL[0], SMALL_FALL[1] + 4.5, BEACH), "Candy04": HUTS[0][1:], "Candy11": HUTS[1][1:]}
+## 호수: 이름, 고원, 줄기 [(x, y, 반지름), ...]. 원을 차례로 이은 모양이 물가다. 길에서 5m 이상 떨어져야 한다 (check)
 LAKES = [
-    ("LakeSmallFall", -30, -222, 17, BEACH), ("LakeBeach", -374, 45, 20, BEACH), ("LakeBig", -246, 30, 49.5, FOREST), ("LakeEast", 295, 52, 28, FOREST),
-    ("LakeNorth", 24, 326, 18, FOREST), ("LakeStream", -30, -174, 19.5, FOREST), ("LakeFall", -82, -126, 22, FOREST_TOP), ("LakeCliff", -85, -70, 25, CLIFF),
-    ("LakeCliffEast", 190, 95, 14, CLIFF), ("LakeSummit", -34, 34, 12, SUMMIT),
+    ("LakeSmallFall", BEACH, [(-47, -212, 11), (-30, -211, 15), (-24, -222, 15), (-10, -214, 11)]),
+    ("LakeBeach", BEACH, [(-380, 20, 12), (-376, 46, 18), (-372, 72, 11)]),
+    ("LakeBig", FOREST, [(-271, 52, 21), (-246, 55, 23.5), (-222, 30, 25.5), (-239, -7, 25), (-271, -7, 21)]),
+    ("LakeEast", FOREST, [(294, 24, 14), (304, 52, 20), (292, 82, 14)]),
+    ("LakeNorth", FOREST, [(-6, 324, 9), (22, 329, 13), (52, 324, 9)]),
+    ("LakeStream", FOREST, [(-34, -176, 15), (-19, -175, 14), (1, -181, 8)]),
+    ("LakeFall", FOREST_TOP, [(-104, -112, 13), (-84, -112, 16), (-82, -128, 13), (-84, -112, 16), (-62, -112, 12)]),
+    ("LakeCliff", CLIFF, [(-85, -82, 15), (-85, -70, 15), (-99, -58, 15), (-85, -70, 15), (-73, -60, 12)]),
+    ("LakeCliffEast", CLIFF, [(184, 78, 7), (192, 94, 10), (186, 112, 7)]),
+    ("LakeSummit", SUMMIT, [(-42, 40, 8), (-32, 29, 9)]),
 ]
+## 폭포 아래 호수와 그 폭포. 작은 폭포 쪽 물은 벽에서 LAKE_BEHIND만큼 들어간 곳에서 끝나 굴 안쪽은 땅이다
+FALL_LAKES = {"LakeSmallFall": SMALL_FALL, "LakeFall": BIG_FALL}
+LAKE_BEHIND = 3.0
+LAKE_MARGIN = 1.5  ## 물 영역을 물가 밖 땅속으로 넓히는 정도
 LAKE_WATER = -0.3
+## 웅덩이: 이름, x, y, 반지름, 고원. 얕아서 걸어 들어간다. 길에서 3m 이상 떨어져야 한다 (check)
 POOLS = [
     ("PoolCape", 252, -340, 9, BEACH), ("PoolPlateBeach", 48, 378, 8, BEACH), ("PoolShortcut1", 122, -214, 8, FOREST), ("PoolCandy05", 272, 7, 8, FOREST),
     ("PoolCandy06", -228, 205, 8, FOREST), ("PoolPlateForest", 277, 160, 9, FOREST), ("PoolCandy08", 108, -144, 9, FOREST_TOP), ("PoolShortcut2", -87, 72, 8, CLIFF),
@@ -260,7 +272,7 @@ def resample(line, step, closed=False):
     nxt = np.roll(line, -1, axis=0) if closed else line[1:]
     out = []
     for a, b in zip(line, nxt):
-        n = max(1, int(math.ceil(np.hypot(*(b - a)) / step)))
+        n = max(1, int(math.ceil(np.hypot(*(b - a)[:2]) / step)))
         out += [a + (b - a) * i / n for i in range(n)]
     return np.array(out if closed else out + [line[-1]])
 
@@ -333,6 +345,55 @@ def wavy(line, main):
     return line + np.stack([-way[:, 1], way[:, 0]], 1) * swing[:, None]
 
 
+def lake_spots(lake, step=6.0):
+    """호수 줄기를 step보다 촘촘한 원 (x, y, 반지름)으로 나눈다"""
+    return resample(lake[2], step)
+
+
+def lake_bowl(lake):
+    """호수의 (깊이, 물가에서 가장 깊은 곳까지 거리)"""
+    rad = max(r for *_, r in lake[2])
+    return min(3.5, rad * 0.35), min(8.0, rad * 0.75)
+
+
+def lake_basin(pts, lake):
+    """물가 안쪽으로 들어온 거리(어림값, 밖은 음수)"""
+    pts, spine = np.asarray(pts, float), np.array(lake[2], float)
+    best = np.full(len(pts), -1e9)
+    for a, b in zip(spine, spine[1:]):
+        d, t = _to_segments(pts, a[None, :2], (b - a)[None, :2])
+        v = a[2] + (b[2] - a[2]) * t[:, 0] - d[:, 0]
+        h = np.maximum(5.0 - np.abs(best - v), 0.0)  ## 이음새를 둥글게
+        best = np.maximum(best, v) + h * h / 20.0
+    best += 1.2 * noise(pts[:, 0] / 9, pts[:, 1] / 9, 50)
+    if lake[0] == "LakeSmallFall":
+        best = np.minimum(best, SMALL_FALL[1] + LAKE_BEHIND - pts[:, 1])
+    return best
+
+
+def lake_ring(lake, inset, step=2.0):
+    """lake_basin이 inset인 등고선을 따라 한 바퀴 도는 점들 (반시계)"""
+    value = lambda q: lake_basin(np.array(q), lake)
+
+    def snap(p):
+        for _ in range(4):
+            v = value([p, p + (0.05, 0), p + (0, 0.05)])
+            grad = (v[1:] - v[0]) / 0.05
+            p = p + grad * (inset - v[0]) / max(grad @ grad, 0.25)
+        return p, grad / max(np.hypot(*grad), 1e-6)
+    spine = np.array(lake[2], float)
+    x, y, _ = spine[spine[:, 1].argmin()]  ## 가장 남쪽 원의 아래에서 시작한다
+    line = np.stack([np.full(400, x), y - np.arange(400) * 0.25], 1)
+    p, grad = snap(line[np.argmax(value(line) < inset)])
+    ring = [p]
+    for _ in range(2000):
+        p, grad = snap(p + step * np.array([grad[1], -grad[0]]))
+        if len(ring) > 3 and np.hypot(*(p - ring[0])) < step * 0.8:
+            return np.array(ring)
+        ring.append(p)
+    raise AssertionError("%s 물가가 한 바퀴로 이어지지 않음" % lake[0])
+
+
 def side_of(d):
     return np.array([d[1], -d[0]], float)
 
@@ -379,7 +440,8 @@ class Island:
         f = [(n, x, y, g, 12.0) for n, x, y, g, _, _ in PILLARS if not isinstance(g, str)]
         f += [(n, x, y, g, 7.0) for n, x, y, g in HUTS] + [(n, x, y, g, 9.0) for n, x, y, g, _ in CAVES]
         f += [(n, x, y, g, 4.0) for n, x, y, g, _ in PLATES] + [("Researcher", *RESEARCHER, FOREST, 5.0), ("Candy01", *GROUND_CANDIES["Candy01"], 3.0)]
-        f += [(n, x, y, g, r * 1.11 + 3.0) for n, x, y, r, g in LAKES] + [(n, x, y, g, r * 1.11 + 2.5) for n, x, y, r, g in POOLS]
+        f += [(lake[0] + ("~%d" % k if k else ""), x, y, lake[1], r + 5.0) for lake in LAKES for k, (x, y, r) in enumerate(lake_spots(lake))]
+        f += [(n, x, y, g, r * 1.11 + 2.5) for n, x, y, r, g in POOLS]
         f += [("Knoll" + n, x, y, g, knoll_reach(r, h) + 2.0) for n, x, y, r, g, h, _ in KNOLLS]
         fixed = {"LakeStream": 0.0, "LakeCliff": 0.0}
         for n, _, _, low, top, pts in _ramps():
@@ -459,9 +521,10 @@ class Island:
         z = np.where(heap < -90, z, z + (heap - z) * mix + soft * mix * (1 - mix))
         for half, across, on in self._channel(pts, i):
             z = np.where(on & (across < half + 2.0), 0.0, z)
-        for _, x, y, rad, g in LAKES:
-            if g == i:
-                z = z - min(3.5, rad * 0.35) * smooth(self.basin(pts, x, y, rad, True) / min(8.0, rad * 0.6))
+        for lake in LAKES:
+            if lake[1] == i:
+                depth, reach = lake_bowl(lake)
+                z = z - depth * smooth(lake_basin(pts, lake) / reach)
         for _, x, y, rad, g in POOLS:
             if g == i:
                 z = z - POOL_DEPTH * smooth(self.basin(pts, x, y, rad, True) / 2.0)
@@ -607,7 +670,8 @@ class Island:
             self.bank(r[3][:, :2], r[6])
             if self.buried > 1.2:
                 bad.append("경사로 %s 다른 비탈이 덮음 %.1f" % (r[0], self.buried))
-        spots = [(n, x, y, r * 1.11, 5.0) for n, x, y, r, _ in LAKES] + [(n, x, y, r * 1.11, 3.0) for n, x, y, r, _ in POOLS]
+        spots = [(lake[0], x, y, r + 2.0, 5.0) for lake in LAKES for x, y, r in lake_spots(lake)]
+        spots += [(n, x, y, r * 1.11, 3.0) for n, x, y, r, _ in POOLS]
         spots += [(n, x, y, 2.2, 0.5) for n, x, y, *_ in PILLARS if n not in ("Candy03", "Candy05", "Candy06")] + [(n, x, y, 3.6, 0.5) for n, x, y, _ in HUTS]
         spots += [(n, x, y, 1.5, 0.0) for n, x, y, *_ in PLATES] + [(n, x, y, 6.0, 0.0) for n, x, y, *_ in CAVES]
         spots += [("Spire%d" % k, x, y, r, 1.0) for k, (x, y, r, _) in enumerate(SPIRES)]
@@ -621,9 +685,9 @@ class Island:
                 if d < gap and not name.endswith(n) and (main or n in water or n.startswith(("Spire", "Cave"))):
                     bad.append("%s - %s 거리 %.1f" % (n, name, d))
             for m, x2, y2, r2, _ in spots[:k]:
-                if not (n in falls and m in falls) and math.hypot(x - x2, y - y2) < r + r2 + 1.0:
+                if n != m and not (n in falls and m in falls) and math.hypot(x - x2, y - y2) < r + r2 + 1.0:
                     bad.append("%s - %s 겹침 %.1f" % (n, m, math.hypot(x - x2, y - y2) - r - r2))
-            if not n.startswith("Spire"):
+            if not n.startswith("Spire") and n not in FALL_LAKES:  ## 폭포 아래 호수는 절벽에 붙는다
                 d = float(edge(p)[0]) - r
                 if d < (0.0 if n in falls else 1.5):
                     bad.append("%s 가장자리 여유 %.1f" % (n, d))
@@ -633,6 +697,13 @@ class Island:
                     over = float((self.bank(ring, i)[0] - self._natural(ring, i)[0] - BASE[i]).max())
                     if over > 1.0:
                         bad.append("%s 비탈에 묻힘 %.1f" % (n, over))
+        for lake in LAKES:
+            if lake[0] in FALL_LAKES:
+                (fx, fy), half = FALL_LAKES[lake[0]], next(c[3] for c in CHANNELS if c[1] == FALL_LAKES[lake[0]])
+                foot = np.array([(x, fy - 0.3) for x in np.linspace(fx - half, fx + half, 9)])
+                deep = self.levels[lake[0]] + LAKE_WATER - self.height(foot, lake[1])
+                if deep.min() < 0.5:
+                    bad.append("%s 폭포 밑 물 깊이 %.2f" % (lake[0], deep.min()))
         for r in self.ramps:
             way = np.gradient(r[3][:, :2], axis=0)
             turn = np.abs(np.diff(np.unwrap(np.arctan2(way[:, 1], way[:, 0]))))
