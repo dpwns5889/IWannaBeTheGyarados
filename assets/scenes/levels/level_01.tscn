@@ -246,10 +246,14 @@ visible = false
 [node name="SmallFall" parent="Waterfalls" instance=ExtResource("12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 16.7, 202.3)
 size = Vector2(7.64, 26)
+splash_height = 1.5
+ring_size = 4
 
 [node name="BigFall" parent="Waterfalls" instance=ExtResource("12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85, 75.0893, 100.3)
 size = Vector2(14.64, 29.2215)
+splash_height = 2.5
+ring_size = 6
 
 [node name="Caves" type="Node3D" parent="."]
 

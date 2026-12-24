@@ -135,10 +135,10 @@ def build_level(island):
         if length > 0:
             node("Stream%d" % (k + 1), "Waters", "2", place(a[0], a[1] + length / 2, L.BASE[g] + L.LAKE_WATER - 0.4), "size = " + vec(2 * half + 1, 0.8, length), "visible = false")
     node("Waterfalls", ".")
-    for n, lake, (g, (x, y), _, half) in (("SmallFall", "LakeSmallFall", L.CHANNELS[0]), ("BigFall", "LakeFall", L.CHANNELS[1])):
+    for n, lake, (g, (x, y), _, half), splash, ring in (("SmallFall", "LakeSmallFall", L.CHANNELS[0], 1.5, 4), ("BigFall", "LakeFall", L.CHANNELS[1], 2.5, 6)):
         low, top = height[lake] + L.LAKE_WATER, L.BASE[g] + L.LAKE_WATER
         width = 2 * (half + L.CHANNEL_BANK * (1 + L.LAKE_WATER / L.CHANNEL_DEPTH))  ## 절벽 끝에서 물길 수면의 폭
-        node(n, "Waterfalls", "12", place(x, y - 0.3, (low + top) / 2), "size = " + vec(width, top - low))
+        node(n, "Waterfalls", "12", place(x, y - 0.3, (low + top) / 2), "size = " + vec(width, top - low), "splash_height = " + num(splash), "ring_size = " + num(ring))
     node("Caves", ".")
     for n, x, y, _, (dx, dy) in L.CAVES:
         node(n, "Caves", "11", place(x, y, height[n], math.atan2(dx, -dy)), 'exit = NodePath("../%s")' % (n[:-1] + ("B" if n[-1] == "A" else "A")), paths='"exit"')

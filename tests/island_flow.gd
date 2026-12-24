@@ -63,8 +63,11 @@ func _run() -> void:
 	## 큰 호수: 높은 데서 떨어져도 수면에 뜨고, 수면에서 뛰고, 헤엄쳐 나온다
 	var lake: Water = _level.get_node("Waters/LakeBig")
 	var float_y: float = lake.global_position.y + lake.size.y / 2.0 - 0.7  ## 떠 있을 때 발 높이
+	var splashes: Array[float] = []
+	_player.splashed.connect(func(height: float) -> void: splashes.append(height))
 	await _place(Vector3(lake.global_position.x, float_y + 11.0, lake.global_position.z), 2)
 	await _frames(200)
+	_check(splashes.size() == 1 and splashes[0] > 1.5, "높은 데서 떨어지면 한 번 크게 튐 (%s)" % [splashes])
 	_check(absf(_player.global_position.y - float_y) < 0.1 and _player.is_in_water(), "호수 수면에 뜸 (y %.2f)" % _player.global_position.y)
 	_check(not _player.is_on_floor(), "호수 바닥에 서 있지 않음")
 	await _jump(2)
@@ -78,6 +81,19 @@ func _run() -> void:
 	_rig.yaw = PI  ## 남쪽 물가로
 	await _walk(480)
 	_check(_player.is_on_floor() and not _player.is_in_water(), "호수에서 헤엄쳐 땅으로 나옴 (y %.2f)" % _player.global_position.y)
+
+	_check(_level.get_children().all(func(node: Node) -> bool: return not node is WaterSplash), "튄 이펙트는 스스로 사라짐")
+	splashes.clear()
+	_rig.yaw = 0.0
+	Input.action_press("move_forward")
+	for i: int in 600:
+		await physics_frame
+		if _player.is_in_water():
+			break
+	Input.action_release("move_forward")
+	await _frames(40)
+	_check(_player.is_in_water(), "다시 호수로 걸어 들어감 (z %.1f)" % _player.global_position.z)
+	_check(splashes.size() == 1 and splashes[0] < 0.8, "걸어 들어가면 한 번 작게 튐 (%s)" % [splashes])
 
 	## 동굴: 양쪽 모두 들어가면 짝 앞으로 나오고 바로 움직일 수 있다
 	for cave: Cave in _level.get_node("Caves").get_children():

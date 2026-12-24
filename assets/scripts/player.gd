@@ -5,6 +5,10 @@ extends CharacterBody3D
 signal stats_changed(level: int, candies: int, candy_total: int, energy: float, max_energy: int, charge: int)
 signal jumped(energy_used: int)
 signal landed
+## 물에 들어가며 튐. height는 튀는 높이
+signal splashed(height: float)
+
+const SPLASH: PackedScene = preload("res://assets/objects/water_splash.tscn")
 
 @export var tuning: PlayerTuning
 ## 기술머신(달리기)을 받았는지 (기획서 스토리)
@@ -33,6 +37,8 @@ var _jump_was_held: bool = false
 var _air_time: float = 0.0
 var _buffer_left: float = 0.0
 var _was_on_floor: bool = false
+var _was_in_water: bool = false
+var _splash_wait: float = 0.0
 
 @onready var _camera: CameraRig = $CameraRig
 @onready var _water_sensor: Area3D = $WaterSensor
@@ -44,6 +50,7 @@ func _ready() -> void:
 	max_energy = tuning.start_max_energy
 	energy = max_energy
 	_regen_interval = tuning.water_regen_start_interval
+	_splash_wait = tuning.splash_interval  ## 물에서 시작할 때는 튀지 않게
 	_use_ip_model("player")
 
 
@@ -79,6 +86,7 @@ func warp(pos: Vector3, yaw: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	var in_water: bool = is_in_water()
+	_update_splash(delta, in_water)
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back") if has_control else Vector2.ZERO
 	var dir: Vector3 = Basis(Vector3.UP, _camera.yaw) * Vector3(input.x, 0.0, input.y)
 
@@ -125,6 +133,20 @@ func _physics_process(delta: float) -> void:
 		_on_landed()
 	_was_on_floor = is_on_floor()
 	_emit_stats()
+
+
+## 물에 들어가는 순간 떨어지는 속도만큼 튄다. 물가를 오갈 때 잇달아 튀지 않게 간격을 둔다 (기획서 물 그래픽)
+func _update_splash(delta: float, in_water: bool) -> void:
+	_splash_wait = maxf(0.0, _splash_wait - delta)
+	if in_water and not _was_in_water and _splash_wait == 0.0:
+		_splash_wait = tuning.splash_interval
+		var height: float = minf(tuning.splash_height_min + maxf(0.0, -velocity.y) * tuning.splash_height_per_speed, tuning.splash_height_max)
+		var splash: WaterSplash = SPLASH.instantiate()
+		get_parent().add_child(splash)
+		splash.global_position = Vector3(global_position.x, _water_surface(), global_position.z)
+		splash.burst(height, height + 1.5)
+		splashed.emit(height)
+	_was_in_water = in_water
 
 
 func _emit_stats() -> void:

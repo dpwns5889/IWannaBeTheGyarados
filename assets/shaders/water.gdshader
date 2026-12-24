@@ -14,10 +14,13 @@ uniform vec3 color_4 : source_color = vec3(0.06, 0.24, 0.50);
 uniform vec3 foam_color : source_color = vec3(0.95, 0.98, 1.0);
 uniform vec3 steps = vec3(2.5, 8.0, 20.0);
 // 셀 무늬 두 장: 1m에 셀 몇 개
-uniform float cell_scale_a = 0.22;
-uniform float cell_scale_b = 0.27;
-uniform float light_shallow = 0.55;
-uniform float light_deep = 0.16;
+uniform float cell_scale_a = 0.11;
+uniform float cell_scale_b = 0.135;
+// 물결 두 겹의 진하기 (x 얕은 곳, y 깊은 곳). 위는 덜 투명하게, 아래는 더 투명하게 해 깊이를 나타낸다
+uniform vec2 light_upper = vec2(0.70, 0.45);
+uniform vec2 light_lower = vec2(0.18, 0.08);
+uniform float lower_depth = 1.5; // 아래 물결이 있는 깊이(m)
+uniform float lower_scale = 1.35; // 아래 물결은 이만큼 잘다
 uniform float foam_gap = 3.5;
 uniform float foam_speed = 0.3;
 uniform float foam_reach = 13.0;
@@ -76,9 +79,19 @@ float cell_edge(vec2 p) {
 
 // 2. 셀 경계선 2장을 다른 방향으로 흘려 곱한다. 끊는 것은 흐름까지 섞은 뒤에 한다
 float cell_light(vec2 p) {
-	float a = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_a + vec2(0.16, 0.05) * TIME));
-	float b = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_b + vec2(-0.09, 0.14) * TIME));
+	float a = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_a + vec2(0.08, 0.025) * TIME));
+	float b = 1.0 - smoothstep(0.0, 0.26, cell_edge(p * cell_scale_b + vec2(-0.045, 0.07) * TIME));
 	return a * b;
+}
+
+// 4. 흐름 방향대로 민다: 반 주기 어긋난 두 번을 섞어 되돌아가는 순간을 숨긴다. 켜짐·꺼짐 두 값으로 끊어 준다
+float flowing_light(vec2 p, vec2 push) {
+	float phase_a = fract(TIME / flow_period);
+	float phase_b = fract(TIME / flow_period + 0.5);
+	float swap = abs(phase_a * 2.0 - 1.0);
+	float light = mix(cell_light(p - push * phase_a), cell_light(p - push * phase_b + vec2(17.0, 9.0)), swap);
+	light /= sqrt(swap * swap + (1.0 - swap) * (1.0 - swap)); // 섞는 동안 무늬가 가늘어지지 않게
+	return crisp(0.42, light, fwidth(light));
 }
 
 void fragment() {
@@ -100,17 +113,15 @@ void fragment() {
 	color = mix(color, color_4, crisp(steps.z, dist, pixel));
 	float depth = smoothstep(0.0, steps.z, dist);
 
-	// 4. 흐름 방향대로 민다: 반 주기 어긋난 두 번을 섞어 되돌아가는 순간을 숨긴다
-	float phase_a = fract(TIME / flow_period);
-	float phase_b = fract(TIME / flow_period + 0.5);
-	float swap = abs(phase_a * 2.0 - 1.0);
+	// 2. 물결 두 겹. 아래 물결은 시선이 물속으로 더 들어간 곳의 무늬를 읽어 수면 아래에 있는 것처럼 보인다
 	vec2 push = flow * flow_distance;
-	float light = mix(cell_light(world_pos.xz - push * phase_a), cell_light(world_pos.xz - push * phase_b + vec2(17.0, 9.0)), swap);
-	light /= sqrt(swap * swap + (1.0 - swap) * (1.0 - swap)); // 섞는 동안 무늬가 가늘어지지 않게
+	vec3 look = normalize(world_pos - CAMERA_POSITION_WORLD);
+	vec2 below = world_pos.xz + look.xz / max(-look.y, 0.25) * min(lower_depth, max(dist, 0.0) * 0.3);
 	float ground_pixel = max(length(dFdx(world_pos.xz)), length(dFdy(world_pos.xz)));
-	float lit = crisp(0.42, light, fwidth(light));
+	float upper = flowing_light(world_pos.xz, push) * mix(light_upper.x, light_upper.y, depth);
+	float lower = flowing_light(below * lower_scale + vec2(41.0, 23.0), push * lower_scale) * mix(light_lower.x, light_lower.y, depth);
+	float lit = max(upper, lower);
 	lit *= 1.0 - smoothstep(0.35, 1.2, ground_pixel); // 멀어서 무늬가 픽셀보다 작아지면 지운다
-	lit *= mix(light_shallow, light_deep, depth);
 
 	// 3. 거리 등고선을 시간으로 밀어 물가로 다가오는 거품 띠. 물가에 가까울수록 굵다
 	float wave = fract(dist / foam_gap + TIME * foam_speed);
