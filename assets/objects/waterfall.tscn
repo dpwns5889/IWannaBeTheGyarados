@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/waterfall.gd" id="1"]
 [ext_resource type="Shader" path="res://assets/shaders/waterfall.gdshader" id="2"]
@@ -7,11 +7,6 @@
 render_priority = 1
 shader = ExtResource("2")
 
-[sub_resource type="QuadMesh" id="mesh"]
-resource_local_to_scene = true
-material = SubResource("mat")
-size = Vector2(5, 4)
-
 [node name="Waterfall" type="MeshInstance3D"]
-mesh = SubResource("mesh")
+material_override = SubResource("mat")
 script = ExtResource("1")

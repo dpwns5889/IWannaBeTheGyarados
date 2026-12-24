@@ -29,6 +29,8 @@ uniform float alpha_reach = 10.0;
 uniform float alpha_deep = 1.0;
 // 지도에 없는 물(웅덩이, 솟는 발판 위, 테스트 맵)의 반쪽 크기. y가 0이면 반지름 x인 원, 둘 다 0이면 지도를 쓴다
 instance uniform vec2 box_half = vec2(0.0);
+// 지도에서 읽을 z 범위 (폭포 위아래 물이 섞이지 않게)
+instance uniform vec2 map_z = vec2(-1000.0, 1000.0);
 
 varying vec3 world_pos;
 varying vec3 local_pos;
@@ -86,7 +88,7 @@ void fragment() {
 		vec2 edge = box_half - abs(local_pos.xz);
 		dist = box_half.y > 0.0 ? min(edge.x, edge.y) : box_half.x - length(local_pos.xz);
 	} else {
-		vec3 baked = texture(shore_map, world_pos.xz / map_size + 0.5).rgb;
+		vec3 baked = texture(shore_map, vec2(world_pos.x, clamp(world_pos.z, map_z.x, map_z.y)) / map_size + 0.5).rgb;
 		dist = baked.r * baked.r * 64.0 - 4.0;
 		flow = baked.gb * 2.0 - 1.0;
 	}

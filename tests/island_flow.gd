@@ -126,9 +126,17 @@ func _run() -> void:
 		_check("Plates/PlateShortcut" + entry[0] in _save.pressed, "숏컷 %s: 저장됨" % entry[0])
 
 	## 작은 폭포: 물줄기를 지나 뒤쪽 굴의 사탕을 먹는다
-	for entry: Array in [["SmallFall", "LakeSmallFall"], ["BigFall", "LakeFall"]]:
+	for entry: Array in [["SmallFall", "LakeSmallFall", "LakeStream", "Stream1"], ["BigFall", "LakeFall", "LakeCliff", "Stream2"]]:
 		var fall: Waterfall = _level.get_node("Waterfalls/" + entry[0])
 		var below: Water = _level.get_node("Waters/" + entry[1])
+		## 폭포 위쪽 끝은 물길 수면, 아래쪽 끝은 호수 수면과 만난다. 물길은 호수가 함께 그려 숨겨도 물로 남는다
+		var above: Water = _level.get_node("Waters/" + entry[2])
+		var stream: Water = _level.get_node("Waters/" + entry[3])
+		_check(absf(fall.global_position.y + fall.size.y * 0.5 - above.surface_y()) < 0.01, "%s 위쪽 끝이 물길 수면과 만남" % entry[0])
+		_check(absf(fall.global_position.y - fall.size.y * 0.5 - below.surface_y()) < 0.01, "%s 아래쪽 끝이 호수 수면과 만남" % entry[0])
+		_check(not above.surface.is_empty() and not stream.visible, "%s 물길 수면이 한 장" % entry[0])
+		await _place(stream.global_position, 1)
+		_check(_player.is_in_water(), "%s 물길에서도 물에 닿음" % entry[0])
 		for side: float in [-0.4, 0.0, 0.4]:
 			await _place(Vector3(fall.global_position.x + fall.size.x * side, below.surface_y() + 0.5, fall.global_position.z + 0.8), 1)
 			await _frames(60)
