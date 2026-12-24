@@ -1,17 +1,17 @@
 extends SceneTree
-## 메인 길 점검: 길을 따라 끝까지 오를 수 있고, 에너지가 모자라면 다음 구역에 못 가고, 갇히는 곳이 없는지 (기획서 섬 구성 > 배치)
+## 섬 전체 점검: 에너지가 모자라면 다음 구역에 못 가고, 갇히는 곳이 없고, 메인 길을 끝까지 달릴 수 있는지 (기획서 섬 구성 > 배치)
 
 const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
 const PATH: String = "user://test_trail_flow.json"
-## 구간마다 이름, 도착 높이, 지나는 점(x, z). tools/build_level.py가 만든다. 구간 사이는 턱이다
-const LEGS_PATH: String = "res://tests/trail_points.json"
-const CELL: float = 2.0
-const N: int = 480
+## 섬 설계에서 뽑은 자리. tools/build_level.py가 만든다
+const POINTS_PATH: String = "res://tests/island_points.json"
 
 var _fails: int = 0
+var _save: Node
 var _level: Node
 var _player: Player
-var _heights: PackedFloat32Array
+var _rig: CameraRig
+var _points: Dictionary
 
 
 func _check(ok: bool, msg: String) -> void:
@@ -20,51 +20,130 @@ func _check(ok: bool, msg: String) -> void:
 		print("실패: ", msg)
 
 
-func _ground(x: float, z: float) -> float:
-	var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(
-		PhysicsRayQueryParameters3D.create(Vector3(x, 300, z), Vector3(x, -20, z), 1))
-	return -INF if hit.is_empty() else (hit["position"] as Vector3).y
+func _frames(n: int) -> void:
+	for i: int in n:
+		await physics_frame
 
 
-func _index(x: float, z: float) -> int:
-	return int(z / CELL + N / 2.0) * N + int(x / CELL + N / 2.0)
+func _vec(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
 
 
-## start에서 갈 수 있는 칸. up보다 높은 턱은 못 오르고 떨어지는 건 된다. back이면 거꾸로 start로 돌아올 수 있는 칸
-func _flood(start: int, up: float, back: bool = false) -> PackedByteArray:
+func _place(pos: Vector3, energy: int, yaw: float = 0.0) -> void:
+	_player.warp(pos, yaw)
+	_player.max_energy = energy
+	_player.energy = energy
+	await _frames(20)
+
+
+func _face(to: Vector3) -> void:
+	var d: Vector3 = to - _player.global_position
+	_rig.yaw = atan2(-d.x, -d.z)
+
+
+func _open() -> void:
+	_points = JSON.parse_string(FileAccess.get_file_as_string(POINTS_PATH))
+	_save = root.get_node("SaveData")
+	_save.path = PATH
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_save.reset()
+	_save.player_position = _vec(_points["start"]) + Vector3(0, 0.05, 0)  ## 저장이 있는 것으로 해 오프닝을 건너뛴다
+	_level = (load(SCENE) as PackedScene).instantiate()
+	root.add_child(_level)
+	_player = _level.get_node("Player")
+	_rig = _player.get_node("CameraRig")
+	await _frames(30)
+
+
+func _close() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	print("점검 실패 %d건" % _fails)
+	quit(_fails)
+
+
+func _initialize() -> void:
+	_run()
+
+
+const CELL: float = 2.0
+const N: int = 768
+
+var _heights: PackedFloat32Array
+var _wet: PackedByteArray
+
+
+func _index(at: Vector3) -> int:
+	return int(at.z / CELL + N / 2.0) * N + int(at.x / CELL + N / 2.0)
+
+
+## 물을 떠난 뒤 쓴 에너지의 합이 energy 이하로 갈 수 있는 칸. 물에 닿으면 다시 찬다
+func _reach(start: int, energy: int) -> PackedByteArray:
+	var used: PackedByteArray = []
+	used.resize(N * N)
+	used.fill(255)
+	used[start] = 0
+	var lists: Array[PackedInt32Array] = []
+	for i: int in energy + 1:
+		lists.append(PackedInt32Array())
+	lists[0].append(start)
+	var level: int = 0
+	while level <= energy:
+		if lists[level].is_empty():
+			level += 1
+			continue
+		var here: int = lists[level][lists[level].size() - 1]
+		lists[level].resize(lists[level].size() - 1)
+		if used[here] != level:
+			continue
+		for step: int in [1, -1, N, -N]:
+			var next: int = here + step
+			if next < 0 or next >= N * N:
+				continue
+			var up: float = _heights[next] - _heights[here]
+			var cost: int = level + (0 if up <= 1.1 else ceili((up - 0.05) / 1.5))
+			if cost > energy:
+				continue
+			if _wet[next] == 1:
+				cost = 0
+			if cost < used[next]:
+				used[next] = cost
+				lists[cost].append(next)
+				level = mini(level, cost)
+	return used
+
+
+## 뛰지 않고 start로 돌아올 수 있는 칸
+func _return(start: int) -> PackedByteArray:
 	var seen: PackedByteArray = []
 	seen.resize(N * N)
 	seen[start] = 1
 	var queue: PackedInt32Array = [start]
 	var at: int = 0
-	var sign: float = -1.0 if back else 1.0
 	while at < queue.size():
 		var here: int = queue[at]
 		at += 1
-		var y: float = _heights[here]
 		for step: int in [1, -1, N, -N]:
 			var next: int = here + step
-			if next < 0 or next >= N * N or seen[next] == 1 or (_heights[next] - y) * sign > up:
-				continue
-			seen[next] = 1
-			queue.append(next)
+			if next >= 0 and next < N * N and seen[next] == 0 and _heights[here] - _heights[next] <= 2.0:
+				seen[next] = 1
+				queue.append(next)
 	return seen
 
 
 ## 점들을 따라 달린다. 끝까지 갔으면 true
 func _follow(points: Array) -> bool:
-	var rig: CameraRig = _player.get_node("CameraRig")
 	var ok: bool = true
 	Input.action_press("move_forward")
 	Input.action_press("run")
-	for point: Vector2 in points:
+	for p: Array in points:
+		var point: Vector2 = Vector2(p[0], p[2])
 		ok = false
-		for i: int in 900:
+		for i: int in 300:
 			var to: Vector2 = point - Vector2(_player.global_position.x, _player.global_position.z)
 			if to.length() < 3.0:
 				ok = true
 				break
-			rig.yaw = atan2(-to.x, -to.y)
+			_rig.yaw = atan2(-to.x, -to.y)
 			_player.energy = 1.0  ## 달리기 소모는 여기서 보지 않는다
 			await physics_frame
 		if not ok:
@@ -75,66 +154,56 @@ func _follow(points: Array) -> bool:
 	return ok
 
 
-func _initialize() -> void:
-	_run()
-
-
 func _run() -> void:
-	var save: Node = root.get_node("SaveData")
-	save.path = PATH
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	save.reset()
-	save.player_position = Vector3(5, -0.8, 278.2)
-	_level = (load(SCENE) as PackedScene).instantiate()
-	root.add_child(_level)
-	_player = _level.get_node("Player")
-	for i: int in 10:
-		await physics_frame
-
-	## 도달: 2m 격자의 땅 높이로 본다. 바다는 물에 뜨는 높이로
+	await _open()
+	## 2m 격자의 높이. 물은 떠 있을 때 발 높이로
 	_heights.resize(N * N)
-	for iz: int in N:
-		for ix: int in N:
-			_heights[iz * N + ix] = maxf(_ground((ix - N / 2.0 + 0.5) * CELL, (iz - N / 2.0 + 0.5) * CELL), -1.0)
-	var start: int = _index(5, 278)
-	var open: PackedFloat32Array = _heights.duplicate()
-	for name: String in ["1", "2", "3"]:  ## 닫힌 숏컷 문은 얇아 격자가 놓칠 수 있어 직접 막는다
-		var door: Transform3D = (_level.get_node("Movers/DoorShortcut" + name) as Node3D).global_transform
-		for x: int in range(-4, 5):
-			for z: int in range(-1, 2):
-				var at: Vector3 = door * Vector3(x, 0, z)
-				_heights[_index(at.x, at.z)] = 1000.0
-	## 구역의 최대 에너지, 그때 닿으면 안 되는 고원 높이. 멀리 뛰어도 안 되게 가장 높은 곳에서 뛴 정점으로 잰다
-	for entry: Array in [[2, 30.0], [5, 90.0], [9, 160.0]]:
-		var seen: PackedByteArray = _flood(start, maxf(2.0, entry[0] * 1.5 + 0.3))
-		var top: float = -INF
-		for i: int in N * N:
-			if seen[i] == 1:
-				top = maxf(top, _heights[i])
-		_check(top + entry[0] * 1.5 + 0.3 < entry[1], "에너지 %d로 닿는 가장 높은 곳 %.1fm에서 뛰어도 %.0fm 고원에 못 감" % [entry[0], top, entry[1]])
-	for entry: Array in [[3, Vector2(0, 131), "숲 위층"], [6, Vector2(106, 8), "절벽 위층"], [10, Vector2(50, -46), "꼭대기"],
-			[1, Vector2(218, 376), "곶 언덕 위"], [1, Vector2(-276, 294), "남서쪽 언덕 위"], [3, Vector2(-266, -174), "숲 서쪽 언덕 위"], [3, Vector2(280, 32), "숲 동쪽 언덕 위"]]:
-		_check(_flood(start, maxf(2.0, entry[0] * 1.5 + 0.1))[_index(entry[1].x, entry[1].y)] == 1, "에너지 %d면 %s까지 감" % [entry[0], entry[2]])
-	_heights = open
-	var back: PackedByteArray = _flood(start, 2.0, true)
+	_wet.resize(N * N)
+	var space: PhysicsDirectSpaceState3D = root.world_3d.direct_space_state
+	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
+	ray.collide_with_areas = true
+	for i: int in N * N:
+		var x: float = (i % N - N / 2.0 + 0.5) * CELL
+		var z: float = (floori(i / float(N)) - N / 2.0 + 0.5) * CELL
+		ray.from = Vector3(x, 300, z)
+		ray.to = Vector3(x, -20, z)
+		ray.collision_mask = 5
+		var hit: Dictionary = space.intersect_ray(ray)
+		var y: float = -20.0 if hit.is_empty() else (hit["position"] as Vector3).y
+		if not hit.is_empty() and hit["collider"] is Water:
+			_wet[i] = 1
+			ray.collision_mask = 1
+			var bed: Dictionary = space.intersect_ray(ray)
+			y = maxf(y - 0.7, -20.0 if bed.is_empty() else (bed["position"] as Vector3).y)
+		_heights[i] = y
+
+	var start: int = _index(_vec(_points["start"]))
+	for need: int in [3, 6, 10]:
+		var less: PackedByteArray = _reach(start, need - 1)
+		var enough: PackedByteArray = _reach(start, need)
+		var total: int = 0
+		var early: int = 0
+		var late: int = 0
+		for gate: Dictionary in _points["gates"]:
+			if int(gate["energy"]) == need:
+				total += 1
+				var at: int = _index(_vec(gate["from"]) + _vec(gate["dir"]) * 8.0)
+				early += int(less[at] != 255)
+				late += int(enough[at] != 255)
+		_check(early == 0, "에너지 %d로는 다음 구역에 못 감 (%d곳)" % [need - 1, early])
+		_check(late == total, "에너지 %d면 어디서든 다음 구역에 감 (%d/%d)" % [need, late, total])
+	var back: PackedByteArray = _return(start)
 	var stuck: Array[Vector2] = []
 	for i: int in N * N:
 		if back[i] == 0:
 			stuck.append(Vector2((i % N - N / 2.0 + 0.5) * CELL, (floori(i / float(N)) - N / 2.0 + 0.5) * CELL))
 	_check(stuck.is_empty(), "갇히는 곳 없음 (%d칸 %s)" % [stuck.size(), stuck.slice(0, 10)])
 
-	## 메인 길을 처음부터 끝까지 뛰지 않고 달려서 오른다
+	## 메인 길: 구역마다 뛰지 않고 달려서 끝까지 간다. 강은 다리로 건넌다
 	_player.has_run_skill = true
-	_player.max_energy = 1
-	var legs: Array = JSON.parse_string(FileAccess.get_file_as_string(LEGS_PATH))
-	_check(legs.size() == 5, "메인 길 5구간을 읽음")
-	for leg: Dictionary in legs:
-		var points: Array = (leg["points"] as Array).map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))
-		_player.global_position = Vector3(points[0].x, _ground(points[0].x, points[0].y) + 0.1, points[0].y)
-		_player.velocity = Vector3.ZERO
-		var ok: bool = await _follow(points)
-		_check(ok and absf(_player.global_position.y - leg["goal"]) < 2.5, "%s 길을 끝까지 오름 (y %.1f, 목표 %.1f)" % [leg["name"], _player.global_position.y, leg["goal"]])
-
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	print("점검 실패 %d건" % _fails)
-	quit(_fails)
+	for trail: Dictionary in _points["trails"]:
+		var points: Array = trail["points"]
+		var first: Vector3 = _vec(points[0])
+		await _place(Vector3(first.x, _heights[_index(first)] + 1.0, first.z), 1)
+		_check(await _follow(points), "%s을 끝까지 달림" % trail["name"])
+	await _close()

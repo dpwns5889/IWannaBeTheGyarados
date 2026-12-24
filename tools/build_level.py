@@ -1,11 +1,11 @@
 """레벨 씬의 물체 배치와 지도 텍스처를 island_layout.py에서 다시 만든다 (기획서 섬 구성 > 배치).
     python tools/build_level.py        (numpy, pillow 필요)
-level_01.tscn에서 Waters 노드부터 Story 노드까지를 새로 쓰고, 그 앞(환경·경계 벽)과 뒤(시그널 연결)는 그대로 둔다.
+level_01.tscn에서 Waters 노드부터 Story 노드까지와 발판 연결을 새로 쓰고, 그 앞(환경·경계 벽)과 나머지 시그널 연결은 그대로 둔다.
+점검이 쓰는 자리(tests/island_points.json)도 함께 만든다.
 """
 import json
 import math
 import os
-import re
 
 import numpy as np
 from PIL import Image
@@ -14,8 +14,7 @@ import island_layout as L
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVEL = os.path.join(ROOT, "assets", "scenes", "levels", "level_01.tscn")
-STREAM_LAKES = {L.SMALL_FALL: "LakeStream", L.BIG_FALL: "LakeCliff"}  ## 폭포로 흘러가는 위쪽 호수
-SIZE = 1024  ## 지도 한 변의 픽셀 (1픽셀 1m)
+SIZE = 1536  ## 지도 한 변의 픽셀 (1픽셀 1m)
 
 
 def save_map(name, *channels):
@@ -53,28 +52,28 @@ def build_maps(island):
         flow[at[on]] = direction[on]
 
     t = np.linspace(0, 1, 400)
-    for n, x, y, rad, _ in L.POOLS:
+    for n, x, y, rad, _ in island.pools:
         at = np.flatnonzero(np.hypot(pts[:, 0] - x, pts[:, 1] - y) < rad * 1.12 + 5.0)
         away = pts[at] - np.array((x, y), float)
         away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1.0)[:, None]
-        pour(at, island.basin(pts[at], x, y, rad, True) - 2.0 * t[np.argmax(L.POOL_DEPTH * L.smooth(t) >= -L.POOL_WATER)], np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
-    for lake in L.LAKES:
-        n, spine = lake[0], np.array(lake[2], float)
+        pour(at, island.basin(pts[at], x, y, rad) - 2.0 * t[np.argmax(L.POOL_DEPTH * L.smooth(t) >= -L.POOL_WATER)], np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
+    for lake in island.lakes:
+        spine = np.array(lake[3], float)
         at = np.flatnonzero(((pts > (spine[:, :2] - spine[:, 2:]).min(0) - 7) & (pts < (spine[:, :2] + spine[:, 2:]).max(0) + 7)).all(1))
-        if n in L.FALL_LAKES:  ## 절벽 위쪽 칸은 물길이 쓴다
-            at = at[pts[at, 1] < L.FALL_LAKES[n][1]]
         depth, slope = L.lake_bowl(lake)
         dist = L.lake_basin(pts[at], lake) - slope * t[np.argmax(depth * L.smooth(t) >= -L.LAKE_WATER)]
-        ## 폭포 아래 호수는 떨어진 곳에서 퍼져 나가고, 나머지는 천천히 돈다
-        away = pts[at] - np.array(L.FALL_LAKES.get(n, spine[:, :2].mean(0)), float)
+        away = pts[at] - spine[:, :2].mean(0)
         away /= np.maximum(np.hypot(away[:, 0], away[:, 1]), 1.0)[:, None]
-        pour(at, dist, away * 0.8 if n in L.FALL_LAKES else np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
-    for _, a, b, width in L.CHANNELS:
-        a, b = np.array(a, float), np.array(b, float)
-        u = (b - a) / np.hypot(*(b - a))
-        along, side = (pts - a) @ u, np.abs((pts - a) @ np.array([-u[1], u[0]]))
-        at = np.flatnonzero((along > 0.0) & (along < np.hypot(*(b - a))) & (side < width + 5.0))
-        pour(at, width + 0.4 - side[at], -u * np.ones((len(at), 1)))
+        pour(at, dist, np.stack([-away[:, 1], away[:, 0]], 1) * 0.3)
+    for zone, river in island.rivers.items():  ## 강은 폭포와 폭포 사이의 자기 칸만 쓴다. 넓은 호수에서는 천천히 흐른다
+        line = river["line"]
+        top, low = island.fall_y.get(zone + 1, 1e9), island.fall_y.get(zone, -1e9)
+        at = np.flatnonzero(((pts > line.min(0) - 26) & (pts < line.max(0) + 26)).all(1) & (pts[:, 1] < top) & (pts[:, 1] > low))
+        edge, where = island.river_edge(pts[at], zone)
+        k = np.arange(len(line))
+        wide = np.interp(where, k, (river["left"] + river["right"]) / 2)
+        way = np.stack([np.interp(where, k, river["way"][:, c]) for c in (0, 1)], 1)
+        pour(at, edge, way * np.clip(1.25 - wide / 24.0, 0.35, 1.0)[:, None])
     save_map("shore_map.png", np.sqrt(np.clip((shore + 4.0) / 64.0, 0, 1)), flow[:, 0] * 0.5 + 0.5, -flow[:, 1] * 0.5 + 0.5)
 
 
@@ -92,17 +91,6 @@ def vec(*v):
     return "Vector%d(%s)" % (len(v), ", ".join(map(num, v)))
 
 
-def with_stream(ring, lip, w):
-    """호수 물가 ring의 남쪽에 절벽 끝 lip까지 가는 폭 2w의 물길을 이은 수면 모양"""
-    x, y = lip
-    cut = (np.abs(ring[:, 0] - x) < w) & (ring[:, 1] < ring[:, 1].mean())
-    start = next(k for k in range(len(ring)) if cut[k] and not cut[k - 1])
-    ring, cut = np.roll(ring, -start, axis=0), np.roll(cut, -start)
-    rest = ring[~cut]
-    assert cut[:cut.sum()].all(), "물길이 호수와 두 군데에서 만남"
-    return np.vstack([[(x - w, rest[-1, 1]), (x - w, y), (x + w, y), (x + w, rest[0, 1])], rest])
-
-
 def build_level(island):
     height = island.levels
     out = []
@@ -115,86 +103,112 @@ def build_level(island):
     node("Waters", ".")
     depth, size = L.SEA_LEVEL - L.SEA_FLOOR, 2 * L.MAP_HALF
     node("Sea", "Waters", "2", place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + vec(size, depth, size), "on_map = true")
-    rings = {}
-    for lake in L.LAKES:  ## 원점은 가장 넓은 곳
-        n, (x, y, _) = lake[0], max(lake[2], key=lambda s: s[2])
-        rings[n] = L.lake_ring(lake, -L.LAKE_MARGIN)
-        flat = lambda ring: "PackedVector2Array(%s)" % ", ".join("%s, %s" % (num(round(px - x, 2)), num(round(y - py, 2))) for px, py in ring)
-        stream = ["surface = " + flat(with_stream(rings[n], a, half + L.CHANNEL_BANK)) for _, a, b, half in L.CHANNELS if n == STREAM_LAKES[a]]
-        side = ["map_z = " + vec(-1000, -a[1] - 0.5) for a, name in STREAM_LAKES.items() if n == name]
-        side += ["map_z = " + vec(-a[1] + 0.5, 1000) for name, a in L.FALL_LAKES.items() if n == name]
-        node(n, "Waters", "2", place(x, y, height[n] + L.LAKE_WATER - 1.5), "size = " + vec(1, 3, 1), "outline = " + flat(rings[n]), *stream, *side, "on_map = true")
-    for n, x, y, r, _ in L.POOLS:
+    for lake in island.lakes:  ## 원점은 가장 넓은 곳
+        n, (x, y, _) = lake[0], max(lake[3], key=lambda s: s[2])
+        flat = ", ".join("%s, %s" % (num(round(px - x, 2)), num(round(y - py, 2))) for px, py in L.lake_ring(lake, -L.WATER_MARGIN))
+        node(n, "Waters", "2", place(x, y, height[n] + L.LAKE_WATER - 1.5), "size = " + vec(1, 3, 1), "outline = PackedVector2Array(%s)" % flat, "on_map = true")
+    for n, x, y, r, _ in island.pools:
         node(n, "Waters", "2", place(x, y, height[n] + L.POOL_WATER - 0.3), "size = " + vec(r * 2.24, 0.6, r * 2.24), "is_round = true", "on_map = true")
-    for k, (g, a, b, half) in enumerate(L.CHANNELS):  ## 벽 끝에서 호수 물 안까지. 물길은 남북으로만 둔다. 수면은 호수가 함께 그리므로 숨긴다
-        ring = rings[STREAM_LAKES[a]]
-        length = 0.0
-        for side in (-half - 0.5, half + 0.5):  ## 물길 양옆이 모두 호수 물에 닿는 곳까지
-            line = np.array([(a[0] + side, y) for y in np.arange(a[1], b[1], 0.1)])
-            length = max(length, 0.1 * float(np.argmax(L.inside(line, ring))))
-        if length > 0:
-            node("Stream%d" % (k + 1), "Waters", "2", place(a[0], a[1] + length / 2, L.BASE[g] + L.LAKE_WATER - 0.4), "size = " + vec(2 * half + 1, 0.8, length), "visible = false")
+    for n, group in island.solids.items():  ## 기둥 위의 얕은 물
+        for k, (x, y, r, z, wet) in enumerate(group):
+            if wet and not n.startswith("Lift"):
+                node("Top%s%d" % (n, k + 1), "Waters", "2", place(x, y, z + 0.3), "size = " + vec(r * 1.7, 0.6, r * 1.7), "is_round = true")
+    for zone, river in island.rivers.items():
+        pick = np.unique(np.append(np.arange(0, len(river["s"]), 2), len(river["s"]) - 1))
+        floats = lambda key: "PackedFloat32Array(%s)" % ", ".join(num(round(float(v), 2)) for v in river[key][pick])
+        line = ", ".join("%s, %s, %s" % (num(round(x, 2)), num(round(z, 3)), num(round(-y, 2))) for (x, y), z in zip(river["line"][pick], river["z"][pick]))
+        node("River" + L.NAMES[zone], "Waters", "2", 'script = ExtResource("17")', "path = PackedVector3Array(%s)" % line, "left = " + floats("left"), "right = " + floats("right"),
+             "depth = " + floats("deep"), "map_z = " + vec(-island.fall_y.get(zone + 1, 1000) + 0.5, -island.fall_y.get(zone, -1000) - 0.5), "on_map = true")
     node("Waterfalls", ".")
-    for n, lake, (g, (x, y), _, half), splash, ring in (("SmallFall", "LakeSmallFall", L.CHANNELS[0], 1.5, 4), ("BigFall", "LakeFall", L.CHANNELS[1], 2.5, 6)):
-        low, top = height[lake] + L.LAKE_WATER, L.BASE[g] + L.LAKE_WATER
-        width = 2 * (half + L.CHANNEL_BANK * (1 + L.LAKE_WATER / L.CHANNEL_DEPTH))  ## 절벽 끝에서 물길 수면의 폭
-        node(n, "Waterfalls", "12", place(x, y - 0.3, (low + top) / 2), "size = " + vec(width, top - low), "splash_height = " + num(splash), "ring_size = " + num(ring))
+    for zone, n, splash, ring in ((L.FOREST, "FallForest", 1.5, 4), (L.CLIFF, "FallCliff", 2.5, 6), (L.SUMMIT, "FallSummit", 4, 8)):
+        low, top = L.FOOT[zone - 1] - L.WATER_DROP, L.RIM[zone] - L.WATER_DROP
+        node(n, "Waterfalls", "12", place(L.FALLS[zone], island.fall_y[zone] - 0.3, (low + top) / 2), "size = " + vec(2 * L.RIVER_HALF, top - low),
+             "splash_height = " + num(splash), "ring_size = " + num(ring))
     node("Caves", ".")
-    for n, x, y, _, (dx, dy) in L.CAVES:
+    for n, _, _, (dx, dy) in L._CAVES:
+        x, y, *_ = island.spots[n]
         node(n, "Caves", "11", place(x, y, height[n], math.atan2(dx, -dy)), 'exit = NodePath("../%s")' % (n[:-1] + ("B" if n[-1] == "A" else "A")), paths='"exit"')
     node("Plates", ".")
-    for n, x, y, _, energy in L.PLATES:
-        node(n, "Plates", "6", place(x, y, height[n] - 0.1), "required = %d" % energy)
+    for n, _, _, energy, open_time, _ in L.PLATES:
+        x, y, *_ = island.spots[n]
+        node(n, "Plates", "6", place(x, y, height[n] - 0.1), "required = %d" % energy, *(["open_time = %.1f" % open_time] if open_time else []))
     node("Movers", ".")
-    for (hut, x, y, _), n in zip(L.HUTS, ("DoorBeach", "DoorCliff")):
-        node(n, "Movers", "7", place(x, y + 2.25, height[hut] + 1.1), "offset = " + vec(0, -2.3, 0), "size = " + vec(2, 2.2, 0.5))
-    pillars = {p[0]: p for p in L.PILLARS}
-    for n, candy, up in (("LiftForest", "Candy07", 3.7), ("LiftSummit", "Candy15", 7)):
-        _, x, y, *_ = pillars[candy]
-        node(n, "Movers", "7", place(x - 3.5, y, height[candy] + 0.25), "offset = " + vec(0, up, 0), "size = " + vec(4, 0.5, 4))
+    for hut, _, _, _, door in L.HUTS:
+        x, y, *_ = island.spots[hut]
+        ## 문이 닫힐 때 집 안과 문간에 있으면 기다린다
+        node(door, "Movers", "7", place(x, y + 2.25, height[hut] + 1.1), "offset = " + vec(0, -2.3, 0), "size = " + vec(2, 2.2, 0.5), "guard = AABB(-2.5, -1.1, -1, 5, 3.5, 6)")
+    for n, _, _, _, _, up, _ in L.LIFTS:
+        x, y, *_ = island.spots[n]
+        node(n, "Movers", "7", place(x - 3.5, y, height[n] + 0.25), "offset = " + vec(0, up, 0), "size = " + vec(4, 0.5, 4))
         node("Water", "Movers/" + n, "2", place(0, 0, 0.55), "size = " + vec(4, 0.6, 4))
-    for gate, (name, p, d, t, level) in zip(L.GATES, island.pads):
-        q = p + t * gate[5] + d * 0.5
-        node("DoorShortcut" + name, "Movers", "7", place(*q, level + 1.4, math.atan2(-d[0], d[1])), "offset = " + vec(0, -3.7, 0), "size = " + vec(6, 3.6, 0.6))
-    node("Candies", ".")
-    candies = {n: (x, y, height[n] + h + 0.8) for n, x, y, _, h, _ in L.PILLARS}
-    on = {"Candy01": "Candy01", "Candy02": "LakeSmallFall", "Candy04": "HutBeach", "Candy11": "HutCliff"}
-    candies.update({n: (x, y, height[on[n]] + 0.8) for n, (x, y, _) in L.GROUND_CANDIES.items()})
-    for n, at in sorted(candies.items()):
-        node(n, "Candies", "5", place(*at))
-    node("Player", ".", "1", place(*L.START, height["Start"] + 0.05))
+    for n, *_, period in L.SHUTTLES:
+        (x, y), d, z = island.shuttles[n]
+        node(n, "Movers", "7", 'script = ExtResource("18")', place(x, y, z - 0.25), "offset = " + vec(d[0] * L.SHUTTLE_SPAN, 0, -d[1] * L.SHUTTLE_SPAN),
+             "duration = " + num(period), "size = " + vec(L.SHUTTLE_SIZE, 0.5, L.SHUTTLE_SIZE))
+    for parent, kind, res in (("Candies", "Candy", "5"), ("Pearls", "Pearl", "15"), ("Stars", "Star", "16")):
+        node(parent, ".")
+        for n in sorted(island.items):
+            if n.startswith(kind):
+                node(n, parent, res, place(*island.items[n]))
+    start, researcher = L.start_point(island), island.spots["Researcher"]
+    node("Player", ".", "1", place(start[0], start[1], start[2] + 0.05))
     node("HUD", ".", "3")
-    node("Researcher", ".", "10", place(*L.RESEARCHER, height["Researcher"]))
-    node("Story", ".", "9", place(*L.START, height["Start"]), 'player = NodePath("../Player")', 'researcher = NodePath("../Researcher")', paths='"player", "researcher"')
+    node("Researcher", ".", "10", place(*researcher[:2], height["Researcher"]))
+    node("Story", ".", "9", place(*start), 'player = NodePath("../Player")', 'researcher = NodePath("../Researcher")', paths='"player", "researcher"')
 
     text = open(LEVEL, encoding="utf-8").read()
     head, tail = text[:text.index('\n[node name="Waters"')], text[text.index("\n[connection"):]
-    ## 경계 벽은 가장 높은 받침에서 뛰어도 넘지 못하는 높이로
-    head = re.sub(r"size = Vector3\(1, \d+, (\d+)\)", r"size = Vector3(1, 400, \1)", head)
-    head = re.sub(r"size = Vector3\((\d+), \d+, 1\)", r"size = Vector3(\1, 400, 1)", head)
-    head = re.sub(r"(-?512\.5|0), 140, (-?512\.5|0)\)", r"\1, 180, \2)", head)
+    links = [line for line in tail.strip().split("\n") if 'from="Plates/' not in line]
+    for n, _, _, _, open_time, target in L.PLATES:
+        links.append('[connection signal="activated" from="Plates/%s" to="Movers/%s" method="activate"]' % (n, target))
+        if open_time:
+            links.append('[connection signal="released" from="Plates/%s" to="Movers/%s" method="release"]' % (n, target))
+    tail = "\n" + "\n".join(links) + "\n"
     with open(LEVEL, "w", encoding="utf-8", newline="\n") as f:
         f.write(head.rstrip("\n") + "\n" + "".join(out) + tail)
 
 
-def save_legs(island):
-    """tests/trail_flow.gd가 따라 달리는 메인 길: 구간 이름, 도착 높이, 점(Godot x, z)"""
-    ramps = {r[0]: r[3] for r in island.ramps}
-    legs = []
-    for name, parts in (("해변", (0, "Beach")), ("숲 골짜기", (1, "Ravine", 3, "ForestTop")), ("숲 호수", (2, "Lake", 4)),
-                        ("절벽", (5, "ZigSouth", 7, "ZigNorth")), ("정상", (8, "Spiral"))):
-        lines = [ramps[p][:, :2] if isinstance(p, str) else island.trails[p][1] for p in parts]
-        last = parts[-1]
-        goal = ramps[last][-1, 2] if isinstance(last, str) else L.BASE[L.FOREST_TOP]
-        ## 길 3은 갈라지는 곳에서 시작해 ForestTop까지 간다. 6m마다 한 점
-        legs.append({"name": name, "goal": round(float(goal), 1), "points": [[round(float(x), 1), round(float(-y), 1)] for line in lines for x, y in line[::3]]})
-    with open(os.path.join(ROOT, "tests", "trail_points.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(legs, f, ensure_ascii=False)
+def save_points(island):
+    """점검이 쓰는 자리 (Godot x, y, z): 구역마다 메인 길, 점프 지형의 단, 구역 턱 앞, 다리"""
+    spot = lambda x, y, z=0.0: [round(float(x), 2), round(float(z), 2), round(float(-y), 2)]
+    trails = []
+    for k, (main, line) in enumerate(island.trails):
+        zone = np.max([np.where(L.inside(line, island.plain[i]), i, 0) for i in range(4)], axis=0)
+        for run in np.split(np.arange(len(line)), np.flatnonzero(np.diff(zone)) + 1):
+            run = run[np.min([L.edge_dist(line[run], island.plain[i]) for i in (1, 2, 3)], axis=0) > 4.0]
+            if main and len(run) > 5:
+                trails.append({"name": "길 %d %s" % (k, L.NAMES[zone[run[0]]]), "points": [spot(*p) for p in line[run][::3]]})
+    jumps = []
+    for n, zone, _, kind, costs, water, *_ in L.STRUCTURES:
+        steps = island.solids[n]
+        for k, (x, y, r, z, _) in enumerate(steps):
+            if kind in L.CHAIN_RADIUS:
+                toward = np.array(steps[1][:2]) - steps[0][:2] if len(steps) > 1 else np.array((1.0, 0.0))
+                start = np.array((x, y)) - toward / np.hypot(*toward) * (r + 1.2) if k == 0 else np.array(steps[k - 1][:2])
+            else:  ## 층진 바위는 웅덩이 반대쪽에서 오른다
+                pool = next((p for p in island.pools if p[0] == "Pool" + n), (0, x + 1, y))
+                away = np.array((x - pool[1], y - pool[2]))
+                start = np.array((x, y)) + away / np.hypot(*away) * (r + 1.2)
+            base = steps[k - 1][3] if k else (L.SEA_LEVEL - L.FLOAT_DEPTH if kind == "stones" else island.levels[n])
+            jumps.append({"name": "%s %d단" % (n, k + 1), "from": spot(*start, base), "to": spot(x, y, z), "energy": costs[k]})
+    gates = []
+    for i in (1, 2, 3):
+        ring = island.plain[i]
+        for k in range(0, len(ring), len(ring) // 16):
+            u = ring[(k + 1) % len(ring)] - ring[k]
+            d = np.array((-u[1], u[0])) / np.hypot(*u)
+            p = (ring[k] + ring[(k + 1) % len(ring)]) / 2 - d * 1.0
+            if island.river_edge([p], i - 1)[0][0] < -4 and island.river_edge([p + d * 3], i)[0][0] < -4:
+                gates.append({"energy": L.GATE[i], "from": spot(*p, L.FOOT[i - 1]), "dir": spot(*d), "top": L.RIM[i]})
+    bridges = [{"zone": L.NAMES[z], "from": spot(*deck[0]), "middle": spot(*deck[8]), "to": spot(*deck[-1])} for z, _, deck, _ in island.bridges]
+    data = {"start": spot(*L.start_point(island)), "trails": trails, "jumps": jumps, "gates": gates, "bridges": bridges, "needs": island.needs()}
+    with open(os.path.join(ROOT, "tests", "island_points.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False)
 
 
 if __name__ == "__main__":
     made = L.Island()
     build_maps(made)
     build_level(made)
-    save_legs(made)
+    save_points(made)
     print("저장:", LEVEL)

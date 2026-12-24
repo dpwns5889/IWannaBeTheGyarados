@@ -31,6 +31,9 @@ extends Resource
 @export var float_accel: float = 40.0
 @export var run_multiplier: float = 2.5
 @export var run_drain_per_sec: float = 1.0
+## 강 물살로 떠내려가는 속도와, 상류로 헤엄칠 수 있는 속도 (물살보다 느리다)
+@export var river_flow_speed: float = 4.0
+@export var river_upstream_speed: float = 3.0
 
 @export_group("물 튀기기")
 ## 물에 들어갈 때 튀는 높이: 걸어 들어갈 때 + 떨어지는 속도 1m/s마다, 최대 (기획서 물 그래픽)
