@@ -72,7 +72,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tr>
 <td>2</td>
 <td>섬 모양을 자연스럽게, 만과 초대형 폭포</td>
-<td>아래 "섬 모양", "강", "만과 초대형 폭포". 서로 맞물려 있어 함께 바꾼다</td>
+<td>아래 "섬 모양", "강", "만과 초대형 폭포". 서로 맞물려 있어 함께 바꾼다. 사용자가 그린 지도를 받은 뒤 시작한다</td>
 </tr>
 <tr>
 <td>3</td>
@@ -118,7 +118,8 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<p>구현 전에 정할 것</p>
+<p>지도 받기: 사용자가 <code>docs/map/island_template.png</code>(지금 섬이 회색으로 깔린 밑그림)나 <code>docs/map/island_template_blank.png</code>(격자만)에 해안선·구역 경계·강·호수·폭포·높이를 그린다. 색은 밑그림 오른쪽 안내를 따른다. 지도 네모는 왼쪽 위부터 2560×2560픽셀이고 2픽셀이 1m다. 받은 그림은 <code>tools/island_layout.py</code>로 옮기고, 평면도로 먼저 확인받은 뒤 3D로 만든다.</p>
+<p>구현 전에 정할 것 (그린 지도로 정해지는 것은 빼고 묻는다)</p>
 <ul>
 <li>층을 없애는 방법과, 구역 경계 턱(에너지 3·6·10으로 어디서든 넘음)을 그대로 둘지.</li>
 <li>만의 위치·크기·개수, 초대형 폭포의 높이와 폭, 지금 강과 이을지.</li>
@@ -864,7 +865,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td><code>docs/</code></td>
-<td>기획서·로그 (Godot 임포트 제외)</td>
+<td>기획서·로그, <code>docs/map/</code> 섬 지도 밑그림 (Godot 임포트 제외)</td>
 </tr>
 </tbody>
 </table>
