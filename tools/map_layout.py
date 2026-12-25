@@ -142,6 +142,9 @@ VALLEYS = [
     ([(-300, -345), (-200, -385), (-110, -404)], 22, 9),
 ]
 
+## 큰 강 가운데의 바위: x, y, 반지름 (기획서 물 그래픽 > 강물). 서로 반지름의 12배 넘게 떨어뜨린다
+ROCKS = [(-13.4, -287.1, 1.7), (296.7, 200.9, 1.1), (432.6, 166.7, 0.7)]
+
 
 def _masks():
     """그림의 획을 색마다 나눈다 (1m 한 칸, [행 = 북쪽부터])"""
@@ -246,6 +249,12 @@ def normals(line, closed=False):
     else:
         way = np.gradient(line, axis=0)
     return np.stack([-way[:, 1], way[:, 0]], 1) / np.maximum(np.hypot(*way.T), 1e-9)[:, None]
+
+
+def lake_side(line, back=8.0):
+    """강이 시작하는 점에서 호수 안쪽으로 back(m) 들어간 점들"""
+    way = line[0] - line[1]
+    return line[0] + way / np.hypot(*way) * np.linspace(back, 1.0, 8)[:, None]
 
 
 def crosses(p, q, a, b):
@@ -384,7 +393,8 @@ class Island:
         r["Main"]["line"] = main[(hit[-1] + 1 if hit else 0):]
         for n, top, low in (("Outlet", LAKE_Z - 0.03, LAKE_Z - 0.5), ("Main", SPRING_Z, MOUTH_Z), ("Creek", CRATER_Z - 0.03, CREEK_MOUTH_Z)):
             s = length(r[n]["line"])
-            r[n].update(s=s, z=top + (low - top) * s / s[-1], half=np.interp(s / s[-1], (0, 1), RIVER_HALF[n]))
+            flat = 0.0 if n == "Main" else 8.0  ## 호수를 나서는 곳은 호수 높이. 바로 낮아지면 호수 가장자리가 강둑 위로 드러난다
+            r[n].update(s=s, z=top + (low - top) * np.maximum(s - flat, 0) / (s[-1] - flat), half=np.interp(s / s[-1], (0, 1), RIVER_HALF[n]))
 
     def _make_paths(self):
         self.paths = {}
@@ -622,6 +632,13 @@ class Island:
             z = np.interp(k, np.arange(len(level)), level) + WATER_DROP
             bed = z - np.minimum(RIVER_DEPTH, half * 0.35) * L.smooth((half - d) / np.minimum(3.2, half * 0.7))
             h[near[on]] = np.minimum(h[near], bed)[on]  ## 토막이 만나는 곳에서는 깊은 쪽
+        for n in ("Outlet", "Creek"):  ## 호수에서 강으로 나가는 입구: 물가의 턱을 강바닥 깊이로 판다
+            r = self.rivers[n]
+            d = near_dist(pts, np.vstack([lake_side(r["line"]), r["line"][:1]]), 20.0)[0]
+            half = r["half"][0]
+            bed = r["z"][0] + WATER_DROP - min(RIVER_DEPTH, half * 0.35) * L.smooth((half - d) / min(3.2, half * 0.7))
+            on = inlake & (d < half)
+            h[on] = np.minimum(h, bed)[on]
         return h
 
     def _make_bridges(self):
@@ -644,6 +661,13 @@ class Island:
 
     def start(self):
         return (*START, float(self.height([START])[0]))
+
+
+def river_rocks(island):
+    """큰 강의 바위: (x, y, 반지름, 수면 높이)"""
+    river = island.rivers["Main"]
+    k = L.line_dist(np.array([r[:2] for r in ROCKS], float), river["line"])[1]
+    return [(*r, float(z)) for r, z in zip(ROCKS, np.interp(k, np.arange(len(river["z"])), river["z"]))]
 
 
 def load():
@@ -685,9 +709,12 @@ def check(island):
         if steep > 0.36:
             bad.append("길 %s 기울기 %.2f" % (n, steep))
     for n, r in island.rivers.items():
-        shallow = island.height(r["line"][3:-1]) > r["z"][3:-1] - 0.6
+        line, z = r["line"][:-1], r["z"][:-1]
+        if n != "Main":  ## 호수에서 들어오는 입구까지
+            line, z = np.vstack([lake_side(line), line]), np.append(np.full(8, z[0]), z)
+        shallow = island.height(line) > z - 0.6
         if shallow.any():
-            bad.append("강 %s이 얕음 %s" % (n, r["line"][3:-1][shallow][:4].round().tolist()))
+            bad.append("강 %s이 얕음 %s" % (n, line[shallow][:4].round().tolist()))
         if n == "Main" and (island.wall_dist(r["line"][8:-8]) < r["half"][8:-8] + 1.5).any():
             k = island.wall_dist(r["line"][8:-8]).argmin() + 8
             bad.append("강이 절벽에 닿음 %s %.1f" % (r["line"][k].round(), island.wall_dist(r["line"][k:k + 1])[0]))

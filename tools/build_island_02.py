@@ -59,8 +59,10 @@ def build():
             way = -way
         pts += [lake[:-1] + way * out for out in (3.5, 1.2, 0.0, -1.2, -2.6, -4.5)]
     pts.append(coarse[~near(coarse)])
-    for river in island.rivers.values():
+    for n, river in island.rivers.items():
         line, half = river["line"], river["half"][:, None]
+        if n != "Main":  ## 호수에서 나가는 입구까지
+            line, half = np.vstack([M.lake_side(line)[::2], line]), np.vstack([np.full((4, 1), half[0, 0]), half])
         side = M.normals(line)
         for out in (-7.0, -5.0, -3.0, -1.6, -0.7, 0.0, 1.0, 2.6, 4.6):
             for sign in (-1, 1):
@@ -180,6 +182,8 @@ def build():
             parts.plant(x, y, float(zq), L.SOUTH)
         count["바위" if rock else "나무"] += 1
         done = np.vstack([done, q])
+    for x, y, r, z in M.river_rocks(island):  ## 강 가운데 바위. 물 위로 조금 나오고, 수면 자리의 반지름이 r이다
+        parts.stones.prism(parts.circle(x, y, r * 1.55, 9, 0.08), z + 0.45 * r + 0.1, z - 0.1, "rock", bottom=2.0, r_top=parts.circle(x, y, r * 0.8, 9, 0.1))
     for me, name, col in ((parts.trunks, "Trunks", True), (parts.leaves, "Leaves", False), (parts.stones, "Stones", True)):
         me.uvs = [((0.0, 0.0),) * len(f) for f in me.faces]
         me.build(name, col)

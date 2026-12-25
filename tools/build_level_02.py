@@ -27,6 +27,7 @@ HEAD = '''[gd_scene format=3]
 [ext_resource type="Material" path="res://assets/materials/terrain_02.tres" id="8"]
 [ext_resource type="Material" path="res://assets/materials/water_02.tres" id="9"]
 [ext_resource type="Script" path="res://assets/scripts/river.gd" id="10"]
+[ext_resource type="Material" path="res://assets/materials/river.tres" id="11"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 ground_bottom_color = Color(0.06, 0.24, 0.5, 1)
@@ -137,18 +138,22 @@ def build_level(island):
         ring, (x, y) = lake + way * reach[:, None], lake.mean(0)
         flat = ", ".join("%s, %s" % (B.num(round(px - x, 2)), B.num(round(y - py, 2))) for px, py in ring)
         node(n, "Waters", "2", B.place(x, y, z - 1.75), "size = " + B.vec(1, 3.5, 1), "outline = PackedVector2Array(%s)" % flat, "on_map = true", skin)
-    falls = []
+    falls, rocks = [], M.river_rocks(island)
     for n, r in island.rivers.items():
         wall = island.walls[{"Outlet": "PlateauSouth", "Main": "CoastEast", "Creek": "CoastNorth"}[n]]
         edge, face = crossing(r["line"], wall)
         line, z, half = np.vstack([r["line"], edge + face * M.WALL]), np.append(r["z"], r["z"][-1]), np.append(r["half"], r["half"][-1])
         if n == "Main":  ## 폭포 밑에서 시작
             line, z, half = np.vstack([falls[0][1] + falls[0][2] * M.WALL, line]), np.append(z[0], z), np.append(half[0], half)
+        else:  ## 호수 안에서 시작해 서서히 강물로 바뀐다
+            mouth = M.lake_side(r["line"], 6.0)[::2]
+            line, z, half = np.vstack([mouth, line]), np.append(np.full(len(mouth), z[0]), z), np.append(np.full(len(mouth), half[0]), half)
         falls.append((n, edge, face, z[-1], M.SPRING_Z if n == "Outlet" else L.SEA_LEVEL, 2 * half[-1]))
         wide = "PackedFloat32Array(%s)" % ", ".join(B.num(round(float(v), 2)) for v in half)
         deep = "PackedFloat32Array(%s)" % ", ".join(["1.8"] * len(line))
         path = ", ".join("%s, %s, %s" % (B.num(round(x, 2)), B.num(round(h, 3)), B.num(round(-y, 2))) for (x, y), h in zip(line, z))
-        node("River" + n, "Waters", "2", 'script = ExtResource("10")', "path = PackedVector3Array(%s)" % path, "left = " + wide, "right = " + wide, "depth = " + deep, "on_map = true", skin)
+        node("River" + n, "Waters", "2", 'script = ExtResource("10")', "path = PackedVector3Array(%s)" % path, "left = " + wide, "right = " + wide, "depth = " + deep, "on_map = true", "soft_start = " + B.num(0 if n == "Main" else 6),
+             "rocks = PackedVector3Array(%s)" % ", ".join(B.vec(round(x, 2), round(size, 2), round(-y, 2))[8:-1] for x, y, size, _ in (rocks if n == "Main" else [])), 'surface_material = ExtResource("11")')
     node("Waterfalls", ".")
 
     def fall(name, at, face, top, low, width, splash, ring):
