@@ -148,6 +148,7 @@ func _run() -> void:
 		_check(out, "%s 강 옆으로 나옴" % zone)
 
 	## 폭포: 위아래 수면과 이어지고, 물줄기 안에서는 뛰어도 못 오르고, 뒤쪽 동굴에 걸어 들어간다
+	var shore: Image = (load("res://assets/textures/shore_map.png") as Texture2D).get_image()
 	for entry: Array in [["FallForest", "Forest", "Ground", "Candies/Candy02"], ["FallCliff", "Cliff", "Forest", "Stars/Star05"], ["FallSummit", "Summit", "Cliff", "Stars/Star08"]]:
 		var fall: Waterfall = _level.get_node("Waterfalls/" + entry[0])
 		var above: River = _level.get_node("Waters/River" + entry[1])
@@ -155,6 +156,10 @@ func _run() -> void:
 		var lip: float = fall.global_position.y + fall.size.y * 0.5
 		var foot: float = fall.global_position.y - fall.size.y * 0.5
 		_check(absf(lip - above.path[above.path.size() - 1].y) < 0.02 and absf(foot - below.surface_at(fall.global_position)) < 0.02, "%s가 위아래 수면과 만남" % entry[0])
+		var spot: Vector3 = Vector3(fall.global_position.x, fall.size.y * 0.5, fall.global_position.z)
+		_check(above.fall_out.distance_to(spot) < 0.01 and below.fall_in.distance_to(spot) < 0.01, "%s 줄무늬가 위아래 강으로 이어짐" % entry[0])
+		var baked: float = shore.get_pixel(int(spot.x + shore.get_width() * 0.5), int(spot.z + 2.0 + shore.get_height() * 0.5)).r
+		_check(baked * baked * 64.0 - 4.0 > 8.0, "%s 앞을 가로지르는 물가 선이 없음 (%.1f)" % [entry[0], baked * baked * 64.0 - 4.0])
 		await _place(Vector3(fall.global_position.x, foot - 0.5, fall.global_position.z + 0.3), 16)
 		_check(_player.is_in_water(), "%s 밑은 물" % entry[0])
 		Input.action_press("jump")

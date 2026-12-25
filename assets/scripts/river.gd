@@ -10,6 +10,9 @@ const SOFT: float = 1.5  ## 물가 밖 땅속으로 넓힌 정도 (tools/island_
 @export var left: PackedFloat32Array = PackedFloat32Array()
 @export var right: PackedFloat32Array = PackedFloat32Array()
 @export var depth: PackedFloat32Array = PackedFloat32Array()
+## 이 강으로 떨어지는 폭포와 이 강이 떨어지는 폭포 (x, 높이의 절반, z). 높이가 0이면 없다 (기획서 물 그래픽)
+@export var fall_in: Vector3 = Vector3.ZERO
+@export var fall_out: Vector3 = Vector3.ZERO
 
 
 func _apply_size() -> void:
@@ -42,6 +45,8 @@ func _apply_size() -> void:
 	view.mesh = tool.commit()
 	view.set_instance_shader_parameter("map_z", map_z)
 	view.set_instance_shader_parameter("box_half", Vector2.ZERO)
+	view.set_instance_shader_parameter("fall_in", fall_in)
+	view.set_instance_shader_parameter("fall_out", fall_out)
 
 
 ## 가장 가까운 물길의 (마디 번호 + 비율)

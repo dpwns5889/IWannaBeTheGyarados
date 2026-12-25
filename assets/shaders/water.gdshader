@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_back, unshaded, shadows_disabled;
-// 만화 물 (기획서 물 그래픽). 1 거리로 4단 색 → 2 물속 빛 무늬 → 3 밀려오는 거품 → 4 흐름대로 밀기 → 5 투명도
+// 만화 물 (기획서 물 그래픽). 1 거리로 4단 색 → 2 물속 빛 무늬 → 3 밀려오는 거품 → 4 흐름대로 밀기 → 5 투명도 → 6 폭포에서 이어진 줄무늬
 // 모양의 경계는 모두 crisp()로 화면 한 픽셀 폭으로 끊어 벡터 그림처럼 또렷하게 만든다
+
+#include "res://assets/shaders/fall_streak.gdshaderinc"
 
 // 섬 생성 때 구운 지도: R = √((물가까지 거리 + 4) / 64), G·B = 흐르는 방향 (tools/build_island.py)
 uniform sampler2D shore_map : filter_linear, repeat_disable;
@@ -34,6 +36,11 @@ uniform float alpha_deep = 1.0;
 instance uniform vec2 box_half = vec2(0.0);
 // 지도에서 읽을 z 범위 (폭포 위아래 물이 섞이지 않게)
 instance uniform vec2 map_z = vec2(-1000.0, 1000.0);
+// 이 강으로 떨어지는 폭포와 이 강이 떨어지는 폭포: x, 높이의 절반, z. 높이가 0이면 없다. 폭포는 모두 +Z를 본다
+instance uniform vec3 fall_in = vec3(0.0);
+instance uniform vec3 fall_out = vec3(0.0);
+uniform float fall_half = 6.0; // 폭포 폭의 절반(m)
+uniform float fall_reach = 16.0; // 줄무늬가 물결로 다 풀리는 거리(m)
 
 varying vec3 world_pos;
 varying vec3 local_pos;
@@ -43,11 +50,6 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	local_pos = VERTEX;
 	top_face = NORMAL.y;
-}
-
-// value가 edge를 넘으면 1. 경계는 화면 한 픽셀(width) 폭
-float crisp(float edge, float value, float width) {
-	return clamp((value - edge) / max(width, 1e-5) + 0.5, 0.0, 1.0);
 }
 
 vec2 hash2(vec2 p) {
@@ -94,6 +96,21 @@ float flowing_light(vec2 p, vec2 push) {
 	return crisp(0.42, light, fwidth(light));
 }
 
+// 6. 폭포에서 이어진 줄무늬. run은 폭포에서 떨어진 거리, way는 1이면 폭포 아래, -1이면 폭포 위
+// x 줄무늬가 덮는 곳, y 옅은 줄, z 흰 줄. 멀어질수록 가늘어지다 사라진다
+vec3 fall_trail(float x, float run, float half_height, float way) {
+	run = max(run, 0.0);
+	float loose = max(run / fall_reach, smoothstep(fall_half - 0.5, fall_half + 1.5, abs(x) - run * 0.1));
+	float down = half_height + run + run * run * 0.05; // 멀어질수록 무늬가 짧고 느려진다
+	float streak = fall_streak(vec2(x, -down * way));
+	float pixel = fwidth(streak);
+	float splash = way > 0.0 ? 0.5 * (1.0 - smoothstep(0.0, 4.0, run)) : 0.0; // 폭포 밑의 흰 거품
+	return vec3(
+		crisp(mix(-0.2, 1.0, loose), streak, pixel),
+		crisp(mix(0.45, 1.0, loose), streak, pixel),
+		crisp(mix(0.68, 1.0, loose), streak + splash * (1.0 - loose), pixel)) * step(loose, 0.999);
+}
+
 void fragment() {
 	float dist;
 	vec2 flow = vec2(0.0);
@@ -138,6 +155,18 @@ void fragment() {
 		lit = 0.0;
 		foam = 0.0;
 	}
+	// 6. 폭포 가까이는 물결과 거품 대신 폭포의 줄무늬
+	vec3 trail = vec3(0.0);
+	if (fall_in.y > 0.0) {
+		trail = fall_trail(world_pos.x - fall_in.x, world_pos.z - fall_in.z, fall_in.y, 1.0);
+	}
+	if (fall_out.y > 0.0) {
+		trail = max(trail, fall_trail(world_pos.x - fall_out.x, fall_out.z - world_pos.z, fall_out.y, -1.0));
+	}
+	color = mix(color, mix(color_2, color_1, trail.y), trail.x);
+	lit *= 1.0 - trail.x;
+	foam = mix(foam, trail.z, trail.x);
+	alpha = max(alpha, trail.x * 0.78);
 	ALBEDO = mix(mix(color, foam_color, lit), foam_color, foam);
 	ALPHA = max(alpha, max(lit, foam * 0.95));
 }

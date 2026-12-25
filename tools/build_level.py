@@ -69,7 +69,7 @@ def build_maps(island):
         line = river["line"]
         top, low = island.fall_y.get(zone + 1, 1e9), island.fall_y.get(zone, -1e9)
         at = np.flatnonzero(((pts > line.min(0) - 26) & (pts < line.max(0) + 26)).all(1) & (pts[:, 1] < top) & (pts[:, 1] > low))
-        edge, where = island.river_edge(pts[at], zone)
+        edge, where = island.river_edge(pts[at], zone, True)  ## 동굴 쪽 끝까지 재면 폭포 앞을 가로지르는 거품 줄이 생긴다
         k = np.arange(len(line))
         wide = np.interp(where, k, (river["left"] + river["right"]) / 2)
         way = np.stack([np.interp(where, k, river["way"][:, c]) for c in (0, 1)], 1)
@@ -113,16 +113,26 @@ def build_level(island):
         for k, (x, y, r, z, wet) in enumerate(group):
             if wet and not n.startswith("Lift"):
                 node("Top%s%d" % (n, k + 1), "Waters", "2", place(x, y, z + 0.3), "size = " + vec(r * 1.7, 0.6, r * 1.7), "is_round = true")
+    def fall(zone):
+        """이 고원의 벽을 떨어지는 폭포: 가운데 자리와 높이"""
+        low, top = L.FOOT[zone - 1] - L.WATER_DROP, L.RIM[zone] - L.WATER_DROP
+        return L.FALLS[zone], island.fall_y[zone] - 0.3, (low + top) / 2, top - low
+
     for zone, river in island.rivers.items():
+        ends = []
+        for key, k in (("fall_in", zone + 1), ("fall_out", zone)):
+            if k in L.FALLS:
+                x, y, _, tall = fall(k)
+                ends.append("%s = %s" % (key, vec(x, tall / 2, -y)))
         pick = np.unique(np.append(np.arange(0, len(river["s"]), 2), len(river["s"]) - 1))
         floats = lambda key: "PackedFloat32Array(%s)" % ", ".join(num(round(float(v), 2)) for v in river[key][pick])
         line = ", ".join("%s, %s, %s" % (num(round(x, 2)), num(round(z, 3)), num(round(-y, 2))) for (x, y), z in zip(river["line"][pick], river["z"][pick]))
         node("River" + L.NAMES[zone], "Waters", "2", 'script = ExtResource("17")', "path = PackedVector3Array(%s)" % line, "left = " + floats("left"), "right = " + floats("right"),
-             "depth = " + floats("deep"), "map_z = " + vec(-island.fall_y.get(zone + 1, 1000) + 0.5, -island.fall_y.get(zone, -1000) - 0.5), "on_map = true")
+             "depth = " + floats("deep"), "map_z = " + vec(-island.fall_y.get(zone + 1, 1000) + 0.5, -island.fall_y.get(zone, -1000) - 0.5), "on_map = true", *ends)
     node("Waterfalls", ".")
     for zone, n, splash, ring in ((L.FOREST, "FallForest", 1.5, 4), (L.CLIFF, "FallCliff", 2.5, 6), (L.SUMMIT, "FallSummit", 4, 8)):
-        low, top = L.FOOT[zone - 1] - L.WATER_DROP, L.RIM[zone] - L.WATER_DROP
-        node(n, "Waterfalls", "12", place(L.FALLS[zone], island.fall_y[zone] - 0.3, (low + top) / 2), "size = " + vec(2 * L.RIVER_HALF, top - low),
+        x, y, z, tall = fall(zone)
+        node(n, "Waterfalls", "12", place(x, y, z), "size = " + vec(2 * L.RIVER_HALF, tall),
              "splash_height = " + num(splash), "ring_size = " + num(ring))
     node("Caves", ".")
     for n, _, _, (dx, dy) in L._CAVES:

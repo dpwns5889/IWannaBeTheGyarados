@@ -523,8 +523,8 @@ class Island:
             self.rivers[zone] = {"line": line, "s": s, "left": left, "right": right, "deep": deep, "way": way,
                                  "z": np.interp(s, level_s, level_z), "side": np.stack([-way[:, 1], way[:, 0]], 1)}
 
-    def river_edge(self, pts, zone):
-        """물가 안쪽으로 들어온 거리(밖은 음수), 그 자리의 강 위 위치(마디 번호)"""
+    def river_edge(self, pts, zone, banks_only=False):
+        """물가 안쪽으로 들어온 거리(밖은 음수), 그 자리의 강 위 위치(마디 번호). banks_only면 양옆 물가만 본다"""
         river = self.rivers[zone]
         pts = np.asarray(pts, float)
         d, w = line_dist(pts, river["line"])
@@ -537,6 +537,8 @@ class Island:
             far = np.maximum(np.hypot(*rel.T), 1e-6)
             left = 0.5 + 0.5 * (rel @ river["side"][c]) / far  ## 좌우 반지름을 각도에 따라 매끈하게 잇는다
             return np.where(w < c, river["right"][c] + (river["left"][c] - river["right"][c]) * left - far, edge), w
+        if banks_only:
+            return edge, w
         return np.minimum(edge, (pts - river["line"][0]) @ river["way"][0]), w  ## 폭포 뒤 동굴 안의 물가에서 시작한다
 
     ## ---- 땅 높이
