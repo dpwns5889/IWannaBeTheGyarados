@@ -34,10 +34,15 @@ extends Area3D
 		if is_node_ready():
 			_apply_size()
 
+## 섬마다 다른 물 지도를 쓰는 재질. 비우면 water.tscn의 재질 (기획서 섬 구성 > 그린 지도 섬)
+@export var surface_material: Material
+
 var _pieces: Array[CollisionShape3D] = []  ## 물가 모양을 볼록하게 나눈 충돌
 
 
 func _ready() -> void:
+	if surface_material != null:
+		($Mesh as MeshInstance3D).material_override = surface_material
 	_apply_size()
 
 

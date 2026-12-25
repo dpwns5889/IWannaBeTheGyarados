@@ -1,10 +1,10 @@
 extends SceneTree
 ## 섬 전체 점검: 에너지가 모자라면 다음 구역에 못 가고, 갇히는 곳이 없고, 메인 길을 끝까지 달릴 수 있는지 (기획서 섬 구성 > 배치)
 
-const SCENE: String = "res://assets/scenes/levels/level_01.tscn"
-const PATH: String = "user://test_trail_flow.json"
+var scene: String = "res://assets/scenes/levels/level_01.tscn"
+var save_path: String = "user://test_trail_flow.json"
 ## 섬 설계에서 뽑은 자리. tools/build_level.py가 만든다
-const POINTS_PATH: String = "res://tests/island_points.json"
+var points_path: String = "res://tests/island_points.json"
 
 var _fails: int = 0
 var _save: Node
@@ -42,13 +42,13 @@ func _face(to: Vector3) -> void:
 
 
 func _open() -> void:
-	_points = JSON.parse_string(FileAccess.get_file_as_string(POINTS_PATH))
+	_points = JSON.parse_string(FileAccess.get_file_as_string(points_path))
 	_save = root.get_node("SaveData")
-	_save.path = PATH
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	_save.path = save_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	_save.reset()
 	_save.player_position = _vec(_points["start"]) + Vector3(0, 0.05, 0)  ## 저장이 있는 것으로 해 오프닝을 건너뛴다
-	_level = (load(SCENE) as PackedScene).instantiate()
+	_level = (load(scene) as PackedScene).instantiate()
 	root.add_child(_level)
 	_player = _level.get_node("Player")
 	_rig = _player.get_node("CameraRig")
@@ -56,7 +56,7 @@ func _open() -> void:
 
 
 func _close() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	print("점검 실패 %d건" % _fails)
 	quit(_fails)
 
