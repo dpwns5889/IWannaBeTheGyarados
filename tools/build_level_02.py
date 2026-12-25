@@ -126,7 +126,7 @@ def build_level(island):
     skin = 'surface_material = ExtResource("9")'
     node("Waters", ".")
     depth = L.SEA_LEVEL - L.SEA_FLOOR
-    node("Sea", "Waters", "2", B.place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + B.vec(2 * M.HALF, depth, 2 * M.HALF), "on_map = true", skin)
+    node("Sea", "Waters", "2", B.place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + B.vec(2 * M.HALF, depth, 2 * M.HALF), "on_map = true", "waves = true", skin)
     for n, z in (("Lake", M.LAKE_Z), ("Crater", M.CRATER_Z)):
         lake = island.lakes[n][:-1]
         way = M.normals(island.lakes[n], True)[:-1]

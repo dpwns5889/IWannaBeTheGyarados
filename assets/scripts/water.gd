@@ -34,6 +34,13 @@ extends Area3D
 		if is_node_ready():
 			_apply_size()
 
+## 물가로 다가오는 거품 띠를 그릴지. 바다만 켠다 (기획서 물 그래픽)
+@export var waves: bool = false:
+	set(value):
+		waves = value
+		if is_node_ready():
+			_apply_size()
+
 ## 섬마다 다른 물 지도를 쓰는 재질. 비우면 water.tscn의 재질 (기획서 섬 구성 > 그린 지도 섬)
 @export var surface_material: Material
 
@@ -74,6 +81,7 @@ func _apply_size() -> void:
 	var view: MeshInstance3D = $Mesh
 	view.mesh = mesh
 	view.set_instance_shader_parameter("map_z", map_z)
+	view.set_instance_shader_parameter("waves", 1.0 if waves else 0.0)
 	view.set_instance_shader_parameter("box_half", Vector2.ZERO if on_map else Vector2(size.x, 0.0 if is_round else size.z) * 0.5)
 
 

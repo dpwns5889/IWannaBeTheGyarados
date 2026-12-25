@@ -39,6 +39,8 @@ instance uniform vec2 map_z = vec2(-1000.0, 1000.0);
 // 이 강으로 떨어지는 폭포와 이 강이 떨어지는 폭포: x, 높이의 절반, z. 높이가 0이면 없다. 폭포는 모두 +Z를 본다
 instance uniform vec3 fall_in = vec3(0.0);
 instance uniform vec3 fall_out = vec3(0.0);
+// 1이면 물가로 다가오는 거품 띠를 그린다. 바다만 켠다
+instance uniform float waves = 0.0;
 uniform float fall_half = 6.0; // 폭포 폭의 절반(m)
 uniform float fall_reach = 16.0; // 줄무늬가 물결로 다 풀리는 거리(m)
 
@@ -140,11 +142,11 @@ void fragment() {
 	float lit = max(upper, lower);
 	lit *= 1.0 - smoothstep(0.35, 1.2, ground_pixel); // 멀어서 무늬가 픽셀보다 작아지면 지운다
 
-	// 3. 거리 등고선을 시간으로 밀어 물가로 다가오는 거품 띠. 물가에 가까울수록 굵다
+	// 3. 바다: 거리 등고선을 시간으로 밀어 물가로 다가오는 거품 띠. 물가에 가까울수록 굵다
 	float wave = fract(dist / foam_gap + TIME * foam_speed);
 	float wave_pixel = pixel / foam_gap;
 	float width = 0.3 * (1.0 - clamp(dist / foam_reach, 0.0, 1.0));
-	float foam = crisp(1.0 - width, wave, wave_pixel) * step(0.001, width);
+	float foam = crisp(1.0 - width, wave, wave_pixel) * step(0.001, width) * waves;
 	foam = max(foam, 1.0 - crisp(0.45, dist, pixel)); // 물가에 붙은 거품 줄
 
 	// 5. 투명도만 부드럽게 바뀐다
