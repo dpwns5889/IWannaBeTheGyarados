@@ -156,6 +156,8 @@ func _follow(points: Array) -> bool:
 
 func _run() -> void:
 	await _open()
+	for water: Node in root.find_children("*", "Water", true, false):  ## 다가오는 물결은 바다에만 (기획서 물 그래픽)
+		_check((water as Water).waves == (water.name == "Sea"), "%s의 다가오는 물결" % water.name)
 	## 2m 격자의 높이. 물은 떠 있을 때 발 높이로
 	_heights.resize(N * N)
 	_wet.resize(N * N)

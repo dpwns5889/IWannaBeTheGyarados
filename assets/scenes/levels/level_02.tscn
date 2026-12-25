@@ -73,6 +73,7 @@ shape = SubResource("wall_z")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.75, 0)
 size = Vector3(1280, 4.5, 1280)
 on_map = true
+waves = true
 surface_material = ExtResource("9")
 
 [node name="Lake" parent="Waters" instance=ExtResource("2")]

@@ -102,7 +102,7 @@ def build_level(island):
 
     node("Waters", ".")
     depth, size = L.SEA_LEVEL - L.SEA_FLOOR, 2 * L.MAP_HALF
-    node("Sea", "Waters", "2", place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + vec(size, depth, size), "on_map = true")
+    node("Sea", "Waters", "2", place(0, 0, L.SEA_FLOOR + depth / 2), "size = " + vec(size, depth, size), "on_map = true", "waves = true")
     for lake in island.lakes:  ## 원점은 가장 넓은 곳
         n, (x, y, _) = lake[0], max(lake[3], key=lambda s: s[2])
         flat = ", ".join("%s, %s" % (num(round(px - x, 2)), num(round(y - py, 2))) for px, py in L.lake_ring(lake, -L.WATER_MARGIN))
