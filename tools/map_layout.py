@@ -142,6 +142,9 @@ VALLEYS = [
     ([(-300, -345), (-200, -385), (-110, -404)], 22, 9),
 ]
 
+## 큰 강 가운데의 바위: x, y, 반지름 (기획서 물 그래픽 > 강물). 서로 반지름의 12배 넘게 떨어뜨린다
+ROCKS = [(-13.4, -287.1, 1.7), (296.7, 200.9, 1.1), (432.6, 166.7, 0.7)]
+
 
 def _masks():
     """그림의 획을 색마다 나눈다 (1m 한 칸, [행 = 북쪽부터])"""
@@ -661,20 +664,10 @@ class Island:
 
 
 def river_rocks(island):
-    """강 가운데 바위: 강마다 (x, y, 반지름, 수면 높이). 다리·폭포 가까이는 비운다 (기획서 물 그래픽 > 강물)"""
-    rng, found = np.random.default_rng(11), {}
-    decks = np.vstack([np.asarray(b[0], float)[:, :2] for b in island.bridges])
-    for n, r in island.rivers.items():
-        run = np.append(0.0, np.cumsum(np.hypot(*np.diff(r["line"], axis=0).T)))
-        side, at, found[n] = normals(r["line"]), 18.0, []
-        while at < run[-1] - 18.0:
-            half, line, way = (np.array([np.interp(at, run, c) for c in np.atleast_2d(v.T)]) for v in (r["half"], r["line"], side))
-            size = float(np.clip(half[0] * rng.uniform(0.17, 0.24), 0.6, 1.7))
-            x, y = line + way * half[0] * rng.uniform(-0.42, 0.42)
-            if np.hypot(*(decks - (x, y)).T).min() > 12.0:
-                found[n].append((float(x), float(y), size, float(np.interp(at, run, r["z"]))))
-            at += rng.uniform(25.0, 45.0)
-    return found
+    """큰 강의 바위: (x, y, 반지름, 수면 높이)"""
+    river = island.rivers["Main"]
+    k = L.line_dist(np.array([r[:2] for r in ROCKS], float), river["line"])[1]
+    return [(*r, float(z)) for r, z in zip(ROCKS, np.interp(k, np.arange(len(river["z"])), river["z"]))]
 
 
 def load():

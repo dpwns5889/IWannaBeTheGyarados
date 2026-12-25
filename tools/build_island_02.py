@@ -182,9 +182,8 @@ def build():
             parts.plant(x, y, float(zq), L.SOUTH)
         count["바위" if rock else "나무"] += 1
         done = np.vstack([done, q])
-    for rocks in M.river_rocks(island).values():  ## 강 가운데 바위. 물 위로 조금 나오고, 수면 자리의 반지름이 r이다
-        for x, y, r, z in rocks:
-            parts.stones.prism(parts.circle(x, y, r * 1.55, 9, 0.08), z + 0.45 * r + 0.1, z - 0.1, "rock", bottom=2.0, r_top=parts.circle(x, y, r * 0.8, 9, 0.1))
+    for x, y, r, z in M.river_rocks(island):  ## 강 가운데 바위. 물 위로 조금 나오고, 수면 자리의 반지름이 r이다
+        parts.stones.prism(parts.circle(x, y, r * 1.55, 9, 0.08), z + 0.45 * r + 0.1, z - 0.1, "rock", bottom=2.0, r_top=parts.circle(x, y, r * 0.8, 9, 0.1))
     for me, name, col in ((parts.trunks, "Trunks", True), (parts.leaves, "Leaves", False), (parts.stones, "Stones", True)):
         me.uvs = [((0.0, 0.0),) * len(f) for f in me.faces]
         me.build(name, col)

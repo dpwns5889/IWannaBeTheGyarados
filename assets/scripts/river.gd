@@ -42,7 +42,7 @@ func _apply_size() -> void:
 		var ends: PackedVector3Array = [a, b, a + Vector3.DOWN * depth[i], b + Vector3.DOWN * depth[i]]
 		if not before.is_empty():
 			var stone: Color = Color(0.0, 0.0, 0.0, 0.0)
-			for s: Color in stones:  ## 물결이 휘는 앞쪽부터 꼬리 끝까지. 바위끼리는 이보다 멀다 (tools/map_layout.py river_rocks)
+			for s: Color in stones:  ## 물결이 휘는 앞쪽부터 꼬리 끝까지. 바위끼리는 이보다 멀다 (tools/map_layout.py ROCKS)
 				if run[i] > s.g - s.b * 5.0 and run[i - 1] < s.g + s.b * 7.0:
 					stone = s
 			tool.set_custom(0, stone)

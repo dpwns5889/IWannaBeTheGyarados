@@ -153,7 +153,7 @@ def build_level(island):
         deep = "PackedFloat32Array(%s)" % ", ".join(["1.8"] * len(line))
         path = ", ".join("%s, %s, %s" % (B.num(round(x, 2)), B.num(round(h, 3)), B.num(round(-y, 2))) for (x, y), h in zip(line, z))
         node("River" + n, "Waters", "2", 'script = ExtResource("10")', "path = PackedVector3Array(%s)" % path, "left = " + wide, "right = " + wide, "depth = " + deep, "on_map = true", "soft_start = " + B.num(0 if n == "Main" else 6),
-             "rocks = PackedVector3Array(%s)" % ", ".join(B.vec(round(x, 2), round(size, 2), round(-y, 2))[8:-1] for x, y, size, _ in rocks[n]), 'surface_material = ExtResource("11")')
+             "rocks = PackedVector3Array(%s)" % ", ".join(B.vec(round(x, 2), round(size, 2), round(-y, 2))[8:-1] for x, y, size, _ in (rocks if n == "Main" else [])), 'surface_material = ExtResource("11")')
     node("Waterfalls", ".")
 
     def fall(name, at, face, top, low, width, splash, ring):
