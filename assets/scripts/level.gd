@@ -10,12 +10,14 @@ signal candy_added(count: int)
 signal collection_changed(candies: Vector2i, pearls: Vector2i, stars: Vector2i)
 
 @export var player: Player
+## 이만큼 사탕을 먹은 상태로 시작한다. 사탕을 아직 놓지 않은 섬을 걸어 보는 용도 (기획서 섬 구성 > 그린 지도 섬)
+@export var test_candies: int = 0
 
 var _totals: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
-	var candies: int = SaveData.collected.size()
+	var candies: int = SaveData.collected.size() + test_candies
 	player.level = player.tuning.start_level + candies
 	player.max_energy = player.tuning.start_max_energy + candies
 	player.energy = player.max_energy

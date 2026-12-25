@@ -19,7 +19,10 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </style></head>
 <body><nav><strong>목차</strong><div class="toc">
 <ul>
-<li><a href="#_1">다음 작업</a></li>
+<li><a href="#_1">다음 작업</a><ul>
+<li><a href="#m6">M6 피드백 수정 계획</a></li>
+</ul>
+</li>
 <li><a href="#_2">개요</a></li>
 <li><a href="#_3">스토리</a></li>
 <li><a href="#_4">성장</a></li>
@@ -28,30 +31,31 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li><a href="#_7">섬 구성</a><ul>
 <li><a href="#_8">배치</a></li>
 <li><a href="#_9">수집요소</a></li>
+<li><a href="#_10">그린 지도 섬</a></li>
 </ul>
 </li>
-<li><a href="#_10">물 그래픽</a></li>
+<li><a href="#_11">물 그래픽</a></li>
 <li><a href="#ui">UI</a></li>
-<li><a href="#_11">저장</a></li>
-<li><a href="#_12">소리</a></li>
-<li><a href="#_13">원작 에셋 연결</a></li>
-<li><a href="#_14">마일스톤</a></li>
-<li><a href="#_15">폴더 구조</a></li>
-<li><a href="#_16">오토로드</a></li>
-<li><a href="#_17">충돌 레이어</a></li>
-<li><a href="#_18">입력 액션</a></li>
-<li><a href="#_19">변경 이력</a></li>
+<li><a href="#_12">저장</a></li>
+<li><a href="#_13">소리</a></li>
+<li><a href="#_14">원작 에셋 연결</a></li>
+<li><a href="#_15">마일스톤</a></li>
+<li><a href="#_16">폴더 구조</a></li>
+<li><a href="#_17">오토로드</a></li>
+<li><a href="#_18">충돌 레이어</a></li>
+<li><a href="#_19">입력 액션</a></li>
+<li><a href="#_20">변경 이력</a></li>
 </ul>
 </div>
 </nav><main><h1 id="i-wanna-be-the-gyarados">갸라도스가 되고 싶어! (I Wanna Be The Gyarados) 기획서</h1>
 <ul>
 <li>최종 수정: 2026-12-25</li>
-<li>게임 버전: 0.1.15</li>
+<li>게임 버전: 0.1.16</li>
 <li>엔진: Godot 4.7.2 / Forward+ / Jolt Physics</li>
 <li>성격: 포켓몬 컨셉의 비상업 팬게임. 원작 에셋(캐릭터 모델·소리 등)은 사용자가 직접 만들어 <code>assets/ip/</code>에 넣는다.</li>
 </ul>
 <h2 id="_1">다음 작업</h2>
-<p>현재 마일스톤: <strong>M6 높은 섬</strong> (구현 끝, 플레이 테스트 차례)</p>
+<p>현재 마일스톤: <strong>M6 높은 섬</strong> (0.1.15 플레이 테스트 피드백 수정. 본문의 다른 장은 구현할 때 고친다)</p>
 <table>
 <thead>
 <tr>
@@ -63,16 +67,68 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <tbody>
 <tr>
 <td>1</td>
-<td>플레이 테스트 (사용자)</td>
-<td>걸린 시간(목표 약 2시간), 점프 느낌, 오르막이 지루하지 않은지, 방향마다 다르게 느껴지는지</td>
+<td>강·호수의 물가로 다가가는 물결 없애기</td>
+<td>아래 "물결". 섬 모양과 상관없이 먼저 할 수 있다</td>
 </tr>
 <tr>
 <td>2</td>
+<td>그린 지도 섬 둘러보기 (사용자)</td>
+<td><code>level_02.tscn</code>. 그림대로인지, 높이와 걷는 느낌이 맞는지 본다</td>
+</tr>
+<tr>
+<td>3</td>
+<td>그린 지도 섬에 사탕·수집요소·퍼즐·스토리를 놓고 게임에 연결</td>
+<td>2번에서 모양을 확정한 뒤. 새 게임이 이 섬에서 시작하게 하고 예전 섬(<code>level_01.tscn</code>)을 어떻게 할지 정한다</td>
+</tr>
+<tr>
+<td>4</td>
+<td>플레이 테스트 (사용자)</td>
+<td>섬과 강이 자연스러운지, 걸린 시간(목표 약 2시간), 점프 느낌, 오르막이 지루하지 않은지, 방향마다 다르게 느껴지는지</td>
+</tr>
+<tr>
+<td>5</td>
 <td>소리 자리 연결 (소리 장)</td>
 <td>보류. BGM이 나오는 곳과 파일 위치를 정한 뒤 진행</td>
 </tr>
 </tbody>
 </table>
+<h3 id="m6">M6 피드백 수정 계획</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>지금</th>
+<th>바꿀 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>섬 모양</td>
+<td>비슷한 모양의 단 10개가 같은 간격으로 층층이 쌓여 있다</td>
+<td>층층이 쌓인 느낌을 없애고 자연스러운 산 모양으로</td>
+</tr>
+<tr>
+<td>강</td>
+<td>단마다 옆으로 갔다가 직각으로 꺾여 사각형으로 내려온다</td>
+<td>자연스럽게 굽이치며 내려오게</td>
+</tr>
+<tr>
+<td>물결</td>
+<td>강과 호수에서도 거품 띠가 물가 쪽으로 다가간다(물 그래픽 장의 3번)</td>
+<td>강과 호수에서는 없앤다</td>
+</tr>
+<tr>
+<td>만과 초대형 폭포</td>
+<td>해안의 만이 얕아 섬이 둥글다</td>
+<td>섬 안쪽으로 파고드는 만을 넣어 윤곽을 자연스럽게 하고, 그 만에 초대형 폭포를 넣는다</td>
+</tr>
+</tbody>
+</table>
+<p>섬 모양·강·만과 초대형 폭포는 사용자가 그린 지도로 새 섬을 만들어 반영했다("그린 지도 섬" 장). 지도를 다시 그릴 때는 밑그림 <code>docs/map/island_template.png</code>나 <code>docs/map/island_template_blank.png</code>를 쓴다.</p>
+<p>구현 전에 정할 것</p>
+<ul>
+<li>바다의 다가오는 물결과, 강·호수 물가에 붙어 있는 흰 거품 줄은 남길지.</li>
+</ul>
 <h2 id="_2">개요</h2>
 <ul>
 <li>장르: 3D 점프 산책 플랫포머 + 퍼즐. 플레이타임 약 2시간(사탕 약 75분, 수집요소 약 45분으로 어림. 플레이 테스트로 조정).</li>
@@ -600,7 +656,89 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li><strong>별의 조각</strong> 12개(구역마다 3개): 폭포 뒤, 다리 밑, 봉우리 뒤, 외딴 바위처럼 숨은 곳에 둔다.</li>
 <li>둘 다 기능이 없고 달성률만 기록한다. 엔딩에는 필요 없다. 먹으면 저장된다.</li>
 </ul>
-<h2 id="_10">물 그래픽</h2>
+<h3 id="_10">그린 지도 섬</h3>
+<p>사용자가 그린 지도(<code>docs/map/island_template_2.png</code>)대로 만든 두 번째 섬이다(<code>assets/scenes/levels/level_02.tscn</code>). 지금은 땅·물·길·다리만 있고 사탕·수집요소·퍼즐·스토리는 없다. 타이틀에서 이어지지 않아 에디터에서 이 씬을 직접 실행한다. 걸어 볼 수 있게 사탕 15개를 먹은 상태(에너지 16, 달리기 가능)로 시작한다.</p>
+<table>
+<thead>
+<tr>
+<th>그림</th>
+<th>섬</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>검은 선</td>
+<td>절벽. 선이 끝나는 곳은 걸어 오르는 비탈</td>
+</tr>
+<tr>
+<td>마젠타 화살표</td>
+<td>가리키는 쪽이 높다</td>
+</tr>
+<tr>
+<td>주황 선</td>
+<td>뛰어 넘는 턱 5곳. 바깥 절벽 두 곳은 에너지 3(8.7m), 고원 6(17.7m), 정상 두 곳 10(29.7m). 이보다 적은 에너지로는 다른 곳으로도 못 넘는다</td>
+</tr>
+<tr>
+<td>파란 선·면</td>
+<td>강 약 2km. 폭은 고원에서 17m이고 내려올수록 좁아져 바다 앞에서 6m다. 고원 호수(수면 90m)에서 폭포로 떨어져 섬을 돌아 동쪽 바다로 간다. 북쪽 호수(수면 26m)와 개울(폭 7m)</td>
+</tr>
+<tr>
+<td>빨간 선</td>
+<td>서쪽 만의 초대형 폭포(높이 약 90m, 폭 약 190m)와 고원에서 강으로 떨어지는 폭포(20m)</td>
+</tr>
+<tr>
+<td>보라 선</td>
+<td>다리 5개. 남동쪽 긴 다리는 약 120m</td>
+</tr>
+<tr>
+<td>연두 선</td>
+<td>메인 길(폭 10m)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>그림에 숫자가 없어 높이는 Claude가 정했다: 모래밭 2m, 바깥 땅 11~75m, 고원 약 92m, 정상 122m, 꼭대기 약 160m.</li>
+<li>강과 개울이 바다와 만나는 곳은 해안 절벽(검은 선)이라 약 12m 폭포로 떨어진다.</li>
+<li>꼭대기 둘레의 검은 선은 길이 지나는 자리만 틔워 걸어 오른다.</li>
+<li>버섯·사막·설원 같은 바이옴은 두지 않는다. 섬 전체가 같은 색의 풀밭과 회색 바위이고, 지역은 지형과 나무로 구분한다.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>지역</th>
+<th>지형</th>
+<th>나무·바위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>북</td>
+<td>높은 언덕과 해안을 따라가는 골짜기</td>
+<td>빽빽한 침엽수 숲</td>
+</tr>
+<tr>
+<td>서</td>
+<td>바다로 열린 깊은 골짜기와 그 위의 언덕</td>
+<td>빽빽한 활엽수 숲</td>
+</tr>
+<tr>
+<td>남</td>
+<td>이어지는 언덕, 긴 다리 밑의 골짜기</td>
+<td>드문드문한 나무, 탁 트인 풀밭</td>
+</tr>
+<tr>
+<td>동</td>
+<td>언덕 사이를 지나는 좁아진 강, 바위밭</td>
+<td>바위가 많고 나무가 적다</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>언덕 40개(높이 5~20m)와 골짜기 4개(깊이 9~16m)를 두었다. 언덕은 걸어 오를 수 있는 비탈이다. 길과 강은 언덕을 파고 지나간다. 절벽에 닿지 않게 두어 턱에 필요한 에너지는 바뀌지 않는다.</li>
+<li>폭포가 여러 방향을 봐서 폭포 위아래 강물의 이어지는 줄무늬(물 그래픽 장의 6번)는 없다.</li>
+<li>만드는 순서: <code>tools/map_layout.py</code>(그림 읽기·높이·검사) → <code>tools/build_island_02.py</code>(모델) → <code>tools/build_level_02.py</code>(씬·지도 텍스처·<code>tests/map_points.json</code>). 점검은 <code>tests/map_flow.gd</code>.</li>
+</ul>
+<h2 id="_11">물 그래픽</h2>
 <p>만화·벡터 그림처럼 그린다. 색과 무늬의 경계는 또렷하게 끊고(빛과 그림자를 받지 않음), 투명도만 물가에서 먼 바다로 부드럽게 바뀐다. 바다·강·호수·웅덩이가 같은 셰이더(<code>assets/shaders/water.gdshader</code>)를 쓴다. 아래 순서로 겹친다.</p>
 <table>
 <thead>
@@ -659,18 +797,18 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <li>일시정지(<code>pause</code>): 계속 / 타이틀로. 사탕·진주·별의 조각 수와 전체 달성률(셋을 합친 개수의 백분율)을 보여 준다.</li>
 <li>설정 화면(감도·음량)은 범위 밖.</li>
 </ul>
-<h2 id="_11">저장</h2>
+<h2 id="_12">저장</h2>
 <ul>
 <li>사탕을 먹거나 발판이 눌릴 때마다 자동 저장(<code>user://save.json</code>): 형식 번호, 먹은 사탕·진주·별의 조각, 눌린 발판, 기술머신 보유, 클리어 여부, 플레이어 위치. 사탕·발판은 레벨 씬 안의 노드 경로로 구분한다.</li>
 <li>형식 번호가 다르거나 없는 예전 저장 파일은 지우고 저장이 없는 것으로 본다(지금 번호 3).</li>
 <li>레벨·최대 에너지는 따로 저장하지 않고 먹은 사탕 수로 계산한다.</li>
 <li>저장은 타이틀의 이어하기에서만 불러온다. 에디터·디버그 실행은 테스트하기 쉽게 이번 실행 중에 저장한 것만 이어하기로 보인다(남은 저장 파일은 다음 자동 저장 때 덮어쓴다). 배포 빌드는 저장 파일이 있으면 이어하기가 보인다. 이어하기는 저장 상태로 시작한다. 클리어했으면 이로치 상태로 섬에서 시작한다. 새 게임은 처음부터.</li>
 </ul>
-<h2 id="_12">소리</h2>
+<h2 id="_13">소리</h2>
 <ul>
 <li>BGM 1곡, 효과음(점프, 착지, 사탕, 발판, 물 들어가기) 자리만 코드에 연결한다. 파일은 사용자가 넣고, 없으면 소리 없이 실행된다.</li>
 </ul>
-<h2 id="_13">원작 에셋 연결</h2>
+<h2 id="_14">원작 에셋 연결</h2>
 <table>
 <thead>
 <tr>
@@ -712,7 +850,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_14">마일스톤</h2>
+<h2 id="_15">마일스톤</h2>
 <table>
 <thead>
 <tr>
@@ -754,7 +892,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_15">폴더 구조</h2>
+<h2 id="_16">폴더 구조</h2>
 <table>
 <thead>
 <tr>
@@ -769,7 +907,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td><code>assets/scenes/levels/</code></td>
-<td>스테이지 씬 (<code>level_01.tscn</code>, 테스트 맵)</td>
+<td>스테이지 씬 (<code>level_01.tscn</code>, 그린 지도 섬 <code>level_02.tscn</code>, 테스트 맵)</td>
 </tr>
 <tr>
 <td><code>assets/scripts/</code></td>
@@ -809,15 +947,15 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 <tr>
 <td><code>tools/</code></td>
-<td>개발용 파일 (<code>island_layout.py</code> 섬 설계, <code>build_island.py</code> Blender로 섬 모델 생성, <code>build_level.py</code> 레벨 씬·지도 텍스처·점검용 자리 생성, <code>build_items.py</code> 별의 조각 모델 생성)</td>
+<td>개발용 파일 (<code>map_layout.py</code>·<code>build_island_02.py</code>·<code>build_level_02.py</code> 그린 지도 섬, <code>island_parts.py</code> 두 섬이 함께 쓰는 Blender 도우미, <code>island_layout.py</code> 섬 설계, <code>build_island.py</code> Blender로 섬 모델 생성, <code>build_level.py</code> 레벨 씬·지도 텍스처·점검용 자리 생성, <code>build_items.py</code> 별의 조각 모델 생성)</td>
 </tr>
 <tr>
 <td><code>docs/</code></td>
-<td>기획서·로그 (Godot 임포트 제외)</td>
+<td>기획서·로그, <code>docs/map/</code> 섬 지도 밑그림 (Godot 임포트 제외)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="_16">오토로드</h2>
+<h2 id="_17">오토로드</h2>
 <table>
 <thead>
 <tr>
@@ -834,7 +972,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_17">충돌 레이어</h2>
+<h2 id="_18">충돌 레이어</h2>
 <table>
 <thead>
 <tr>
@@ -871,7 +1009,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_18">입력 액션</h2>
+<h2 id="_19">입력 액션</h2>
 <table>
 <thead>
 <tr>
@@ -918,7 +1056,7 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 </tr>
 </tbody>
 </table>
-<h2 id="_19">변경 이력</h2>
+<h2 id="_20">변경 이력</h2>
 <table>
 <thead>
 <tr>
@@ -932,6 +1070,11 @@ blockquote{margin:0;padding:0 1em;color:#57606a;border-left:4px solid #d0d7de}
 <td>0.1.01</td>
 <td>2026-12-21</td>
 <td>M1 이동: 플레이어(퍼덕 이동·차지 점프·에너지·물속 재생·달리기), 3인칭 카메라, HUD, 이동 테스트 맵, 입력 액션·충돌 레이어 등록. 플레이 테스트 반영: 차지 1칸 0.15초 → 0.8초, 코요테 타임·점프 버퍼 0.1초, 물속 재생 1초→0.2초로 가속</td>
+</tr>
+<tr>
+<td>0.1.16</td>
+<td>2026-12-25</td>
+<td>그린 지도 섬 추가(<code>level_02.tscn</code>): 사용자가 그린 지도대로 만든 두 번째 섬. 서쪽 만의 초대형 폭포(약 90m), 섬을 도는 강 약 2km(내려올수록 17 → 6m로 좁아짐), 고원 호수, 다리 5개, 뛰어 넘는 턱 5곳. 바이옴 없이 숲·골짜기·언덕으로 지역을 나눔. 사탕·퍼즐·스토리는 아직 없고 타이틀에서 이어지지 않음</td>
 </tr>
 <tr>
 <td>0.1.15</td>
