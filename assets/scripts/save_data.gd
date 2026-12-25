@@ -3,7 +3,7 @@ extends Node
 
 const DEFAULT_PATH: String = "user://save.json"
 ## 저장 형식 번호. 형식이나 섬 배치가 바뀌면 올린다. 번호가 다른 파일은 지운다
-const VERSION: int = 2
+const VERSION: int = 3
 
 ## 점검에서 실제 저장을 건드리지 않도록 바꿀 수 있다
 var path: String = DEFAULT_PATH

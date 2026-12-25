@@ -12,11 +12,11 @@ extends Resource
 @export var swim_speed: float = 12.0
 @export var air_accel: float = 20.0
 @export var turn_speed: float = 12.0
-@export var gravity: float = 25.0
+@export var gravity: float = 35.0
 
 @export_group("차지 점프")
 @export var charge_step_time: float = 0.5
-@export var height_per_energy: float = 1.5
+@export var height_per_energy: float = 3.0
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.1
 

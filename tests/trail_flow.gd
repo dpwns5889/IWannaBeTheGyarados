@@ -66,7 +66,7 @@ func _initialize() -> void:
 
 
 const CELL: float = 2.0
-const N: int = 768
+const N: int = 640
 
 var _heights: PackedFloat32Array
 var _wet: PackedByteArray
@@ -100,7 +100,7 @@ func _reach(start: int, energy: int) -> PackedByteArray:
 			if next < 0 or next >= N * N:
 				continue
 			var up: float = _heights[next] - _heights[here]
-			var cost: int = level + (0 if up <= 1.1 else ceili((up - 0.05) / 1.5))
+			var cost: int = level + (0 if up <= 1.1 else ceili((up - 0.05) / 3.0))
 			if cost > energy:
 				continue
 			if _wet[next] == 1:
@@ -165,7 +165,7 @@ func _run() -> void:
 	for i: int in N * N:
 		var x: float = (i % N - N / 2.0 + 0.5) * CELL
 		var z: float = (floori(i / float(N)) - N / 2.0 + 0.5) * CELL
-		ray.from = Vector3(x, 300, z)
+		ray.from = Vector3(x, 600, z)
 		ray.to = Vector3(x, -20, z)
 		ray.collision_mask = 5
 		var hit: Dictionary = space.intersect_ray(ray)

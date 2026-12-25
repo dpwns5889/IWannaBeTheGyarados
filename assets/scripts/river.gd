@@ -71,9 +71,9 @@ func surface_at(pos: Vector3) -> float:
 	return lerpf(path[i].y, path[i + 1].y, k - i)
 
 
-## 하류 방향. 길이는 물살의 세기(0~1)이고 넓은 호수에서는 약해진다
+## 하류 방향. 길이는 물살의 세기(0~1)이고 폭포 아래의 넓은 못에서는 멈춘다
 func flow_at(pos: Vector3) -> Vector3:
 	var i: int = mini(int(_nearest(pos)), path.size() - 2)
 	var way: Vector3 = path[i + 1] - path[i]
 	way.y = 0.0
-	return way.normalized() * clampf((14.0 - (left[i] + right[i]) * 0.5) / 7.0, 0.0, 1.0)
+	return way.normalized() * clampf((9.0 - (left[i] + right[i]) * 0.5) / 2.5, 0.0, 1.0)

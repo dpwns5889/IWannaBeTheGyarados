@@ -7,7 +7,7 @@ render_mode cull_back, unshaded, shadows_disabled;
 
 // 섬 생성 때 구운 지도: R = √((물가까지 거리 + 4) / 64), G·B = 흐르는 방향 (tools/build_island.py)
 uniform sampler2D shore_map : filter_linear, repeat_disable;
-uniform float map_size = 1536.0;
+uniform float map_size = 1280.0;
 // 4단 색: 물가부터 먼 바다까지. 단이 바뀌는 거리(m)
 uniform vec3 color_1 : source_color = vec3(0.45, 0.88, 0.82);
 uniform vec3 color_2 : source_color = vec3(0.22, 0.68, 0.78);

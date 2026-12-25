@@ -100,7 +100,7 @@ func _run() -> void:
 	for i: int in 60:
 		await physics_frame
 		top = maxf(top, _player.global_position.y)
-	_check(absf(top - float_y - 3.0) < 0.3, "수면에서 에너지 2로 약 3m 뜀 (정점 %.2f)" % top)
+	_check(absf(top - float_y - 6.0) < 0.4, "수면에서 에너지 2로 약 6m 뜀 (정점 %.2f)" % top)
 	await _frames(120)
 	_rig.yaw = PI / 2.0
 	Input.action_press("move_forward")
@@ -114,7 +114,7 @@ func _run() -> void:
 	_check(_level.get_children().all(func(node: Node) -> bool: return not node is WaterSplash), "튄 이펙트는 스스로 사라짐")
 
 	## 강: 가만히 있으면 떠내려가고, 상류로 헤엄쳐도 밀려나고, 옆으로는 나온다. 에너지가 찬다
-	for zone: String in ["Ground", "Forest", "Cliff", "Summit"]:
+	for zone: String in ["Ground", "Forest", "Forest2", "Forest3", "Cliff", "Cliff2", "Cliff3", "Summit", "Summit2"]:
 		var river: River = _level.get_node("Waters/River" + zone)
 		var mid: int = 0
 		for i: int in range(2, river.path.size() - 8):  ## 좁은 곳 가운데 하류 쪽
@@ -149,7 +149,7 @@ func _run() -> void:
 
 	## 폭포: 위아래 수면과 이어지고, 물줄기 안에서는 뛰어도 못 오르고, 뒤쪽 동굴에 걸어 들어간다
 	var shore: Image = (load("res://assets/textures/shore_map.png") as Texture2D).get_image()
-	for entry: Array in [["FallForest", "Forest", "Ground", "Candies/Candy02"], ["FallCliff", "Cliff", "Forest", "Stars/Star05"], ["FallSummit", "Summit", "Cliff", "Stars/Star08"]]:
+	for entry: Array in [["FallForest", "Forest", "Ground", "Candies/Candy02"], ["FallCliff", "Cliff", "Forest3", "Stars/Star05"], ["FallSummit", "Summit", "Cliff3", "Stars/Star08"]]:
 		var fall: Waterfall = _level.get_node("Waterfalls/" + entry[0])
 		var above: River = _level.get_node("Waters/River" + entry[1])
 		var below: River = _level.get_node("Waters/River" + entry[2])
@@ -197,6 +197,13 @@ func _run() -> void:
 	_check("Pearls/Pearl13" in _save.pearls and _player.level == 6, "진주는 저장만 되고 레벨은 그대로")
 	_check((_level.get_node("HUD/Label") as Label).text.contains("진주 %d/30" % _save.pearls.size()), "HUD에 진주 수")
 	_check((_level.get_node("HUD/PauseMenu/Center/Rows/Collection") as Label).text.contains("별의 조각 5/12"), "일시정지 화면에 별의 조각 수")
+
+	## 안개는 서쪽 습지에서만 낀다
+	var fog: Environment = (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	for entry: Array in [["Waters/LakeBig", true], ["Waters/LakeEast", false]]:
+		await _place((_level.get_node(entry[0]) as Node3D).global_position, 1)
+		await process_frame
+		_check((fog.fog_density > 0.001) == entry[1], "%s의 안개 (%.4f)" % [entry[0], fog.fog_density])
 
 	## 동굴: 들어가면 짝 앞으로 나오고 바로 움직일 수 있다. 바위는 옆에서 막힌다
 	for cave: Cave in _level.get_node("Caves").get_children():
