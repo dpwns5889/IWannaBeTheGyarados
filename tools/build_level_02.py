@@ -92,7 +92,7 @@ def build_maps(island):
         flow[on] = (np.array((-0.45, 0.0)) if n == "Lake" else np.stack([-away[:, 1], away[:, 0]], 1) / np.maximum(np.hypot(*away.T), 1.0)[:, None] * 0.3)
     for n, r in island.rivers.items():
         d, k = M.near_dist(pts, r["line"], 14.0)
-        edge = r["half"][0] - d - 0.4
+        edge = np.interp(k, np.arange(len(r["half"])), r["half"]) - d - 0.4
         on = np.flatnonzero((edge > -4.0) & (edge > shore))
         way = np.gradient(r["line"], axis=0)
         way /= np.hypot(*way.T)[:, None]
@@ -141,14 +141,14 @@ def build_level(island):
     for n, r in island.rivers.items():
         wall = island.walls[{"Outlet": "PlateauSouth", "Main": "CoastEast", "Creek": "CoastNorth"}[n]]
         edge, face = crossing(r["line"], wall)
-        line, z = np.vstack([r["line"], edge + face * M.WALL]), np.append(r["z"], r["z"][-1])
+        line, z, half = np.vstack([r["line"], edge + face * M.WALL]), np.append(r["z"], r["z"][-1]), np.append(r["half"], r["half"][-1])
         if n == "Main":  ## 폭포 밑에서 시작
-            line, z = np.vstack([falls[0][1] + falls[0][2] * M.WALL, line]), np.append(z[0], z)
-        falls.append((n, edge, face, z[-1], M.SPRING_Z if n == "Outlet" else L.SEA_LEVEL, 2 * r["half"][0]))
-        same = "PackedFloat32Array(%s)" % ", ".join([B.num(r["half"][0])] * len(line))
+            line, z, half = np.vstack([falls[0][1] + falls[0][2] * M.WALL, line]), np.append(z[0], z), np.append(half[0], half)
+        falls.append((n, edge, face, z[-1], M.SPRING_Z if n == "Outlet" else L.SEA_LEVEL, 2 * half[-1]))
+        wide = "PackedFloat32Array(%s)" % ", ".join(B.num(round(float(v), 2)) for v in half)
         deep = "PackedFloat32Array(%s)" % ", ".join(["1.8"] * len(line))
         path = ", ".join("%s, %s, %s" % (B.num(round(x, 2)), B.num(round(h, 3)), B.num(round(-y, 2))) for (x, y), h in zip(line, z))
-        node("River" + n, "Waters", "2", 'script = ExtResource("10")', "path = PackedVector3Array(%s)" % path, "left = " + same, "right = " + same, "depth = " + deep, "on_map = true", skin)
+        node("River" + n, "Waters", "2", 'script = ExtResource("10")', "path = PackedVector3Array(%s)" % path, "left = " + wide, "right = " + wide, "depth = " + deep, "on_map = true", skin)
     node("Waterfalls", ".")
 
     def fall(name, at, face, top, low, width, splash, ring):

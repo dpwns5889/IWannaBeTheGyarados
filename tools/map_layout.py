@@ -23,7 +23,8 @@ MAP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 HALF, CELL = 640, 2.0
 N = int(2 * HALF / CELL)
 WALL = 0.35  ## 절벽 선에서 윗모서리·아랫모서리까지의 가로 거리
-RIVER_HALF, RIVER_DEPTH, WATER_DROP = 6.0, 1.8, 0.3
+RIVER_DEPTH, WATER_DROP = 1.8, 0.3
+RIVER_HALF = {"Outlet": (8.5, 8.5), "Main": (8.5, 3.0), "Creek": (3.5, 3.5)}  ## 강의 반폭 (상류, 하류). 내려올수록 좁아진다
 PATH_HALF = 5.0
 LAKE_DEPTH = 3.0
 
@@ -119,6 +120,26 @@ HEIGHTS = [
     ((-203, 480), 42), ((-160, 384), 42), ((-80, 364), 44), ((-16, 364), 52), ((-16, 332), 65), ((24, 440), 40), ((28, 496), 34), ((60, 440), 52), ((80, 496), 44),
     ((160, 500), 34), ((280, 450), 24), ((-166, 460), 30), ((-40, 400), 30), ((-136, 512), 29), ((-80, 540), 27), ((16, 536), 27), ((-152, 544), 33),
     ((128, 340), 49), ((200, 336), 53), ((320, 280), 53), ((392, 160), 46), ((424, -16), 47), ((480, 120), 21), ((492, 0), 18), ((440, 288), 25),
+]
+
+
+## 언덕: 가운데, 반지름, 높이. 절벽에 닿지 않게 둔다 (기획서 섬 구성 > 그린 지도 섬)
+HILLS = [
+    ((116, 424), 56, 17), ((240, 412), 40, 13), ((-137, 309), 41, 17), ((-195, 355), 33, 13), ((-243, 405), 33, 13), ((50, 320), 46, 13),  ## 북
+    ((158, 331), 40, 16), ((240, 321), 46, 20), ((307, 273), 38, 14),
+    ((-315, -161), 50, 19), ((-375, -99), 38, 14), ((-449, -75), 35, 5), ((-257, -281), 38, 13), ((-353, -300), 40, 12), ((-387, -15), 34, 12),  ## 서
+    ((43, -195), 49, 20), ((151, -221), 36, 14), ((110, -270), 44, 16), ((-125, -171), 50, 17), ((-95, -258), 40, 14), ((-180, -322), 48, 14), ((-29, -320), 54, 17),  ## 남
+    ((223, -262), 54, 19), ((150, -330), 38, 6), ((33, -423), 40, 14), ((105, -435), 34, 11),
+    ((286, 158), 38, 16), ((300, -90), 40, 17), ((335, 195), 45, 15), ((297, -161), 38, 14), ((385, 90), 42, 13),  ## 동
+    ((415, 290), 38, 14), ((462, 211), 34, 13), ((480, 130), 30, 12), ((480, 55), 32, 12), ((427, -159), 33, 12), ((345, -317), 38, 12),
+    ((-29, 213), 37, 11), ((67, 213), 34, 9), ((151, -77), 30, 8),  ## 고원
+]
+## 골짜기: 가운데 선, 반폭, 깊이
+VALLEYS = [
+    ([(-220, -55), (-222, -100), (-214, -165), (-198, -222), (-194, -238)], 30, 11),
+    ([(70, 490), (140, 487), (215, 465), (285, 432)], 28, 13),
+    ([(140, -368), (195, -372), (250, -385), (280, -402)], 36, 16),
+    ([(-300, -345), (-200, -385), (-110, -404)], 22, 9),
 ]
 
 
@@ -333,6 +354,7 @@ class Island:
         for n, pts in RIVERS.items():
             line = _smooth_line(_trace(self.masks["blue"], pts), 3.0, 8.0)
             ## 절벽에 붙은 곳은 강 폭만큼 비켜 놓는다. 절벽을 넘는 양 끝은 그대로 둔다
+            half = lambda s: np.interp(s / s[-1], (0, 1), RIVER_HALF[n])
             for _ in range(40):
                 s = length(line)
                 hold = np.clip((np.minimum(s, s[-1] - s) - 12.0) / 25.0, 0, 1)
@@ -341,7 +363,7 @@ class Island:
                     d, at = L.line_dist(line, w)
                     k = np.minimum(at.astype(int), len(w) - 2)
                     foot = w[k] + (w[k + 1] - w[k]) * (at - k)[:, None]
-                    push += (line - foot) / np.maximum(d, 0.5)[:, None] * np.maximum(RIVER_HALF + 5.0 - d, 0)[:, None]
+                    push += (line - foot) / np.maximum(d, 0.5)[:, None] * np.maximum(half(s) + 5.0 - d, 0)[:, None]
                 line = line + push * hold[:, None] * 0.5
                 line[1:-1] = line[1:-1] * 0.5 + (line[2:] + line[:-2]) * 0.25
             line = _smooth_line(L.resample(line, 1.0), 3.0, 3.0)
@@ -362,7 +384,7 @@ class Island:
         r["Main"]["line"] = main[(hit[-1] + 1 if hit else 0):]
         for n, top, low in (("Outlet", LAKE_Z - 0.03, LAKE_Z - 0.5), ("Main", SPRING_Z, MOUTH_Z), ("Creek", CRATER_Z - 0.03, CREEK_MOUTH_Z)):
             s = length(r[n]["line"])
-            r[n].update(s=s, z=top + (low - top) * s / s[-1], half=np.full(len(s), RIVER_HALF if n != "Creek" else 3.5))
+            r[n].update(s=s, z=top + (low - top) * s / s[-1], half=np.interp(s / s[-1], (0, 1), RIVER_HALF[n]))
 
     def _make_paths(self):
         self.paths = {}
@@ -428,7 +450,7 @@ class Island:
             put(on, np.interp(w[on], np.arange(len(path)), path[:, 2]))
         for n, r in self.rivers.items():
             d, w = near_dist(pts, r["line"], 12.0)
-            on = np.flatnonzero(d < r["half"][0] + 3.0)
+            on = np.flatnonzero(d < np.interp(w, np.arange(len(r["half"])), r["half"]) + 3.0)
             on = on[[self._clear(pts[i], r["line"], w[i]) for i in on]]
             put(on, np.interp(w[on], np.arange(len(r["z"])), r["z"]) + WATER_DROP)
         for n, z in (("Lake", LAKE_Z), ("Crater", CRATER_Z)):
@@ -475,7 +497,7 @@ class Island:
         for n, r in self.rivers.items():
             cuts = np.linspace(0, len(r["z"]) - 1, max(2, int(r["s"][-1] / 250) + 1)).round().astype(int)
             for k, (a, b) in enumerate(zip(cuts, cuts[1:])):
-                self.banks["%s %d" % (n, k)] = (r["line"][a:b + 1], r["z"][a:b + 1], r["half"][0])
+                self.banks["%s %d" % (n, k)] = (r["line"][a:b + 1], r["z"][a:b + 1], r["half"][a:b + 1])
         self.reach = {n: self._walk(line) for n, line in [(n, b[0]) for n, b in self.banks.items()] + [(n, p[:, :2]) for n, p in self.paths.items()]
                       + [(n, lake) for n, lake in self.lakes.items()]}
 
@@ -563,6 +585,13 @@ class Island:
         shore = np.min([near_dist(pts, v, 60.0)[0] for v in self.lakes.values()], axis=0)
         inlake = np.any([self.in_lake(n, pts) for n in self.lakes], axis=0)
         h = h + bump * L.smooth((np.minimum(calm, shore) - 9.0) / 25.0) * (land & ~inlake & (h > 6.0))
+        ## 언덕과 골짜기. 길과 강이 지나는 곳은 아래에서 다시 깎는다
+        bell = lambda d, size: 0.5 + 0.5 * np.cos(math.pi * np.clip(d / size, 0, 1))
+        dry = land & ~inlake
+        for at, size, tall in HILLS:
+            h = h + tall * bell(np.hypot(*(pts - at).T), size) * dry
+        for line, size, deep in VALLEYS:
+            h = h - deep * bell(near_dist(pts, L.curve(line), size + 5.0)[0], size) * dry
         for n, path in self.paths.items():
             near, d, k, far = found[n]
             z = np.interp(k, np.arange(len(path)), path[:, 2])
@@ -582,22 +611,25 @@ class Island:
         for n, (line, level, half) in self.banks.items():
             near, d, k, far = found[n]
             z = np.interp(k, np.arange(len(level)), level) + WATER_DROP
+            half = np.interp(k, np.arange(len(level)), half)
             room = 0.6 * np.maximum(far - half - 1.0, 0.0)
             on = ~inlake[near]
             h[near[on]] = (z + np.clip(h[near] - z, -room, room))[on]
         for n, (line, level, half) in self.banks.items():
             near, d, k, far = found[n]
+            half = np.interp(k, np.arange(len(level)), half)
             on = ~inlake[near] & (d < half) & (far < half + 4.0)
             z = np.interp(k, np.arange(len(level)), level) + WATER_DROP
-            h[near[on]] = (z - np.minimum(RIVER_DEPTH, half * 0.35) * L.smooth((half - d) / 3.2))[on]
+            bed = z - np.minimum(RIVER_DEPTH, half * 0.35) * L.smooth((half - d) / np.minimum(3.2, half * 0.7))
+            h[near[on]] = np.minimum(h[near], bed)[on]  ## 토막이 만나는 곳에서는 깊은 쪽
         return h
 
     def _make_bridges(self):
         self.bridges = []
         for path_name, river_name in BRIDGES:
             path, river = self.paths[path_name], self.rivers[river_name]
-            d, _ = L.line_dist(path[:, :2], river["line"])
-            close = np.flatnonzero(d < RIVER_HALF + 3.5)
+            d, k = L.line_dist(path[:, :2], river["line"])
+            close = np.flatnonzero(d < np.interp(k, np.arange(len(river["half"])), river["half"]) + 3.5)
             for run in np.split(close, np.flatnonzero(np.diff(close) > 1) + 1):
                 if d[run].min() < 2.5:
                     self.bridges.append(self._deck(path[run[0], :2], path[run[-1], :2], 3.5, 0.8))
@@ -645,12 +677,18 @@ def check(island):
         a, b = island.height([low, high])
         if abs(b - a - L.rise(energy)) > 0.35:
             bad.append("턱 %s: %.1fm (필요 %.1f)" % (low, b - a, L.rise(energy)))
+    for at, size, _ in HILLS:
+        if island.wall_dist(np.array([at], float))[0] < min(size, 24.9) - 4 or np.min([np.hypot(*(w - at).T).min() for w in island.walls.values()]) < size - 6:
+            bad.append("언덕 %s이 절벽에 닿음 %.0f" % (at, np.min([np.hypot(*(w - at).T).min() for w in island.walls.values()])))
     for n, p in island.paths.items():
         steep = np.abs(np.diff(p[:, 2]) / np.maximum(np.hypot(*np.diff(p[:, :2], axis=0).T), 0.1)).max()
         if steep > 0.36:
             bad.append("길 %s 기울기 %.2f" % (n, steep))
     for n, r in island.rivers.items():
-        if n == "Main" and (island.wall_dist(r["line"][8:-8]) < RIVER_HALF + 1.5).any():
+        shallow = island.height(r["line"][3:-1]) > r["z"][3:-1] - 0.6
+        if shallow.any():
+            bad.append("강 %s이 얕음 %s" % (n, r["line"][3:-1][shallow][:4].round().tolist()))
+        if n == "Main" and (island.wall_dist(r["line"][8:-8]) < r["half"][8:-8] + 1.5).any():
             k = island.wall_dist(r["line"][8:-8]).argmin() + 8
             bad.append("강이 절벽에 닿음 %s %.1f" % (r["line"][k].round(), island.wall_dist(r["line"][k:k + 1])[0]))
     return bad

@@ -19,8 +19,18 @@ import map_layout as M
 
 GRID = 4.5  ## 땅을 나누는 간격
 PINE_LINE = 85.0  ## 이 높이부터 고원: 풀밭 대신 돌밭
-SNOW_LINE = 110.0
-TREES, BOULDERS = 620, 170
+ROCK_LINE = 110.0
+## 숲: 가운데, 반지름, 나무 종류. 숲 안에서는 빽빽하고 밖에서는 드문드문하다 (기획서 섬 구성 > 그린 지도 섬)
+FORESTS = [((127, 451), 85, "pine"), ((240, 425), 60, "pine"), ((-165, 335), 75, "pine"), ((-245, 420), 50, "pine"), ((-100, 470), 110, "pine"), ((230, 320), 85, "pine"),
+           ((-330, -140), 90, "round"), ((-435, -90), 60, "round"), ((-340, -290), 70, "round"), ((-190, -300), 50, "round"), ((-390, -15), 45, "round"),
+           ((150, -340), 45, "round"), ((-20, 220), 45, "pine"), ((420, -160), 45, "pine")]
+FOREST_GAP, FIELD_GAP, ROCK_GAP = 5.5, 22.0, 13.0
+
+
+def pine(x, y, z, s):
+    parts.trunks.prism(parts.circle(x, y, 0.4 * s, 8), z + 4.0 * s, z, "wood", bottom=0.5)
+    for r, low, high in ((3.0, 2.2, 6.4), (2.3, 4.6, 8.4), (1.6, 6.8, 10.4)):
+        parts.cone(parts.leaves, x, y, r * s, z + low * s, z + high * s, "leaves")
 
 
 def build():
@@ -39,8 +49,8 @@ def build():
     near = lambda p: L.inside(p, island.coast) | (L.edge_dist(p, island.coast) < 28.0)
     pts = [fine[near(fine)]]
     for river in island.rivers.values():
-        d = M.near_dist(pts[0], river["line"], 20.0)[0]
-        pts[0] = pts[0][d > river["half"][0] + 5.5]
+        d, k = M.near_dist(pts[0], river["line"], 20.0)
+        pts[0] = pts[0][d > np.interp(k, np.arange(len(river["half"])), river["half"]) + 5.5]
     for lake in island.lakes.values():
         d = M.near_dist(pts[0], lake, 10.0)[0]
         pts[0] = pts[0][d > 6.0]
@@ -50,12 +60,13 @@ def build():
         pts += [lake[:-1] + way * out for out in (3.5, 1.2, 0.0, -1.2, -2.6, -4.5)]
     pts.append(coarse[~near(coarse)])
     for river in island.rivers.values():
-        line, half = river["line"], river["half"][0]
+        line, half = river["line"], river["half"][:, None]
         side = M.normals(line)
-        for out in (-half + 0.6, -3.0, -1.6, -0.7, 0.0, 1.0, 2.6, 4.6):
+        for out in (-7.0, -5.0, -3.0, -1.6, -0.7, 0.0, 1.0, 2.6, 4.6):
             for sign in (-1, 1):
-                row = line + side * sign * (half + out)
-                pts.append(row[M.near_dist(row, line, 20.0)[0] > half + out - 0.4])  ## 굽이 안쪽에서 겹치는 점은 뺀다
+                on = half[:, 0] + out > 0.5
+                row = (line + side * sign * (half + out))[on]
+                pts.append(row[M.near_dist(row, line, 20.0)[0] > half[on, 0] + out - 0.4])  ## 굽이 안쪽에서 겹치는 점은 뺀다
     pts = np.vstack(pts)
     pts = pts[(np.abs(pts) < M.HALF - 1).all(1) & (island.wall_dist(pts) > 1.6)]
     pts = pts[np.unique(np.round(pts / 0.6).astype(int), axis=0, return_index=True)[1]]
@@ -85,28 +96,26 @@ def build():
 
     ## ---- 벽: 절벽 선 위에 걸친 면. 나머지가 땅이다
     is_wall = island.wall_dist(middle) < M.WALL * 0.95
-    look = L.theme(middle)
-    rock = np.where(top > SNOW_LINE, "rock", np.char.add("rock_", look.astype(str)))
     me = parts.Mesh()
     w = tri[is_wall]
     tall = (top - low)[is_wall]
     uvs = [tuple((t, z[i] - lo) for i in f) for f, t, lo in zip(w, tall, low[is_wall])]
-    me.add(np.column_stack([flat, z]), w, list(rock[is_wall]), uvs)
+    me.add(np.column_stack([flat, z]), w, "rock", uvs)
     me.build("Walls")
 
     ground = tri[~is_wall]
-    middle, top, low, look = middle[~is_wall], top[~is_wall], low[~is_wall], look[~is_wall]
+    middle, top = middle[~is_wall], top[~is_wall]
     patch = L.noise(middle[:, 0] / 17, middle[:, 1] / 17, 3) > 0.25
-    kind = np.where(patch, "grass_dark_", "grass_")
-    kind = np.where(top > PINE_LINE, np.where(patch, "stone_dark_", "stone_"), kind)
+    kind = np.where(patch, "grass_dark_3", "grass_3")
+    kind = np.where(top > PINE_LINE, np.where(patch, "stone_dark_3", "stone_3"), kind)
     beach = np.min([M.near_dist(middle, line, 90.0)[0] for line in island.beaches.values()], axis=0)
-    kind = np.where((top < 5.5) & (beach < 90.0), "sand_", kind)
-    mat = np.char.add(kind, look.astype(str)).astype(object)
-    mat[top > SNOW_LINE] = "summit_top"
+    kind = np.where((top < 5.5) & (beach < 90.0), "sand_3", kind)
+    mat = kind.astype(object)
+    mat[top > ROCK_LINE] = "cliff_top"
     mat[top < L.SEA_LEVEL] = "seabed"
     for river in island.rivers.values():
         d, k = M.near_dist(middle, river["line"], 12.0)
-        mat[(d < river["half"][0]) & (top < np.interp(k, np.arange(len(river["z"])), river["z"]))] = "seabed"
+        mat[(d < np.interp(k, np.arange(len(river["half"])), river["half"])) & (top < np.interp(k, np.arange(len(river["z"])), river["z"]))] = "seabed"
     for n, level in (("Lake", M.LAKE_Z), ("Crater", M.CRATER_Z)):
         mat[island.in_lake(n, middle) & (top < level)] = "seabed"
     corner = np.dstack([flat[ground], z[ground]])
@@ -139,7 +148,7 @@ def build():
     p = rng.uniform(-M.HALF, M.HALF, (30000, 2))
     p = p[L.inside(p, island.coast)]
     p = p[island.wall_dist(p) > 5.0]
-    for line, gap in [(r["line"], 11.0) for r in island.rivers.values()] + [(q[:, :2], 9.0) for q in island.paths.values()] + [(v, 5.0) for v in island.lakes.values()] + [(d[:, :2], 9.0) for d, _ in island.bridges]:
+    for line, gap in [(r["line"], r["half"][0] + 4.0) for r in island.rivers.values()] + [(q[:, :2], 9.0) for q in island.paths.values()] + [(v, 5.0) for v in island.lakes.values()] + [(d[:, :2], 9.0) for d, _ in island.bridges]:
         p = p[M.near_dist(p, line, 15.0)[0] > gap]
     for lake in island.lakes.values():
         p = p[~L.inside(p, lake[:-1])]
@@ -147,19 +156,29 @@ def build():
     rise = np.max([np.abs(island.height(p + d) - tall) for d in ((1.5, 0.0), (0.0, 1.5))], axis=0) / 1.5
     keep = (tall > 5.5) & (rise < 0.55)
     p, tall = p[keep], tall[keep]
-    p, tall = p[:6000], tall[:6000]
-    done = np.empty((0, 2))
-    for q, zq in zip(p, tall):
-        if len(done) >= TREES + BOULDERS:
-            break
-        if len(done) and np.hypot(*(done - q).T).min() < 8.0:
+    inside = np.array([np.hypot(*(p - at).T) - size * (1.0 + 0.25 * L.noise(p[:, 0] / 25, p[:, 1] / 25, 8)) for at, size, _ in FORESTS])  ## 숲 가장자리는 들쭉날쭉하다
+    gully = np.min([M.near_dist(p, L.curve(line), 40.0)[0] - size * 0.6 for line, size, _ in M.VALLEYS], axis=0)
+    rocky = (gully < 0) | ((p[:, 0] > 235) & (np.abs(p[:, 1] - 40) < 190))  ## 골짜기 바닥과 동쪽 협곡
+    done, count = np.empty((0, 2)), {"나무": 0, "바위": 0}
+    for i, (q, zq) in enumerate(zip(p, tall)):
+        wood = inside[:, i].argmin()
+        dense = inside[wood, i] < 0 and gully[i] > 0
+        rock = zq > PINE_LINE + 25 or (rng.random() < (0.75 if rocky[i] else 0.12) and not dense)
+        gap = FOREST_GAP if dense else ROCK_GAP if rock and rocky[i] else FIELD_GAP
+        if len(done) and np.hypot(*(done - q).T).min() < gap:
             continue
         x, y = map(float, q)
-        view = int(L.theme([q])[0])
-        if len(done) % 5 == 4:
-            parts.boulder(x, y, float(zq), "rock" if zq > SNOW_LINE else "rock_%d" % view, view == L.NORTH)
-        elif zq < SNOW_LINE:
-            parts.plant(x, y, float(zq), view)
+        if rock:
+            if rocky[i]:  ## 협곡과 골짜기의 바위는 크다
+                r, high = float(rng.uniform(1.4, 3.8)), float(rng.uniform(1.8, 6.0))
+                parts.stones.prism(parts.circle(x, y, r, 8, 0.18), float(zq) + high, float(zq), "rock", bottom=2.5, r_top=parts.circle(x, y, r * 0.6, 8, 0.12))
+            else:
+                parts.boulder(x, y, float(zq), "rock", False)
+        elif (FORESTS[wood][2] if dense else "round") == "pine":
+            pine(x, y, float(zq), float(rng.uniform(0.85, 1.35)))
+        else:
+            parts.plant(x, y, float(zq), L.SOUTH)
+        count["바위" if rock else "나무"] += 1
         done = np.vstack([done, q])
     for me, name, col in ((parts.trunks, "Trunks", True), (parts.leaves, "Leaves", False), (parts.stones, "Stones", True)):
         me.uvs = [((0.0, 0.0),) * len(f) for f in me.faces]
@@ -167,7 +186,7 @@ def build():
 
     path = os.path.join(PROJECT_DIR, "assets", "models", "island_02.blend")
     bpy.ops.wm.save_as_mainfile(filepath=path)
-    print("저장:", path, "/ 심은 것", len(done), "/ 면", sum(len(m.polygons) for m in bpy.data.meshes))
+    print("저장:", path, "/", count, "/ 면", sum(len(m.polygons) for m in bpy.data.meshes))
 
 
 build()
