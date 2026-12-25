@@ -158,6 +158,12 @@ func _run() -> void:
 	await _open()
 	for water: Node in root.find_children("*", "Water", true, false):  ## 다가오는 물결은 바다에만 (기획서 물 그래픽)
 		_check((water as Water).waves == (water.name == "Sea"), "%s의 다가오는 물결" % water.name)
+		if water is River:  ## 거품을 그리는 자리에 바위가 물 위로 나와 있는지 (기획서 물 그래픽 > 강물)
+			for rock: Vector3 in (water as River).rocks:
+				var top: float = (water as River).surface_at(rock)
+				var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(Vector3(rock.x, top + 8.0, rock.z), Vector3(rock.x, top - 4.0, rock.z), 1)
+				var hit: Dictionary = (water as River).get_world_3d().direct_space_state.intersect_ray(ray)
+				_check(not hit.is_empty() and hit["position"].y > top + 0.2, "%s 바위 %s" % [water.name, rock.round()])
 	## 2m 격자의 높이. 물은 떠 있을 때 발 높이로
 	_heights.resize(N * N)
 	_wet.resize(N * N)
