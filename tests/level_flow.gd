@@ -113,7 +113,7 @@ func _has(path: String) -> bool:
 
 
 func _ground(at: Vector3) -> float:
-	var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 300, at.z), Vector3(at.x, -20, at.z), 1))
+	var hit: Dictionary = root.world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 600, at.z), Vector3(at.x, -20, at.z), 1))
 	return -INF if hit.is_empty() else (hit["position"] as Vector3).y
 
 

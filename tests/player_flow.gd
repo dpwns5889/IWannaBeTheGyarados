@@ -43,7 +43,7 @@ func _run() -> void:
 	await _frames(60)
 	_check(_player.is_on_floor(), "시작 위치에서 바닥에 착지")
 
-	## 에너지 3으로 길게 차지하면 3칸을 다 써서 약 4.5m 뜬다
+	## 에너지 3으로 길게 차지하면 3칸을 다 써서 약 9m 뜬다
 	await _place(Vector3(-4, 0.1, -8), 3.0, 3)
 	var start_y: float = _player.global_position.y
 	Input.action_press("jump")
@@ -60,7 +60,7 @@ func _run() -> void:
 		await physics_frame
 		_check(shadow.visible and absf(shadow.global_position.y - start_y) < 0.2, "뛰는 동안 그림자가 땅에 있음 (y %.2f)" % shadow.global_position.y)
 		top = maxf(top, _player.global_position.y)
-	_check(absf(top - start_y - 4.5) < 0.3, "에너지 3 점프 높이 약 4.5m (실제 %.2f)" % (top - start_y))
+	_check(absf(top - start_y - 9.0) < 0.4, "에너지 3 점프 높이 약 9m (실제 %.2f)" % (top - start_y))
 	_check(_player.energy == 0.0 and used[0] == 3, "점프에 에너지 3 소모")
 
 	## 에너지가 0이면 뛰지 않는다

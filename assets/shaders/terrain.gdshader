@@ -6,16 +6,16 @@ uniform vec3 trail_color = vec3(0.50, 0.28, 0.14);
 uniform vec3 side_trail_color = vec3(0.68, 0.47, 0.26);
 // 길 지도: R = 메인 길까지, G = 샛길까지 거리 / 16m (tools/build_level.py)
 uniform sampler2D trail_map : filter_linear, repeat_disable;
-uniform float map_size = 1536.0;
+uniform float map_size = 1280.0;
 uniform float main_half = 5.0;
 uniform float side_half = 2.5;
 // 선 굵기(m)와 진하기. 3번째마다 굵고 짙다
-uniform float line_width = 0.08;
-uniform float strong_width = 0.18;
+uniform float line_width = 0.12;
+uniform float strong_width = 0.28;
 uniform float line_shade = 0.62;
 uniform float strong_shade = 0.22;
 
-const float STEP = 1.5;
+const float STEP = 3.0;
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -28,7 +28,7 @@ float crisp(float edge, float value, float width) {
 	return clamp((value - edge) / max(width, 1e-5) + 0.5, 0.0, 1.0);
 }
 
-// 땅에서 k칸 높이(1.5m 단위)에 있는 점의 어두운 정도. total은 벽 전체 높이
+// 땅에서 k칸 높이(3m 단위)에 있는 점의 어두운 정도. total은 벽 전체 높이
 float wall_shade(float k, float total) {
 	float last = ceil(total - 0.05); // 벽 꼭대기에 긋는 마지막 선 = 필요한 에너지
 	float index = clamp(round(k), 1.0, last);
@@ -53,7 +53,7 @@ void fragment() {
 	vec3 base = color;
 	if (UV.x > 0.3) {
 		base *= wall_shade(UV.y, UV.x);
-	} else if (world_normal.y > 0.6) {
+	} else if (world_normal.y > 0.6 && UV.x < 0.05) { // 아치처럼 길 위에 뜬 바위에는 길을 그리지 않는다
 		vec2 dist = texture(trail_map, world_pos.xz / map_size + 0.5).rg * 16.0;
 		vec2 pixel = max(fwidth(dist), vec2(0.02));
 		base = mix(side_trail_color, base, crisp(side_half, dist.g, pixel.g));

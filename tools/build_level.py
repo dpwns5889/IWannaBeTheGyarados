@@ -14,7 +14,7 @@ import island_layout as L
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVEL = os.path.join(ROOT, "assets", "scenes", "levels", "level_01.tscn")
-SIZE = 1536  ## 지도 한 변의 픽셀 (1픽셀 1m)
+SIZE = 1280  ## 지도 한 변의 픽셀 (1픽셀 1m)
 
 
 def save_map(name, *channels):
@@ -130,9 +130,10 @@ def build_level(island):
         node("River" + L.NAMES[zone], "Waters", "2", 'script = ExtResource("17")', "path = PackedVector3Array(%s)" % line, "left = " + floats("left"), "right = " + floats("right"),
              "depth = " + floats("deep"), "map_z = " + vec(-island.fall_y.get(zone + 1, 1000) + 0.5, -island.fall_y.get(zone, -1000) - 0.5), "on_map = true", *ends)
     node("Waterfalls", ".")
-    for zone, n, splash, ring in ((L.FOREST, "FallForest", 1.5, 4), (L.CLIFF, "FallCliff", 2.5, 6), (L.SUMMIT, "FallSummit", 4, 8)):
+    for zone in L.FALLS:
         x, y, z, tall = fall(zone)
-        node(n, "Waterfalls", "12", place(x, y, z), "size = " + vec(2 * L.RIVER_HALF, tall),
+        splash, ring = ((1.5, 4), (2.5, 6), (4, 8))[L.ZONE[zone] - 1]
+        node("Fall" + L.NAMES[zone], "Waterfalls", "12", place(x, y, z), "size = " + vec(2 * L.RIVER_HALF, tall),
              "splash_height = " + num(splash), "ring_size = " + num(ring))
     node("Caves", ".")
     for n, _, _, (dx, dy) in L._CAVES:
@@ -179,13 +180,13 @@ def build_level(island):
 
 
 def save_points(island):
-    """점검이 쓰는 자리 (Godot x, y, z): 구역마다 메인 길, 점프 지형의 단, 구역 턱 앞, 다리"""
+    """점검이 쓰는 자리 (Godot x, y, z): 단마다 메인 길, 점프 지형의 단, 턱 앞, 다리"""
     spot = lambda x, y, z=0.0: [round(float(x), 2), round(float(z), 2), round(float(-y), 2)]
     trails = []
     for k, (main, line) in enumerate(island.trails):
-        zone = np.max([np.where(L.inside(line, island.plain[i]), i, 0) for i in range(4)], axis=0)
+        zone = np.max([np.where(L.inside(line, island.plain[i]), i, 0) for i in range(L.TIERS)], axis=0)
         for run in np.split(np.arange(len(line)), np.flatnonzero(np.diff(zone)) + 1):
-            run = run[np.min([L.edge_dist(line[run], island.plain[i]) for i in (1, 2, 3)], axis=0) > 4.0]
+            run = run[np.min([L.edge_dist(line[run], island.plain[i]) for i in range(1, L.TIERS)], axis=0) > 4.0]
             if main and len(run) > 5:
                 trails.append({"name": "길 %d %s" % (k, L.NAMES[zone[run[0]]]), "points": [spot(*p) for p in line[run][::3]]})
     jumps = []
@@ -202,7 +203,7 @@ def save_points(island):
             base = steps[k - 1][3] if k else (L.SEA_LEVEL - L.FLOAT_DEPTH if kind == "stones" else island.levels[n])
             jumps.append({"name": "%s %d단" % (n, k + 1), "from": spot(*start, base), "to": spot(x, y, z), "energy": costs[k]})
     gates = []
-    for i in (1, 2, 3):
+    for i in range(1, L.TIERS):
         ring = island.plain[i]
         for k in range(0, len(ring), len(ring) // 16):
             u = ring[(k + 1) % len(ring)] - ring[k]
